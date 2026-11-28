@@ -65,6 +65,11 @@ export class AdminController {
     }
 
     // Publisher verification
+    @Get('publishers/:id/document')
+    getPublisherDocument(@Param('id') id: string) {
+        return this.service.getPublisherDocument(id);
+    }
+
     @Patch('publishers/:id/verify')
     approveVerification(@Param('id') id: string) {
         return this.service.AprroveVerification(id);

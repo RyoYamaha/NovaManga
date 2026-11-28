@@ -22,10 +22,7 @@ type RecommendationCandidate = {
 };
 
 function calculateBayesianRating(average: number, count: number, priorAverage: number): number {
-    return (
-        (count * average + RATING_PRIOR_COUNT * priorAverage) /
-        (count + RATING_PRIOR_COUNT)
-    );
+    return ( (count * average + RATING_PRIOR_COUNT * priorAverage) / (count + RATING_PRIOR_COUNT));
 }
 
 function jaccardSimilarity(firstIds: string[], secondIds: string[]): number {
@@ -156,7 +153,7 @@ export class ContentDiscoveryService {
                 _avg: { score: true },
                 _count: { score: true },
             }),
-            this.prisma.rating.aggregate({ _avg: { score: true } }), //rating toàn hệ thống 
+            this.prisma.rating.aggregate({ _avg: { score: true } }), //rating toàn hệ thống
         ]);
 
         // Đổi kết quả groupBy thành Map dạng contentId -> số lượng để tra cứu nhanh khi chấm điểm.
@@ -175,15 +172,15 @@ export class ContentDiscoveryService {
         );
 
         // Lấy giá trị lớn nhất của từng tín hiệu để chuẩn hóa về cùng thang điểm.
-        //mỗi biến giữ số lớn nhất của từng tín hiệu tương ứng 
-    
+        //mỗi biến giữ số lớn nhất của từng tín hiệu tương ứng
+
         // Dùng 1 làm giá trị tối thiểu để mẫu số không bằng 0 khi không có thống kê.
         const maxReads = Math.max(...recentContentReadCounts.map(({ activeReaderCount }) => activeReaderCount), 1);
         const maxFavorites = Math.max(...favoriteGroups.map(({ _count }) => _count.userId), 1);
         const maxBookmarks = Math.max(...bookmarkGroups.map(({ _count }) => _count.userId), 1);
 
         // Bước 3: với mỗi truyện, ghép lượt đọc/yêu thích/bookmark/rating theo contentId,
-        // xếp hạng đổ phổ biến , dùng logarit để tránh ảnh hưởng của số quá cao 
+        // xếp hạng đổ phổ biến , dùng logarit để tránh ảnh hưởng của số quá cao
         const rankedContentReadCounts = recentContentReadCounts
             .map((item) => {
             const reads = item.activeReaderCount;
@@ -202,11 +199,11 @@ export class ContentDiscoveryService {
             second.activeReaderCount - first.activeReaderCount ||
             first.contentId.localeCompare(second.contentId));
 
-        // Bước 4: mỗi trang hiển thị từ truyện số mấy đến tryện số mấy 
+        // Bước 4: mỗi trang hiển thị từ truyện số mấy đến tryện số mấy
         const currentPageContentReadCounts = rankedContentReadCounts.slice((pageNumber - 1) * pageSize, pageNumber * pageSize);
         //                                                               vị trí bắt đầu                 vị trí kết thúc
-        //pagenumber là số trang người dùng đang chọn 
-        //pagesize là mỗi trang hiển thị bao nhiêu truyện  
+        //pagenumber là số trang người dùng đang chọn
+        //pagesize là mỗi trang hiển thị bao nhiêu truyện
 
 
 
@@ -268,15 +265,10 @@ export class ContentDiscoveryService {
         };
         fallback: boolean;
     }> {
-        // Bước 1: đọc tham số phân trang; nếu request không gửi thì dùng trang 1, mỗi trang 20 truyện.
         const page = query.page ?? 1;
         const limit = query.limit ?? 20;
 
-        // Bước 2: lấy dữ liệu hình thành hồ sơ sở thích. Promise.all chạy các truy vấn độc lập song song:
-        // - toàn bộ thể loại người dùng đã chọn;
-        // - 30 tiến độ đọc có lastReadAt mới nhất;
-        // - 30 lượt yêu thích có createdAt mới nhất;
-        // - 30 bookmark có createdAt mới nhất.
+        //4. BACKEND TẢI DỮ LIỆU LÀM HỒ SƠ SỞ THÍCH
         const [preferences, recentHistory, favoriteHistory, bookmarkHistory] = await Promise.all([
             this.prisma.userGenrePreference.findMany({ where: { userId }, select: { genreId: true } }),
             this.prisma.readingProgress.findMany({
@@ -299,26 +291,21 @@ export class ContentDiscoveryService {
             }),
         ]);
 
-        // Bước 3: tạo bảng điểm sở thích. Mỗi thể loại người dùng đã chọn được cấp điểm nền là 3;
-        // tag chưa có điểm ban đầu, sẽ được cộng điểm từ các truyện trong lịch sử.
-        const genreIds = preferences.map(({ genreId }) => genreId);
-
-
-        const genreInterests = new Map(genreIds.map((id) => [id, 3]));
-        const tagInterests = new Map();
 
         // Lấy contentId từ cả ba nguồn tương tác rồi gộp thành một danh sách duy nhất.
-        // Set loại ID trùng để mỗi truyện chỉ cần tải genres/tags một lần; các tương tác riêng
-        // (đọc, yêu thích, bookmark) vẫn được tính riêng ở bước cộng điểm phía dưới.
-        const historyContentIds = [...new Set([
-                ...recentHistory.map(({ contentId }) => contentId),
-                ...favoriteHistory.map(({ contentId }) => contentId),
-                ...bookmarkHistory.map(({ contentId }) => contentId),
-            ])];
-            // gộp tất cả lại 1 mảng, các phần tử trùng lặp được gộp lại thành 1 
+        const historyContentIds = Array.from(
+            new Set(
+                recentHistory.map((interaction) => interaction.contentId)
+                //lấy contentid từ lịch sử đọc  , map lại
+                .concat( //sử dụng concat nối lại các mảng với nhau thành 1 mảng
+                        favoriteHistory.map((interaction) => interaction.contentId),
+                        bookmarkHistory.map((interaction) => interaction.contentId),
+                    ),
+                    //sau khi nối xong thì chuyển nó thành mảng chuẩn lưu vào biến historycontentids
+            ),
+        );
 
-        // Chỉ truy vấn bảng Content khi thật sự có ID lịch sử. Lấy các genreId/tagId cần thiết
-        // để suy ra sở thích từ những truyện người dùng từng tương tác.
+        //tải thể loại và tag cuả những truyện đó
         const historyContents = historyContentIds.length
             ? await this.prisma.content.findMany({
                 where: { id: { in: historyContentIds } },
@@ -333,28 +320,30 @@ export class ContentDiscoveryService {
         // Tạo bảng tra cứu nhanh: contentId -> thông tin truyện cùng thể loại và tag của truyện đó.
         const historyById = new Map(historyContents.map((content) => [content.id, content]));
 
+    //5. TẠO ĐIỂM SỞ THÍCH THỂ LOẠI VÀ TAG
+
+        const genreIds = preferences.map(({ genreId }) => genreId);
+        const tagInterests = new Map();
+        const genreInterests = new Map(genreIds.map((id) => [id, 3]));
+
         // Hàm cộng điểm sở thích từ một nhóm tương tác (đọc/yêu thích/bookmark).
         const addHistoryInterests = (interactions, baseWeight) => {
+            //lấy contentid của toàn bộ phần history
             for (const interaction of interactions) {
                 const content = historyById.get(interaction.contentId);
-                if (!content)
-                    continue;
+                if (!content) continue;
 
-                // Lượt tương tác càng cũ thì trọng số càng nhỏ: cứ 30 ngày giảm còn một nửa.
+                //số ngày tương tác cuối cùng với bộ truyện
                 const interactionAt = interaction.lastReadAt ?? interaction.createdAt ?? new Date();
-                // Nó sẽ lấy giá trị đầu tiên không phải null hoặc undefined.
-
-                //tính số ngày kể từ lân tương tác , tính theo mili giây 
 
                 const ageInDays = Math.max(0, (Date.now() - interactionAt.getTime()) / (24 * 60 * 60 * 1000));
-                //chia ra để ra số ngày , vd: 1 2 ngày chứ không phải mili giâyy nữa 
-                //dùng math max để nó luôn chọn giá trị lớn hơn 0
-                //giả sử giá trị ở sau bằng âm thì nó lấy luôn 0 để đảm bảo an toàn 
                 const weight = baseWeight * Math.pow(0.5, ageInDays / 30);
 
                 // Cộng trọng số vào tất cả thể loại/tag của truyện.
                 // Nếu một thể loại/tag đã có điểm (từ sở thích chọn trước đó hoặc truyện khác),
                 // cộng dồn vào điểm hiện tại thay vì ghi đè.
+
+                //cuối cùng gán điểm quan tâm cho từng genres và tags
                 for (const { genreId } of content.genres) {
                     genreInterests.set(genreId, (genreInterests.get(genreId) ?? 0) + weight);
                 }
@@ -364,17 +353,25 @@ export class ContentDiscoveryService {
             }
         };
 
-        // Điểm cơ sở: đọc = 3, yêu thích = 3, bookmark = 2.
+       //mỗi thể loại người dùng chọn được điểm nền là 3
+       //cho vào hàm trên tính theo trọng số
         addHistoryInterests(recentHistory, 3);
+        //truyện được yêu thích cũng + 3
         addHistoryInterests(favoriteHistory, 3);
+        //truyện được bookmark + 2
         addHistoryInterests(bookmarkHistory, 2);
 
-        // Bước 4: xác định mốc thời gian dùng để tính độ phổ biến (7 ngày gần nhất).
-        const recentWindowStart = new Date(Date.now() - ContentDiscoveryService.POPULARITY_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+        //kết quả cuối sẽ trả về 2 map gồm các genre và tags đã có điểm gộp từ 3 phần gọi ở trên
+        //phần nào trùng nhau thì cộng lại ví dụ action 2 action 3 -> action 5
 
-        // Chỉ đề xuất nội dung đã xuất bản/được phép hiển thị và người dùng chưa đọc,
-        // chưa bookmark, chưa yêu thích. Các điều kiện quan hệ này loại mọi tương tác,
-        // không chỉ 30 bản ghi đã lấy để xây dựng hồ sơ sở thích.
+
+
+        //6. LẤY TRUYỆN CÓ THỂ ĐỀ XUẤT
+
+        // TẠO BỘ LỌC
+        // Chỉ đề xuất nội dung đã xuất bản/được phép hiển thị
+        // người dùng chưa đọc,
+        // chưa bookmark, chưa yêu thích.
         const contentFilter: Prisma.ContentWhereInput = {
             publicationStatus: PublicationStatus.Published,
             AND: [this.communityTranslationVisibilityFilter()],
@@ -383,9 +380,8 @@ export class ContentDiscoveryService {
             favorites: { none: { userId } },
         };
 
-        // Tải các ứng viên cùng dữ liệu cần hiển thị và chấm mức phù hợp thể loại/tag.
-        const candidates = await this.prisma.content.findMany({
-            where: contentFilter,
+        //tìm theo bộ lọc đấy
+        const candidates = await this.prisma.content.findMany({ where: contentFilter,
             include: {
                 genres: { include: { genre: true } },
                 tags: { include: { tag: true } },
@@ -393,7 +389,7 @@ export class ContentDiscoveryService {
             },
         });
 
-        // Tách ID ứng viên để giới hạn các truy vấn thống kê rating/lượt đọc đúng tập này.
+        //map id của candidates lại
         const contentIds = candidates.map(({ id }) => id);
         if (contentIds.length === 0) {
             // Không có nội dung hợp lệ thì trả danh sách rỗng; fallback cho biết hồ sơ có sở thích hay không.
@@ -403,36 +399,42 @@ export class ContentDiscoveryService {
                 fallback: genreInterests.size === 0 && tagInterests.size === 0,
             };
         }
+        //7: THU NHẬP SỐ LIỆU CÁ NHÂN ĐỂ TÍNH ĐIỂM
 
-        // Bước 5: thống kê từng ứng viên. Các truy vấn chạy song song:
-        // rating trung bình/số lượng theo truyện, số độc giả trong 7 ngày,
-        // và rating trung bình toàn hệ thống để làm mốc điều chỉnh.
+        const recentWindowStart = new Date(Date.now() - ContentDiscoveryService.POPULARITY_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+        // thống kê từng ứng viên. Các truy vấn chạy song song:
+        //tính rating trung bình và số lượt đánh giá
+        //rating trung bình của toàn hệ thống
         const [ratingGroups, readGroups, overallRating] = await Promise.all([
             this.prisma.rating.groupBy({
                 by: ['contentId'],
                 where: { contentId: { in: contentIds } },
+                //cái này không dùng select vì nó chỉ được dùng khi đi với groupby nên khác với select
+                //tính toán điểm trung bình của cột score từng nhóm
                 _avg: { score: true },
                 _count: { score: true },
             }),
             this.prisma.readingProgress.groupBy({
                 by: ['contentId'],
-                where: {
-                    contentId: { in: contentIds },
-                    lastReadAt: { gte: recentWindowStart },
-                },
+                where: { contentId: { in: contentIds }, lastReadAt: { gte: recentWindowStart },},
                 _count: { userId: true },
+                //cột userid
             }),
             this.prisma.rating.aggregate({ _avg: { score: true }             }),
         ]);
 
+
+
         // Nếu hệ thống chưa có rating nào thì dùng 0 làm điểm trung bình chung.
         const priorAverage = overallRating._avg.score ?? 0;
 
+        //8. TÍNH ĐIỂM , XẾP HẠNG VÀ ĐA DẠNG HÓA
+
+        //8.2 TÍNH RECOMMENDATIONSCORE
         // Lập bảng contentId -> rating thô và rating Bayesian đã điều chỉnh.
         // Rating điều chỉnh giúp một truyện ít lượt đánh giá không bị biến động quá mạnh.
         const ratingsByContentId = new Map(
-            ratingGroups.map(({ contentId, _avg, _count }) => [
-                contentId,
+            ratingGroups.map(({ contentId, _avg, _count }) => [contentId,
                 {
                     average: _avg.score ?? 0,
                     adjusted: calculateBayesianRating(_avg.score ?? priorAverage, _count.score, priorAverage),
@@ -440,41 +442,56 @@ export class ContentDiscoveryService {
             ]),
         );
 
-        // Lập bảng contentId -> số lượt đọc gần đây; maxReads dùng để chuẩn hóa độ phổ biến.
+        //map lại content ứng với số người đọc
         const readsByContentId = new Map(readGroups.map(({ contentId, _count }) => [contentId, _count.userId]));
+        //lấy giá trị max của readByContentId
         const maxReads = Math.max(...readsByContentId.values(), 1);
 
-        // Tổng điểm sở thích dùng làm mẫu số khi chuẩn hóa độ khớp thể loại/tag.
-        // Math.max(..., 1) tránh chia cho 0 nếu không có sở thích tương ứng.
         const totalGenreInterest = Math.max([...genreInterests.values()].reduce((total, weight) => total + weight, 0), 1);
+        //cộng tất cả các value ở trong genreinterest với tags lại với nhau, total ban đầu là 0 xong cộng dần với weight
+        //để ra kết quả cuối
         const totalTagInterest = Math.max([...tagInterests.values()].reduce((total, weight) => total + weight, 0), 1);
 
         // Có sở thích nếu người dùng đã chọn thể loại hoặc lịch sử tạo ra điểm tag/thể loại.
-        const hasInterests = genreInterests.size > 0 || tagInterests.size > 0;
+        let hasInterests = false
+        if (genreInterests.size > 0 || tagInterests.size > 0 ){
+            hasInterests = true;
+        }
         const rankedCandidates = [];
 
-        // Bước 6: tính các tín hiệu và điểm gợi ý cho từng truyện ứng viên.
+        //xem mỗi truyện trong candidates có bao nhiêu truyện trùng genreid và tagId với người dùng
         for (const content of candidates) {
-            // Đây là số lượng thể loại/tag khớp, dùng bổ sung trong response cho giao diện.
+
             const matchingGenres = content.genres.filter(({ genreId }) => genreInterests.has(genreId)).length;
+
             const matchingTags = content.tags.filter(({ tagId }) => tagInterests.has(tagId)).length;
 
-            // Điểm khớp là tổng mức quan tâm của thể loại/tag có trong truyện,
-            // chia cho tổng mức quan tâm của người dùng ở loại tương ứng.
-            const genreScore = content.genres.reduce((score, { genreId }) => score + (genreInterests.get(genreId) ?? 0), 0) / totalGenreInterest;
-            const tagScore = content.tags.reduce((score, { tagId }) => score + (tagInterests.get(tagId) ?? 0), 0) / totalTagInterest;
+            //cộng lại value của số genre mà truyện hiện tại đang sở hữu
+            let genreInterestTotal = 0;
+            for (const contentGenre of content.genres) {
+                genreInterestTotal += genreInterests.get(contentGenre.genreId) ?? 0;
+                //lấy tổng điểm của tất cả genre mà truyện sở hữu trùng với genreinterst của người dùng
+            }
+            //tính điểm phù hợp với , nếu genreInterestTotal càng cao thì phân số càng lớn
+            const genreScore = genreInterestTotal / totalGenreInterest;
+            //same
+            let tagInterestTotal = 0;
+            for (const contentTag of content.tags) {
+                tagInterestTotal += tagInterests.get(contentTag.tagId) ?? 0;
+            }
+            const tagScore = tagInterestTotal / totalTagInterest;
 
-            // Nếu truyện không có bản ghi rating, dùng trung bình chung làm rating điều chỉnh.
-            const rating = ratingsByContentId.get(content.id) ?? {
-                average: 0,
-                adjusted: priorAverage,
-            };
+            //lấy contentid thỏa mãn điều kiện của candidates trùng với content đã được chấm điểm
+            //nếu không thì lấy sử dụng giá trị mặc địch
+            const rating = ratingsByContentId.get(content.id) ?? { average: 0, adjusted: priorAverage,};
+
+            //lấy contentid thỏa mãn điều kiện của candidates trùng với content theo lượt đọc
             const recentReads = readsByContentId.get(content.id) ?? 0;
 
             // Chuẩn hóa lượt đọc bằng log để giảm chênh lệch giữa truyện cực phổ biến và truyện khác.
             const popularityScore = Math.log1p(recentReads) / Math.log1p(maxReads);
 
-            // Độ mới giảm theo hàm mũ: truyện mới gần 1, truyện càng cũ thì điểm càng thấp.
+
             const ageInDays = Math.max(0, (Date.now() - content.createdAt.getTime()) / (24 * 60 * 60 * 1000));
             const freshnessScore = Math.exp(-ageInDays / 60);
 
@@ -491,6 +508,7 @@ export class ContentDiscoveryService {
                 recommendationScore,
             });
         }
+        //8.2 SẮP XẾP ĐA DẠNG HÓA VÀ LẤY TRANG
 
         // Xếp điểm cao trước; nếu bằng điểm thì dùng ID để kết quả có thứ tự ổn định.
         rankedCandidates.sort((first, second) => second.recommendationScore - first.recommendationScore ||
@@ -502,7 +520,7 @@ export class ContentDiscoveryService {
         // Bước 8: chỉ lấy đoạn tương ứng với trang yêu cầu sau khi đã xếp hạng/đa dạng hóa.
         const pageItems = diverseCandidates.slice((page - 1) * limit, page * limit);
 
-        // Trả dữ liệu truyện cùng các trường bổ sung để giao diện hiển thị.
+        //TRẢ VỀ RESPONSE VÀ HIỂN THỊ
         return {
             items: pageItems.map(({ content, matchingGenres, matchingTags, rating, recentReads }) => ({
                 ...content,
@@ -597,8 +615,12 @@ export class ContentDiscoveryService {
                 publicationStatus: PublicationStatus.Published,
                 AND: [this.communityTranslationVisibilityFilter()],
                 OR: [
-                    ...(genreIds.length ? [{ genres: { some: { genreId: { in: genreIds } } } }] : []),
-                    ...(tagIds.length ? [{ tags: { some: { tagId: { in: tagIds } } } }] : []),
+                    ...(genreIds.length
+                        ? [{ genres: { some: { genreId: { in: genreIds } } } }]
+                        : []),
+                    ...(tagIds.length
+                        ? [{ tags: { some: { tagId: { in: tagIds } } } }]
+                        : []),
                 ],
             },
             include: {
@@ -613,8 +635,10 @@ export class ContentDiscoveryService {
             .map((candidate) => {
             const matchingGenres = candidate.genres.filter(({ genreId }) => genreIds.includes(genreId)).length;
             const matchingTags = candidate.tags.filter(({ tagId }) => tagIds.includes(tagId)).length;
-            const similarityScore = (genreIds.length ? 0.6 * matchingGenres / genreIds.length : 0) +
-                (tagIds.length ? 0.4 * matchingTags / tagIds.length : 0);
+            const similarityScore = (genreIds.length
+                ? 0.6 * matchingGenres / genreIds.length
+                : 0) + (tagIds.length ? 0.4 * matchingTags / tagIds.length
+                : 0);
             return { content: candidate, similarityScore };
         })
             .sort((first, second) => second.similarityScore - first.similarityScore ||

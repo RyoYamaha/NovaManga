@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -36,11 +35,8 @@ const selectClassName =
 export function Home() {
   // Bộ lọc và số trang được lưu trên URL để có thể tải lại/chia sẻ liên kết.
   const [searchParams, setSearchParams] = useSearchParams()
-  // Khởi tạo danh mục xếp hạng từ URL; nếu không hợp lệ thì mặc định là "Đang ra".
-  const [rankingCategory, setRankingCategory] = useState<RankingCategory>(() => {
-    const initial = searchParams.get('ranking')
-    return rankingOptions.find((option) => option.value === initial)?.value ?? 'ongoing'
-  })
+  // Giữ danh mục xếp hạng đồng bộ với URL để hỗ trợ tải lại và quay lại/trước.
+  const rankingCategory = rankingOptions.find((option) => option.value === searchParams.get('ranking'))?.value ?? 'ongoing'
   const search = searchParams.get('search')?.trim() ?? ''
   const genreId = searchParams.get('genreId') ?? ''
   const tagId = searchParams.get('tagId') ?? ''
@@ -75,13 +71,12 @@ export function Home() {
   })
 
   // Tải bảng xếp hạng riêng; đổi nút danh mục sẽ đổi queryKey và tải kết quả tương ứng.
-  const rankingQuery = useQuery({
-    queryKey: ['content-rankings', rankingCategory],
+  const rankingQuery = useQuery({ queryKey: ['content-rankings', rankingCategory],
     queryFn: async () =>
       (await contentService.getRankings({ category: rankingCategory, limit: 10 })).data,
   })
 
-  // Gợi ý cá nhân hóa chỉ được gọi khi tài khoản hiện tại là độc giả.
+   // Gợi ý cá nhân hóa chỉ được gọi khi tài khoản hiện tại là độc giả.
   const recommendationsQuery = useQuery({
     queryKey: ['content-recommendations', user?.id],
     enabled: user?.role === 'Reader',
@@ -186,13 +181,16 @@ export function Home() {
             <span>Bộ lọc:</span>
           </div>
 
+
+          {/*phần lọc theo thể loại  */}
+
           <label className="sr-only" htmlFor="genre-filter">Thể loại</label>
           <select
             id="genre-filter"
             aria-label="Lọc theo thể loại"
             className={selectClassName}
             value={genreId}
-            onChange={(event) => updateFilters({ genreId: event.target.value })}
+            onChange={(event) => updateFilters({ genreId: event.target.value })} //gọi hàm này để update filters, cập nhật url
           >
             <option value="">Tất cả Thể loại</option>
             {(genresQuery.data ?? []).map((genre) => (
@@ -208,6 +206,7 @@ export function Home() {
             value={tagId}
             onChange={(event) => updateFilters({ tagId: event.target.value })}
           >
+          {/*hiển thị toàn bộ các tags */}
             <option value="">Tất cả Thẻ</option>
             {(allTagsQuery.data ?? []).map((tag) => (
               <option key={tag.id} value={tag.id}>#{tag.name}</option>
@@ -254,6 +253,8 @@ export function Home() {
           </div>
         )}
 
+
+        {/*hiển thị kêst quả sau khi tìm kiếm */}
         {!contentsQuery.isLoading && !contentsQuery.isError && items.length > 0 && (
           <>
             {/* Lưới tác phẩm; mỗi thẻ được hiển thị bởi component ContentCard dùng chung. */}
@@ -298,7 +299,7 @@ export function Home() {
       {/* Các tag nổi bật và nhà xuất bản giúp khám phá thêm nội dung. */}
       <section className="grid gap-6 border-t border-white/10 pt-8 md:grid-cols-2">
         <div className="space-y-3">
-          <h3 className="text-base font-bold text-foreground">Thẻ thịnh hành</h3>
+               <h3 className="text-base font-bold text-foreground">Thẻ thịnh hành</h3>
           <div className="flex flex-wrap gap-2">
             {(popularTagsQuery.data ?? []).slice(0, 12).map((tag) => (
               <button
@@ -354,7 +355,7 @@ export function Home() {
                 <button
                   key={option.value}
                   type="button"
-                  onClick={() => setRankingCategory(option.value)}
+                  onClick={() => updateFilters({ ranking: option.value })}
                   className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                     rankingCategory === option.value
                       ? 'bg-[#344357] text-white shadow-sm'

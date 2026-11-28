@@ -16,6 +16,7 @@ interface NovelBookSpreadProps {
   fontFamily: ReaderFont
   theme: ReaderTheme
   lineSpacing?: 'tight' | 'normal' | 'relaxed'
+  enableFlipAnimation?: boolean
   initialPage?: number
   canPreviousChapter: boolean
   canNextChapter: boolean
@@ -35,6 +36,7 @@ export function NovelBookSpread({
   fontFamily,
   theme,
   lineSpacing = 'normal',
+  enableFlipAnimation = true,
   initialPage = 1,
   canPreviousChapter,
   canNextChapter,
@@ -71,7 +73,7 @@ export function NovelBookSpread({
   }, [])
 
   // Match BooksJS's 840px desktop spread breakpoint while measuring the available reader width.
-  const isDoublePage = dimensions.width >= 840
+  const isDoublePage = enableFlipAnimation && dimensions.width >= 840
   const pageStep = isDoublePage ? 2 : 1
   const bookInset = 8
   const headerHeight = 38
@@ -120,9 +122,14 @@ export function NovelBookSpread({
       return
     }
 
+    if (!enableFlipAnimation) {
+      setPageIndex(nextIndex)
+      return
+    }
+
     pendingPageRef.current = nextIndex
     setFlipDirection(direction)
-  }, [canNextChapter, canPreviousChapter, flipDirection, onNextChapter, onPreviousChapter, pageStep, pages.length, spreadStart])
+  }, [canNextChapter, canPreviousChapter, enableFlipAnimation, flipDirection, onNextChapter, onPreviousChapter, pageStep, pages.length, spreadStart])
 
   // Touch gesture support
   const touchStartX = useRef<number | null>(null)
@@ -138,7 +145,11 @@ export function NovelBookSpread({
   }
 
   const onFlipEnd = (event: TransitionEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || !flipDirection) return
+    if (
+      event.target !== event.currentTarget ||
+      event.propertyName !== 'transform' ||
+      !flipDirection
+    ) return
     if (pendingPageRef.current !== null) {
       setPageIndex(pendingPageRef.current)
     }

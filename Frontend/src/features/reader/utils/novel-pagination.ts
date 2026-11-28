@@ -56,7 +56,8 @@ export function paginateNovelText(
 
   ctx.font = `${fontSize}px ${fontFamily}`
   const lineHeightPx = fontSize * lineHeightMultiplier
-  const maxLinesPerPage = Math.max(1, Math.floor(height / lineHeightPx))
+  const maxLinesPerPage = Math.max(1, Math.floor(height / lineHeightPx) - 1)
+  const safeWidth = width * 0.97
   const rawParagraphs = text.normalize('NFC').split(/\r?\n/)
   const allLines: string[] = []
 
@@ -68,7 +69,7 @@ export function paginateNovelText(
       return
     }
 
-    allLines.push(...wrapParagraph(paragraph, width, (value) => ctx.measureText(value).width))
+    allLines.push(...wrapParagraph(paragraph, safeWidth, (value) => ctx.measureText(value).width))
     if (index < rawParagraphs.length - 1) allLines.push('')
   })
 

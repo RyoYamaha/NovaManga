@@ -104,11 +104,8 @@ export class MangaService {
         },
       },
     });
-    if (
-      !chapter ||
-      chapter.moderationStatus !== 'Published' ||
-      !isCommunityTranslationVisible(chapter.content)
-    ) {
+    if ( !chapter || chapter.moderationStatus !== 'Published' || !isCommunityTranslationVisible(chapter.content))
+    {
       throw new NotFoundException('Chapter không tồn tại hoặc chưa được xuất bản');
     }
     await this.unlockService.assertChapterAccess(userId, chapter);

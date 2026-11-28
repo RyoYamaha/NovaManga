@@ -9,7 +9,8 @@ import { contentService } from '@/services/content.service'
 import { publisherService } from '@/features/creator/api/publisher.service'
 import { chapterService } from '@/services/chapter.service'
 import { Button } from '@/components/ui/button'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
+import { UploadingOverlay } from '@/components/common/UploadingOverlay'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { X, ImagePlus, FileText, UploadCloud, Loader2 } from 'lucide-react'
@@ -177,6 +178,12 @@ export function SharedUploadChapter({ role }: Props) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
+      {!isPublisher && isSubmitting && (
+        <UploadingOverlay
+          title="Đang đăng chương..."
+          description="Vui lòng đợi trong khi nội dung chương được tải lên."
+        />
+      )}
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight">Upload chapter</h1>
       </div>

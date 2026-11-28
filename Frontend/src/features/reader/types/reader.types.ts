@@ -1,6 +1,6 @@
 export type ReaderTheme = 'paper' | 'sepia' | 'dark' | 'midnight'
 export type ReaderFont = 'serif' | 'sans' | 'mono'
-export type ReaderMode = 'flip' | 'scroll' | 'pdf'
+export type ReaderMode = 'flip' | 'page' | 'scroll'
 export type LineSpacing = 'tight' | 'normal' | 'relaxed'
 export type ContentWidth = 'narrow' | 'normal' | 'wide'
 

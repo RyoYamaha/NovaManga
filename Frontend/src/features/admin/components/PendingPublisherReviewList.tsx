@@ -1,6 +1,8 @@
-import { Building2, CheckCircle2, ExternalLink, XCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Building2, CheckCircle2, ExternalLink, FileText, X, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { PendingPublisher } from '@/features/admin/types/admin'
+import { adminService } from '@/features/admin/api/admin.service'
 
 interface PendingPublisherReviewListProps {
   publishers: PendingPublisher[]
@@ -15,6 +17,47 @@ export function PendingPublisherReviewList({
   onApprove,
   onReject,
 }: PendingPublisherReviewListProps) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [previewUrls, setPreviewUrls] = useState<string[]>([])
+  const [previewType, setPreviewType] = useState('')
+  const [previewLoading, setPreviewLoading] = useState(false)
+  const [previewError, setPreviewError] = useState('')
+
+  const openDocument = async (publisher: PendingPublisher) => {
+    setPreviewError('')
+    setPreviewLoading(true)
+    try {
+      const response = await adminService.getPublisherDocument(publisher.id)
+      setPreviewType(response.data.type)
+      setPreviewUrl(response.data.url)
+      setPreviewUrls(response.data.previewUrls ?? [])
+    } catch {
+      setPreviewUrl(null)
+      setPreviewUrls([])
+      setPreviewType('')
+      setPreviewError('Không thể tải tài liệu xác minh. Vui lòng thử lại.')
+    } finally {
+      setPreviewLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!previewUrl) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPreviewUrl(null)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [previewUrl])
+
   if (publishers.length === 0) {
     return (
       <div className="rounded-2xl border border-white/10 bg-[#161e29]/40 p-12 text-center text-slate-400 backdrop-blur-xl">
@@ -58,25 +101,24 @@ export function PendingPublisherReviewList({
 
             {publisher.verificationDocumentUrl ? (
               <div className="pt-1">
-                <a
-                  href={publisher.verificationDocumentUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  download={
-                    /\.pdf(?:$|[?#])/i.test(publisher.verificationDocumentUrl) ? true : undefined
-                  }
+                <button
+                  type="button"
+                  onClick={() => void openDocument(publisher)}
+                  disabled={previewLoading}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-950/40 px-3 py-1 text-xs font-semibold text-sky-300 transition-colors hover:bg-sky-900/50"
                 >
                   <ExternalLink className="h-3 w-3" />
-                  <span>
-                    {/\.pdf(?:$|[?#])/i.test(publisher.verificationDocumentUrl)
-                      ? 'Tải tài liệu PDF xác minh'
-                      : 'Xem tài liệu pháp lý xác minh'}
-                  </span>
-                </a>
+                  {previewLoading ? 'Đang tải tài liệu...' : 'Xem tài liệu xác minh'}
+                </button>
               </div>
             ) : (
               <p className="text-xs font-semibold text-rose-400">Chưa nộp tài liệu xác minh</p>
+            )}
+
+            {previewError && (
+              <p className="pt-2 text-xs font-semibold text-rose-400" role="alert">
+                {previewError}
+              </p>
             )}
           </div>
 
@@ -102,6 +144,78 @@ export function PendingPublisherReviewList({
           </div>
         </div>
       ))}
+
+      {previewUrl && (
+        <div
+          className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm sm:p-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setPreviewUrl(null)
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tài liệu xác minh Publisher"
+            className="flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111827] shadow-2xl"
+          >
+            <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <FileText className="h-4 w-4 text-sky-300" />
+                Tài liệu xác minh Publisher
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviewUrl(null)
+                  setPreviewUrls([])
+                  setPreviewType('')
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+                aria-label="Đóng tài liệu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </header>
+
+            <div className="min-h-0 flex-1 bg-slate-950">
+              {previewUrls.length > 0 ? (
+                <div className="h-full space-y-4 overflow-y-auto p-4 sm:p-6">
+                  {previewUrls.map((pageUrl, index) => (
+                    <figure
+                      key={pageUrl}
+                      className="mx-auto max-w-3xl space-y-2 text-center"
+                    >
+                      <figcaption className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                        Trang {index + 1} / {previewUrls.length}
+                      </figcaption>
+                      <img
+                        src={pageUrl}
+                        alt={`Tài liệu xác minh trang ${index + 1}`}
+                        loading="lazy"
+                        className="mx-auto h-auto max-w-full rounded-xl border border-white/10 object-contain shadow-lg"
+                      />
+                    </figure>
+                  ))}
+                </div>
+              ) : previewType.includes('pdf') ? (
+                <iframe
+                  src={previewUrl}
+                  title="Tài liệu xác minh Publisher"
+                  className="h-full w-full border-0"
+                />
+              ) : (
+                <div className="h-full overflow-auto p-4">
+                  <img
+                    src={previewUrl}
+                    alt="Tài liệu xác minh Publisher"
+                    className="mx-auto max-h-full max-w-full rounded-lg object-contain"
+                  />
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   )
 }

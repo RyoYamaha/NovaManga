@@ -34,6 +34,10 @@ export const adminService = {
 
   verifyPublisher: (id: string) => api.patch(`/admin/publishers/${id}/verify`),
   rejectPublisher: (id: string) => api.patch(`/admin/publishers/${id}/reject`),
+  getPublisherDocument: (id: string) =>
+    api.get<{ url: string; previewUrls: string[]; type: 'application/pdf' | 'image' }>(
+      `/admin/publishers/${id}/document`,
+    ),
 
   lockUser: (id: string) => api.patch(`/admin/users/${id}/lock`),
   unlockUser: (id: string) => api.patch(`/admin/users/${id}/unlock`),

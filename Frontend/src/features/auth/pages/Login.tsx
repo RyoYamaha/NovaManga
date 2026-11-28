@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { isAxiosError } from 'axios'
 import { LockKeyhole, UserRound } from 'lucide-react'
 import { decodeJwtPayload } from '@/lib/jwt'
+import { getRoleHomePath } from '@/lib/role-home'
 import { authService } from '@/features/auth/api/auth.service'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
@@ -26,7 +27,6 @@ const schema = z.object({
 
 export function Login() {
   const navigate = useNavigate()
-  const location = useLocation()
   
   // ==========================================
   // 2. KẾT NỐI VỚI STATE GLOBAL (ZUSTAND STORE)
@@ -39,22 +39,10 @@ export function Login() {
   const user = useAuthStore((s) => s.user)
   const [serverError, setServerError] = useState<string | null>(null)
 
-  // ==========================================
-  // 3. XÁC ĐỊNH ĐƯỜNG DẪN TRẢ VỀ (REDIRECT PATH)
-  // ==========================================
-  // Đọc state `from` do ProtectedRoute gửi tới (nếu có). 
-  // Nếu user tự bấm vào /login thì sẽ trả về trang chủ '/'.
-  const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname ?? '/'
-
   // Khởi tạo thư viện quản lý form (react-hook-form) tích hợp chung với Zod
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginDto>({ resolver: zodResolver(schema) })
+  const { register, handleSubmit,formState: { errors, isSubmitting }} = useForm<LoginDto>({ resolver: zodResolver(schema) })
 
-  // Nếu user đã đăng nhập rồi mà lỡ bấm vào trang /login -> Đá văng về trang đích luôn
-  if (user) return <Navigate to={from} replace />
+  if (user) return <Navigate to={getRoleHomePath(user)} replace />
 
   // ==========================================
   // 4. XỬ LÝ KHI USER BẤM "ĐĂNG NHẬP"
@@ -78,31 +66,28 @@ export function Login() {
         clearAuth()
         throw error
       }
-      setAuth(data.accessToken, data.refreshToken, {
+      const authenticatedUser: User = {
         ...profile,
         id: payload.sub,
         role: payload.role,
         username: payload.username,
-      })
-      
-      let nextPath = from;
-      if (profile.role === 'Reader' && !profile.onboardingCompletedAt) {
-        nextPath = '/onboarding'
-      } else if (nextPath === '/') {
-          if (payload.role === 'Author') nextPath = '/author/dashboard'
-          else if (payload.role === 'Publisher') nextPath = '/publisher/dashboard'
-          else if (payload.role === 'Admin') nextPath = '/admin/dashboard'
       }
-
-      // 4.4. Đăng nhập thành công! Đưa user về trang họ định vào ban nãy
-      navigate(nextPath, { replace: true })
+      setAuth(data.accessToken, data.refreshToken, authenticatedUser)
+      navigate(getRoleHomePath(authenticatedUser), { replace: true })
     } catch (err) {
       // Bắt lỗi từ Backend (Sai pass, khóa tài khoản...)
       const status = isAxiosError(err) ? err.response?.status : undefined
+      const responseData = isAxiosError(err) ? err.response?.data : undefined
+      const errorCode =
+        typeof responseData === 'object' && responseData !== null && 'code' in responseData
+          ? responseData.code
+          : undefined
       setServerError(
-        status === 401 || status === 400
-          ? 'Sai tài khoản hoặc mật khẩu.'
-          : 'Không kết nối được máy chủ. Thử lại sau.',
+        errorCode === 'ACCOUNT_LOCKED'
+          ? 'Tài khoản của bạn đã bị khóa bởi quản trị viên.'
+          : status === 401 || status === 400
+            ? 'Sai tài khoản hoặc mật khẩu.'
+            : 'Không kết nối được máy chủ. Thử lại sau.',
       )
     }
   }
@@ -118,6 +103,8 @@ export function Login() {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+
+
         {/* Trường nhập Username / Email */}
         <div className="space-y-2">
           <Label htmlFor="usernameOrEmail" className="text-sm font-medium">Tên đăng nhập hoặc email</Label>

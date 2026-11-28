@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Flag, Loader2, MessageSquare, Reply, Send } from 'lucide-react'
+import { AlertTriangle, Loader2, MessageSquare, Reply, Send } from 'lucide-react'
 import { commentService, type CommentData } from '@/services/comment.service'
 import { useAuthStore } from '@/stores/auth-store'
 import { ReportModal } from '@/components/shared/ReportModal'
@@ -29,12 +29,24 @@ export function CommentSection({
   const [replyText, setReplyText] = useState('')
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
   const [commentToReport, setCommentToReport] = useState<string | null>(null)
-  const [userToReport, setUserToReport] = useState<string | null>(null)
 
   const comments = useQuery({
     queryKey: ['comments', contentId],
     queryFn: () => commentService.getComments(contentId),
   })
+
+  useEffect(() => {
+    if (!comments.data || !window.location.hash.startsWith('#comment-')) return
+
+    const targetId = window.location.hash.slice(1)
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [comments.data])
 
   const createComment = useMutation({
     mutationFn: ({ body, parentCommentId }: CreateCommentVariables) =>
@@ -67,6 +79,7 @@ export function CommentSection({
   const renderComment = (comment: CommentData, isReply = false) => (
     <article
       key={comment.id}
+      id={`comment-${comment.id}`}
       className={`group/comment flex gap-3 transition-colors ${isReply ? 'mt-3.5' : 'pt-2'}`}
     >
       {/* Avatar */}
@@ -109,15 +122,6 @@ export function CommentSection({
                 aria-label="Báo cáo bình luận"
               >
                 <AlertTriangle className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setUserToReport(comment.user.id)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-destructive/15 hover:text-destructive transition-colors"
-                title="Báo cáo tài khoản này"
-                aria-label="Báo cáo người dùng"
-              >
-                <Flag className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -255,13 +259,6 @@ export function CommentSection({
           targetType="Comment"
           targetId={commentToReport ?? ''}
         />
-        <ReportModal
-          isOpen={!!userToReport}
-          onClose={() => setUserToReport(null)}
-          targetType="User"
-          targetId={userToReport ?? ''}
-        />
-
         {user ? (
           <form
             onSubmit={submitComment}
@@ -440,12 +437,6 @@ export function CommentSection({
         onClose={() => setCommentToReport(null)}
         targetType="Comment"
         targetId={commentToReport ?? ''}
-      />
-      <ReportModal
-        isOpen={!!userToReport}
-        onClose={() => setUserToReport(null)}
-        targetType="User"
-        targetId={userToReport ?? ''}
       />
     </div>
   )

@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import { financeService } from '@/services/finance.service'
 import { CHAPTERS_PER_PACK, unlockService } from '@/services/unlock.service'
 import { useAuthStore } from '@/stores/auth-store'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import type { ContentPurchaseMode } from '@/types/content'
 
 interface Props {

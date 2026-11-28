@@ -8,7 +8,7 @@ interface Props {
 }
 
 const NOVEL_PROMPTS = [
-  'Bộ này nói về gì?',
+  'Tóm tắt chapter',
   'Bộ này có bao nhiêu chương và đọc thử mấy chương?',
   'Ai là tác giả hoặc nhà xuất bản của bộ này?',
   'Tình trạng ra chương hiện tại thế nào?',
@@ -16,7 +16,7 @@ const NOVEL_PROMPTS = [
 ]
 
 const GENERAL_PROMPTS = [
-  'Gợi ý tiểu thuyết huyền huyễn hot nhất hiện nay',
+  'Hướng dẫn cách sử dụng tính năng tóm tắt chapter',
   'Tìm tiểu thuyết đã hoàn thành có đánh giá cao',
   'Truyện nào đọc thử được nhiều chương nhất?',
   'Quy tắc đọc và mở khóa chương trên NovaManga thế nào?',

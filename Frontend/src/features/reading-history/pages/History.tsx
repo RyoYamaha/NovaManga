@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/auth-store'
@@ -15,6 +15,7 @@ const FILTERS = [
 ] as const
 
 type HistoryFilter = (typeof FILTERS)[number]['id']
+const EMPTY_HISTORY: ReadingHistoryItem[] = []
 
 function getReaderPath(item: ReadingHistoryItem) {
   const reader = item.content.type === 'Manga' ? 'read-manga' : 'read-novel'
@@ -40,7 +41,7 @@ export function History() {
     queryFn: async () => (await readingProgressService.getMyHistory()).data,
   })
 
-  const historyList = data ?? []
+  const historyList = data ?? EMPTY_HISTORY
 
   const filteredHistory = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
@@ -54,10 +55,6 @@ export function History() {
   const totalPages = Math.max(1, Math.ceil(filteredHistory.length / 20))
   const currentPage = Math.min(page, totalPages)
   const pageItems = filteredHistory.slice((currentPage - 1) * 20, currentPage * 20)
-
-  useEffect(() => {
-    setPage(1)
-  }, [activeFilter, searchQuery])
 
   if (user?.role !== 'Reader') {
     return <Navigate to="/" replace />
@@ -95,7 +92,10 @@ export function History() {
               <button
                 key={filter.id}
                 type="button"
-                onClick={() => setActiveFilter(filter.id)}
+                onClick={() => {
+                  setActiveFilter(filter.id)
+                  setPage(1)
+                }}
                 className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
                   isActive
                     ? 'bg-primary text-primary-foreground shadow-sm'
@@ -114,7 +114,10 @@ export function History() {
             type="search"
             placeholder="Tìm tên tác phẩm..."
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={(event) => {
+              setSearchQuery(event.target.value)
+              setPage(1)
+            }}
             className="h-9 rounded-xl border-white/10 bg-[#0b0f17] pl-8 text-xs placeholder:text-muted-foreground/60"
           />
         </div>

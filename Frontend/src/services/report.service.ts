@@ -4,7 +4,6 @@ export interface CreateReportDto {
   targetType: 'Content' | 'Chapter' | 'Comment' | 'User'
   targetId: string
   reason: string
-  evidence?: string
 }
 
 export type ReportStatus = 'Pending' | 'Dismissed' | 'Resolved'
@@ -18,6 +17,7 @@ export interface Report {
   }
   targetType: CreateReportDto['targetType']
   targetId: string
+  targetUrl?: string | null
   reason: string
   evidence: string | null
   status: ReportStatus

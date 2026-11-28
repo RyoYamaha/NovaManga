@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
+import { useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Search,
@@ -16,14 +17,15 @@ import { UnpublishedContentTable } from '@/features/admin/components/Unpublished
 import { adminService } from '@/features/admin/api/admin.service'
 import { Button } from '@/components/ui/button'
 import type { ContentListItem } from '@/types/content'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 
 type Tab = 'content' | 'publisher'
 
 export function ReviewQueue() {
   const qc = useQueryClient()
   const { confirm } = useAppDialog()
-  const [tab, setTab] = useState<Tab>('content')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab: Tab = searchParams.get('tab') === 'publisher' ? 'publisher' : 'content'
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('ALL')
@@ -74,6 +76,15 @@ export function ReviewQueue() {
     if (await confirm({ title, description, confirmLabel, tone })) act.mutate(fn)
   }
 
+  const selectTab = (nextTab: Tab) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      if (nextTab === 'publisher') next.set('tab', nextTab)
+      else next.delete('tab')
+      return next
+    })
+  }
+
   // Lọc các truyện chưa xuất bản
   const unPublishedContents = useMemo(() => {
     return allContents.filter((item: ContentListItem) => item.publicationStatus !== 'Published')
@@ -94,10 +105,6 @@ export function ReviewQueue() {
       return matchSearch && matchStatus && matchType
     })
   }, [unPublishedContents, searchQuery, statusFilter, typeFilter])
-
-  useEffect(() => {
-    setPage(1)
-  }, [searchQuery, statusFilter, typeFilter])
 
   const totalPages = Math.max(1, Math.ceil(filteredContents.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
@@ -185,7 +192,7 @@ export function ReviewQueue() {
       <div className="flex items-center gap-2 border-b border-white/10 pb-3">
         <button
           type="button"
-          onClick={() => setTab('content')}
+          onClick={() => selectTab('content')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
             tab === 'content'
               ? 'bg-primary text-slate-950 shadow-md shadow-primary/20'
@@ -205,7 +212,7 @@ export function ReviewQueue() {
 
         <button
           type="button"
-          onClick={() => setTab('publisher')}
+          onClick={() => selectTab('publisher')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
             tab === 'publisher'
               ? 'bg-primary text-slate-950 shadow-md shadow-primary/20'
@@ -242,7 +249,10 @@ export function ReviewQueue() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value)
+                  setPage(1)
+                }}
                 placeholder="Tìm theo tên tác phẩm, người đăng..."
                 className="w-full rounded-2xl border border-white/10 bg-[#161e29] py-2.5 pl-10 pr-4 text-xs sm:text-sm text-foreground placeholder:text-slate-500 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
@@ -252,7 +262,10 @@ export function ReviewQueue() {
               {/* Lọc Trạng thái */}
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value)
+                  setPage(1)
+                }}
                 aria-label="Lọc theo trạng thái"
                 className="h-10 rounded-xl border border-white/10 bg-[#161e29] px-3 text-xs font-medium text-slate-300 outline-none focus:border-primary"
               >
@@ -266,7 +279,10 @@ export function ReviewQueue() {
               {/* Lọc Loại truyện */}
               <select
                 value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
+                onChange={(e) => {
+                  setTypeFilter(e.target.value)
+                  setPage(1)
+                }}
                 aria-label="Lọc theo loại truyện"
                 className="h-10 rounded-xl border border-white/10 bg-[#161e29] px-3 text-xs font-medium text-slate-300 outline-none focus:border-primary"
               >

@@ -35,16 +35,16 @@ export function AiUserAccessTable({
     <section className="space-y-4 rounded-3xl border border-white/10 bg-[#121924]/80 p-6 shadow-xl backdrop-blur-xl">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/5 pb-4">
         <div>
-          <h2 className="text-lg font-bold text-white">Quản lý quyền AI theo người dùng</h2>
+          <h2 className="text-lg font-bold text-white">Quản lý quyền AI theo Reader</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Khóa quyền dùng AI đối với các tài khoản spam hoặc lạm dụng. Không ảnh hưởng đến quyền đọc truyện.
+            Chỉ hiển thị tài khoản Reader. Khóa quyền AI không ảnh hưởng đến quyền đọc truyện.
           </p>
         </div>
         <div className="w-full max-w-xs space-y-1">
           <Input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Tìm theo username hoặc email..."
+            placeholder="Tìm Reader theo username hoặc email..."
             className="h-9 rounded-xl border-white/10 bg-[#0c121b] text-xs"
           />
         </div>
@@ -60,7 +60,6 @@ export function AiUserAccessTable({
             <thead className="border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="py-3 pr-4">Người dùng</th>
-                <th className="py-3 pr-4">Vai trò</th>
                 <th className="py-3 pr-4">Trạng thái AI</th>
                 <th className="py-3 text-right">Thao tác</th>
               </tr>
@@ -73,11 +72,6 @@ export function AiUserAccessTable({
                     <td className="py-3.5 pr-4">
                       <span className="block font-semibold text-white">{user.username}</span>
                       <span className="text-xs text-muted-foreground">{user.email}</span>
-                    </td>
-                    <td className="py-3.5 pr-4">
-                      <span className="inline-flex rounded-lg bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-300">
-                        {user.role}
-                      </span>
                     </td>
                     <td className="py-3.5 pr-4">
                       {isBlocked ? (
@@ -115,8 +109,8 @@ export function AiUserAccessTable({
               })}
               {!users.length && (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-xs text-muted-foreground">
-                    Không tìm thấy người dùng phù hợp.
+                  <td colSpan={3} className="py-8 text-center text-xs text-muted-foreground">
+                    Không tìm thấy tài khoản Reader phù hợp.
                   </td>
                 </tr>
               )}
@@ -125,24 +119,30 @@ export function AiUserAccessTable({
         </div>
       )}
 
-      {!isLoading && !isError && totalPages > 1 && (
-        <div className="flex items-center justify-between gap-3 border-t border-white/5 pt-4">
+      {!isLoading && !isError && (
+        <div className="flex flex-col gap-3 border-t border-white/5 pt-4">
+          <p className="text-center text-xs text-muted-foreground">
+            Hiển thị {users.length === 0 ? 0 : (currentPage - 1) * 20 + 1}-
+            {users.length === 0 ? 0 : Math.min(currentPage * 20, users.length)} / {users.length} người dùng
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage <= 1}
+            className="rounded-xl"
           >
             Trang trước
           </Button>
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex items-center justify-center">
             <PageJumpInput
+              compact
               currentPage={currentPage}
               totalPages={totalPages}
               onPageChange={onPageChange}
             />
-            <span className="text-xs text-muted-foreground">· {users.length} người dùng</span>
           </div>
           <Button
             type="button"
@@ -150,9 +150,11 @@ export function AiUserAccessTable({
             variant="outline"
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage >= totalPages}
+            className="rounded-xl"
           >
             Trang sau
           </Button>
+          </div>
         </div>
       )}
     </section>

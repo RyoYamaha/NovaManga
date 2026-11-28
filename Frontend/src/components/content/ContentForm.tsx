@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, useWatch, Controller } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { TagInput } from '@/components/ui/tag-input'
 import { ContentPricingFields } from '@/components/content/ContentPricingFields'
 import { PaidContentPayoutNotice } from '@/components/content/PaidContentPayoutNotice'
+import { UploadingOverlay } from '@/components/common/UploadingOverlay'
 import type { ContentType } from '@/types/content'
 
 import { publisherService } from '@/features/creator/api/publisher.service'
@@ -59,7 +60,6 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
 
   const {
     register,
-    watch,
     setValue,
     handleSubmit,
     control,
@@ -77,7 +77,14 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
     }
   })
 
-  const pricingType = watch('pricingType')
+  const pricingType = useWatch({ control, name: 'pricingType' })
+  const purchaseMode = useWatch({ control, name: 'purchaseMode' })
+  const priceCoins = useWatch({ control, name: 'priceCoins' })
+  const freeChapters = useWatch({ control, name: 'freeChapters' })
+  const allowCommunityTranslation = useWatch({
+    control,
+    name: 'allowCommunityTranslation',
+  })
   const payoutProfileQuery = useQuery({
     queryKey: ['payout', 'profile'],
     queryFn: async () => (await financeService.getPayoutProfile()).data,
@@ -163,6 +170,12 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      {!isPublisher && isSubmitting && (
+        <UploadingOverlay
+          title={`Đang đăng ${type === 'Manga' ? 'manga' : 'novel'}...`}
+          description="Vui lòng đợi trong khi truyện được tải lên."
+        />
+      )}
       <div className="space-y-1.5">
         <Label htmlFor="title">Tên truyện</Label>
         <Input id="title" {...register('title')} />
@@ -181,10 +194,10 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
 
       <ContentPricingFields
         pricingType={pricingType}
-        purchaseMode={watch('purchaseMode')}
-        priceCoins={watch('priceCoins')}
-        freeChapters={watch('freeChapters')}
-        allowCommunityTranslation={watch('allowCommunityTranslation')}
+        purchaseMode={purchaseMode}
+        priceCoins={priceCoins}
+        freeChapters={freeChapters}
+        allowCommunityTranslation={allowCommunityTranslation}
         priceCoinsError={errors.priceCoins?.message}
         freeChaptersError={errors.freeChapters?.message}
         onPricingTypeChange={(value) =>

@@ -19,26 +19,15 @@ export function AdminTickets() {
     refetchInterval: 10_000,
   })
   const tickets = ticketsQuery.data ?? []
-  const selectedTicket = tickets.find((ticket) => ticket.id === selectedTicketId)
-
-  useEffect(() => {
-    if (tickets.length === 0) {
-      setSelectedTicketId(undefined)
-      return
-    }
-
-    const selectedTicketStillExists = tickets.some(
-      (ticket) => ticket.id === selectedTicketId,
-    )
-    if (!selectedTicketStillExists) {
-      setSelectedTicketId(tickets[0].id)
-    }
-  }, [tickets, selectedTicketId])
+  const activeTicketId = tickets.some((ticket) => ticket.id === selectedTicketId)
+    ? selectedTicketId
+    : tickets[0]?.id
+  const selectedTicket = tickets.find((ticket) => ticket.id === activeTicketId)
 
   const conversationQuery = useQuery({
-    queryKey: ['admin-ticket-conversation', selectedTicketId],
-    queryFn: async () => (await ticketService.getTicketDetails(selectedTicketId!)).data,
-    enabled: !!selectedTicketId,
+    queryKey: ['admin-ticket-conversation', activeTicketId],
+    queryFn: async () => (await ticketService.getTicketDetails(activeTicketId!)).data,
+    enabled: !!activeTicketId,
     refetchInterval: 5_000,
   })
 
@@ -48,12 +37,12 @@ export function AdminTickets() {
 
   const replyMutation = useMutation({
     mutationFn: () =>
-      ticketService.replyTicket(selectedTicketId!, { body: replyText.trim() }),
+      ticketService.replyTicket(activeTicketId!, { body: replyText.trim() }),
     onSuccess: async () => {
       setReplyText('')
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ['admin-ticket-conversation', selectedTicketId],
+          queryKey: ['admin-ticket-conversation', activeTicketId],
         }),
         queryClient.invalidateQueries({ queryKey: ['admin-tickets'] }),
       ])
@@ -62,7 +51,7 @@ export function AdminTickets() {
 
   const handleReply = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (replyText.trim().length >= 2 && selectedTicketId) {
+    if (replyText.trim().length >= 2 && activeTicketId) {
       replyMutation.mutate()
     }
   }
@@ -126,7 +115,7 @@ export function AdminTickets() {
 
             {tickets.map((ticket) => {
               const latestMessage = ticket.messages?.[0]
-              const isSelected = ticket.id === selectedTicketId
+              const isSelected = ticket.id === activeTicketId
               const isOpen = ticket.status === 'Open'
 
               return (
@@ -276,7 +265,7 @@ export function AdminTickets() {
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' && !e.shiftKey) {
                             e.preventDefault()
-                            if (replyText.trim().length >= 2 && selectedTicketId) {
+                            if (replyText.trim().length >= 2 && activeTicketId) {
                               replyMutation.mutate()
                             }
                           }

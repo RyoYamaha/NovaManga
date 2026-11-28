@@ -180,6 +180,7 @@ model Publisher {
   user                    User    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   organizationName        String
   verificationDocumentUrl String?
+  verificationDocumentPreviewUrls String[] @default([])
   verificationStatus      String  @default("Pending")
 
   contents Content[]

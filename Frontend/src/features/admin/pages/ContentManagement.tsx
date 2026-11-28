@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import {
@@ -18,7 +18,7 @@ import {
 import { adminService } from '@/features/admin/api/admin.service'
 import { Button } from '@/components/ui/button'
 import { PageJumpInput } from '@/components/common/PageJumpInput'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 
 export function ContentManagement() {
   const queryClient = useQueryClient()
@@ -66,10 +66,6 @@ export function ContentManagement() {
       return matchSearch && matchType && matchTier
     })
   }, [publishedContents, searchQuery, typeFilter, tierFilter])
-
-  useEffect(() => {
-    setPage(1)
-  }, [searchQuery, typeFilter, tierFilter])
 
   const totalPages = Math.max(1, Math.ceil(filteredContents.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
@@ -163,7 +159,10 @@ export function ContentManagement() {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setPage(1)
+            }}
             placeholder="Tìm theo tên truyện, tác giả, người đăng..."
             className="w-full rounded-2xl border border-white/10 bg-[#161e29] py-2.5 pl-10 pr-4 text-xs sm:text-sm text-foreground placeholder:text-slate-500 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
           />
@@ -173,7 +172,10 @@ export function ContentManagement() {
           {/* Lọc định dạng */}
           <select
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
+            onChange={(e) => {
+              setTypeFilter(e.target.value)
+              setPage(1)
+            }}
             aria-label="Lọc theo định dạng"
             className="h-10 rounded-xl border border-white/10 bg-[#161e29] px-3 text-xs font-medium text-slate-300 outline-none focus:border-primary"
           >
@@ -185,7 +187,10 @@ export function ContentManagement() {
           {/* Lọc bản quyền */}
           <select
             value={tierFilter}
-            onChange={(e) => setTierFilter(e.target.value)}
+            onChange={(e) => {
+              setTierFilter(e.target.value)
+              setPage(1)
+            }}
             aria-label="Lọc theo nguồn gốc"
             className="h-10 rounded-xl border border-white/10 bg-[#161e29] px-3 text-xs font-medium text-slate-300 outline-none focus:border-primary"
           >

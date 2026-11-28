@@ -45,6 +45,7 @@ export type PublisherCountAggregateOutputType = {
   userId: number
   organizationName: number
   verificationDocumentUrl: number
+  verificationDocumentPreviewUrls: number
   verificationStatus: number
   _all: number
 }
@@ -71,6 +72,7 @@ export type PublisherCountAggregateInputType = {
   userId?: true
   organizationName?: true
   verificationDocumentUrl?: true
+  verificationDocumentPreviewUrls?: true
   verificationStatus?: true
   _all?: true
 }
@@ -152,6 +154,7 @@ export type PublisherGroupByOutputType = {
   userId: string
   organizationName: string
   verificationDocumentUrl: string | null
+  verificationDocumentPreviewUrls: string[]
   verificationStatus: string
   _count: PublisherCountAggregateOutputType | null
   _min: PublisherMinAggregateOutputType | null
@@ -181,6 +184,7 @@ export type PublisherWhereInput = {
   userId?: Prisma.StringFilter<"Publisher"> | string
   organizationName?: Prisma.StringFilter<"Publisher"> | string
   verificationDocumentUrl?: Prisma.StringNullableFilter<"Publisher"> | string | null
+  verificationDocumentPreviewUrls?: Prisma.StringNullableListFilter<"Publisher">
   verificationStatus?: Prisma.StringFilter<"Publisher"> | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   contents?: Prisma.ContentListRelationFilter
@@ -191,6 +195,7 @@ export type PublisherOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   organizationName?: Prisma.SortOrder
   verificationDocumentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  verificationDocumentPreviewUrls?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   contents?: Prisma.ContentOrderByRelationAggregateInput
@@ -204,6 +209,7 @@ export type PublisherWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PublisherWhereInput | Prisma.PublisherWhereInput[]
   organizationName?: Prisma.StringFilter<"Publisher"> | string
   verificationDocumentUrl?: Prisma.StringNullableFilter<"Publisher"> | string | null
+  verificationDocumentPreviewUrls?: Prisma.StringNullableListFilter<"Publisher">
   verificationStatus?: Prisma.StringFilter<"Publisher"> | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   contents?: Prisma.ContentListRelationFilter
@@ -214,6 +220,7 @@ export type PublisherOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   organizationName?: Prisma.SortOrder
   verificationDocumentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  verificationDocumentPreviewUrls?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   _count?: Prisma.PublisherCountOrderByAggregateInput
   _max?: Prisma.PublisherMaxOrderByAggregateInput
@@ -228,6 +235,7 @@ export type PublisherScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"Publisher"> | string
   organizationName?: Prisma.StringWithAggregatesFilter<"Publisher"> | string
   verificationDocumentUrl?: Prisma.StringNullableWithAggregatesFilter<"Publisher"> | string | null
+  verificationDocumentPreviewUrls?: Prisma.StringNullableListFilter<"Publisher">
   verificationStatus?: Prisma.StringWithAggregatesFilter<"Publisher"> | string
 }
 
@@ -235,6 +243,7 @@ export type PublisherCreateInput = {
   id?: string
   organizationName: string
   verificationDocumentUrl?: string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherCreateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: string
   user: Prisma.UserCreateNestedOneWithoutPublisherProfileInput
   contents?: Prisma.ContentCreateNestedManyWithoutPublisherInput
@@ -245,6 +254,7 @@ export type PublisherUncheckedCreateInput = {
   userId: string
   organizationName: string
   verificationDocumentUrl?: string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherCreateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: string
   contents?: Prisma.ContentUncheckedCreateNestedManyWithoutPublisherInput
 }
@@ -253,6 +263,7 @@ export type PublisherUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationName?: Prisma.StringFieldUpdateOperationsInput | string
   verificationDocumentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherUpdateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   user?: Prisma.UserUpdateOneRequiredWithoutPublisherProfileNestedInput
   contents?: Prisma.ContentUpdateManyWithoutPublisherNestedInput
@@ -263,6 +274,7 @@ export type PublisherUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   organizationName?: Prisma.StringFieldUpdateOperationsInput | string
   verificationDocumentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherUpdateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   contents?: Prisma.ContentUncheckedUpdateManyWithoutPublisherNestedInput
 }
@@ -272,6 +284,7 @@ export type PublisherCreateManyInput = {
   userId: string
   organizationName: string
   verificationDocumentUrl?: string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherCreateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: string
 }
 
@@ -279,6 +292,7 @@ export type PublisherUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationName?: Prisma.StringFieldUpdateOperationsInput | string
   verificationDocumentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherUpdateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -287,6 +301,7 @@ export type PublisherUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   organizationName?: Prisma.StringFieldUpdateOperationsInput | string
   verificationDocumentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherUpdateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -295,11 +310,20 @@ export type PublisherNullableScalarRelationFilter = {
   isNot?: Prisma.PublisherWhereInput | null
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type PublisherCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   organizationName?: Prisma.SortOrder
   verificationDocumentUrl?: Prisma.SortOrder
+  verificationDocumentPreviewUrls?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
 }
 
@@ -333,6 +357,15 @@ export type PublisherUpdateOneWithoutContentsNestedInput = {
   delete?: Prisma.PublisherWhereInput | boolean
   connect?: Prisma.PublisherWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PublisherUpdateToOneWithWhereWithoutContentsInput, Prisma.PublisherUpdateWithoutContentsInput>, Prisma.PublisherUncheckedUpdateWithoutContentsInput>
+}
+
+export type PublisherCreateverificationDocumentPreviewUrlsInput = {
+  set: string[]
+}
+
+export type PublisherUpdateverificationDocumentPreviewUrlsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type PublisherCreateNestedOneWithoutUserInput = {
@@ -371,6 +404,7 @@ export type PublisherCreateWithoutContentsInput = {
   id?: string
   organizationName: string
   verificationDocumentUrl?: string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherCreateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: string
   user: Prisma.UserCreateNestedOneWithoutPublisherProfileInput
 }
@@ -380,6 +414,7 @@ export type PublisherUncheckedCreateWithoutContentsInput = {
   userId: string
   organizationName: string
   verificationDocumentUrl?: string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherCreateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: string
 }
 
@@ -403,6 +438,7 @@ export type PublisherUpdateWithoutContentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationName?: Prisma.StringFieldUpdateOperationsInput | string
   verificationDocumentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherUpdateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   user?: Prisma.UserUpdateOneRequiredWithoutPublisherProfileNestedInput
 }
@@ -412,6 +448,7 @@ export type PublisherUncheckedUpdateWithoutContentsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   organizationName?: Prisma.StringFieldUpdateOperationsInput | string
   verificationDocumentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherUpdateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -419,6 +456,7 @@ export type PublisherCreateWithoutUserInput = {
   id?: string
   organizationName: string
   verificationDocumentUrl?: string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherCreateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: string
   contents?: Prisma.ContentCreateNestedManyWithoutPublisherInput
 }
@@ -427,6 +465,7 @@ export type PublisherUncheckedCreateWithoutUserInput = {
   id?: string
   organizationName: string
   verificationDocumentUrl?: string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherCreateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: string
   contents?: Prisma.ContentUncheckedCreateNestedManyWithoutPublisherInput
 }
@@ -451,6 +490,7 @@ export type PublisherUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationName?: Prisma.StringFieldUpdateOperationsInput | string
   verificationDocumentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherUpdateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   contents?: Prisma.ContentUpdateManyWithoutPublisherNestedInput
 }
@@ -459,6 +499,7 @@ export type PublisherUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationName?: Prisma.StringFieldUpdateOperationsInput | string
   verificationDocumentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDocumentPreviewUrls?: Prisma.PublisherUpdateverificationDocumentPreviewUrlsInput | string[]
   verificationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   contents?: Prisma.ContentUncheckedUpdateManyWithoutPublisherNestedInput
 }
@@ -499,6 +540,7 @@ export type PublisherSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   userId?: boolean
   organizationName?: boolean
   verificationDocumentUrl?: boolean
+  verificationDocumentPreviewUrls?: boolean
   verificationStatus?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   contents?: boolean | Prisma.Publisher$contentsArgs<ExtArgs>
@@ -510,6 +552,7 @@ export type PublisherSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   userId?: boolean
   organizationName?: boolean
   verificationDocumentUrl?: boolean
+  verificationDocumentPreviewUrls?: boolean
   verificationStatus?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["publisher"]>
@@ -519,6 +562,7 @@ export type PublisherSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   userId?: boolean
   organizationName?: boolean
   verificationDocumentUrl?: boolean
+  verificationDocumentPreviewUrls?: boolean
   verificationStatus?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["publisher"]>
@@ -528,10 +572,11 @@ export type PublisherSelectScalar = {
   userId?: boolean
   organizationName?: boolean
   verificationDocumentUrl?: boolean
+  verificationDocumentPreviewUrls?: boolean
   verificationStatus?: boolean
 }
 
-export type PublisherOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "organizationName" | "verificationDocumentUrl" | "verificationStatus", ExtArgs["result"]["publisher"]>
+export type PublisherOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "organizationName" | "verificationDocumentUrl" | "verificationDocumentPreviewUrls" | "verificationStatus", ExtArgs["result"]["publisher"]>
 export type PublisherInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   contents?: boolean | Prisma.Publisher$contentsArgs<ExtArgs>
@@ -555,6 +600,7 @@ export type $PublisherPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     userId: string
     organizationName: string
     verificationDocumentUrl: string | null
+    verificationDocumentPreviewUrls: string[]
     verificationStatus: string
   }, ExtArgs["result"]["publisher"]>
   composites: {}
@@ -985,6 +1031,7 @@ export interface PublisherFieldRefs {
   readonly userId: Prisma.FieldRef<"Publisher", 'String'>
   readonly organizationName: Prisma.FieldRef<"Publisher", 'String'>
   readonly verificationDocumentUrl: Prisma.FieldRef<"Publisher", 'String'>
+  readonly verificationDocumentPreviewUrls: Prisma.FieldRef<"Publisher", 'String[]'>
   readonly verificationStatus: Prisma.FieldRef<"Publisher", 'String'>
 }
     

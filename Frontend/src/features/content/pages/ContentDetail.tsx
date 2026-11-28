@@ -5,7 +5,6 @@ import { isAxiosError } from 'axios'
 import {
   Coins,
   ShieldCheck,
-  Layers,
   Clock,
   ExternalLink,
   User,
@@ -17,6 +16,7 @@ import { contentService } from '@/services/content.service'
 import { readingProgressService } from '@/services/reading-progress.service'
 import { useAuthStore } from '@/stores/auth-store'
 import { RatingStars } from '@/components/content/RatingStars'
+import { ContentActions } from '@/components/content/ContentActions'
 import { ReportModal } from '@/components/shared/ReportModal'
 import { ContentDetailMainColumn } from '@/features/content/components/ContentDetailMainColumn'
 import { ContentInformationSidebar } from '@/features/content/components/ContentInformationSidebar'
@@ -27,7 +27,6 @@ import { ContentDetailActions } from '@/features/content/components/ContentDetai
 
 export function ContentDetail() {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
 
   const user = useAuthStore((state) => state.user)
   const { id } = useParams<{ id: string }>()
@@ -53,15 +52,6 @@ export function ContentDetail() {
     queryFn: async () => (await contentService.getSimilar(id!)).data,
   })
 
-  // 3. Xử lý chia sẻ link
-  const handleShare = () => {
-    if (typeof window !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
-
   // 4. Lọc & sắp xếp chương
   const publishedChapters = useMemo(() => {
     return (data?.chapters || []).filter((c) => c.moderationStatus === 'Published')
@@ -70,10 +60,6 @@ export function ContentDetail() {
   // Chương đầu tiên và chương mới nhất
   const firstChapter = useMemo(() => {
     return publishedChapters.slice().sort((a, b) => a.number - b.number)[0]
-  }, [publishedChapters])
-
-  const latestChapter = useMemo(() => {
-    return publishedChapters.slice().sort((a, b) => b.number - a.number)[0]
   }, [publishedChapters])
 
   // Tiến độ đọc
@@ -201,10 +187,6 @@ export function ContentDetail() {
                 </span>
               )}
 
-              <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">
-                <Layers className="h-3.5 w-3.5 text-slate-400" />
-                {publishedChapters.length} chương
-              </span>
             </div>
 
             {/* Work Title */}
@@ -280,16 +262,13 @@ export function ContentDetail() {
             {/* Rating Stars & Social Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <RatingStars contentId={data.id} />
+              <ContentActions contentId={data.id} />
             </div>
 
             <ContentDetailActions
-              content={data}
               firstChapter={firstChapter}
               lastReadChapter={lastReadChapter}
-              isReader={user?.role === 'Reader'}
-              copied={copied}
               readPath={readPath}
-              onShare={handleShare}
               onReport={() => setIsReportModalOpen(true)}
             />
           </div>
@@ -318,9 +297,6 @@ export function ContentDetail() {
         {/* === SIDEBAR COLUMN (4 COLS) === */}
         <ContentInformationSidebar
           content={data}
-          publishedChapterCount={publishedChapters.length}
-          latestChapter={latestChapter}
-          readPath={readPath}
         />
       </div>
 

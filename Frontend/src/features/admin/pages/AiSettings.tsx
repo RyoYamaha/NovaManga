@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -11,12 +11,17 @@ import { AiUserAccessTable } from '@/features/admin/components/AiUserAccessTable
 import { AiUsageSummary } from '@/features/admin/components/AiUsageSummary'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import { aiService } from '@/features/ai/api/ai.service'
 import type { AiSettings } from '@/features/ai/types/ai'
 
 const LIMIT_PRESETS = [10, 20, 50, 100]
 const PAGE_SIZE = 20
+const DEFAULT_SETTINGS: AiSettings = {
+  enabled: false,
+  dailyLimit: 20,
+  systemPrompt: '',
+}
 
 function getErrorMessage(error: unknown) {
   if (isAxiosError<{ message?: string | string[] }>(error)) {
@@ -30,11 +35,7 @@ function getErrorMessage(error: unknown) {
 export function AiSettings() {
   const queryClient = useQueryClient()
   const { confirm } = useAppDialog()
-  const [settingsForm, setSettingsForm] = useState<AiSettings>({
-    enabled: false,
-    dailyLimit: 20,
-    systemPrompt: '',
-  })
+  const [settingsFormState, setSettingsFormState] = useState<AiSettings | null>(null)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [successMessage, setSuccessMessage] = useState('')
@@ -43,6 +44,7 @@ export function AiSettings() {
     queryKey: ['admin', 'ai-settings'],
     queryFn: async () => (await aiService.getSettings()).data,
   })
+  const settingsForm = settingsFormState ?? settingsQuery.data ?? DEFAULT_SETTINGS
   const statsQuery = useQuery({
     queryKey: ['admin', 'ai-usage'],
     queryFn: async () => (await aiService.getUsageStats()).data,
@@ -55,14 +57,6 @@ export function AiSettings() {
   const totalPages = Math.max(1, Math.ceil(users.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const pageUsers = users.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-
-  useEffect(() => {
-    setPage(1)
-  }, [search])
-
-  useEffect(() => {
-    if (settingsQuery.data) setSettingsForm(settingsQuery.data)
-  }, [settingsQuery.data])
 
   const saveMutation = useMutation({
     mutationFn: (settings: Partial<AiSettings>) => aiService.updateSettings(settings),
@@ -106,7 +100,6 @@ export function AiSettings() {
     saveMutation.mutate({
       enabled: settingsForm.enabled,
       dailyLimit: Number(settingsForm.dailyLimit),
-      systemPrompt: settingsForm.systemPrompt,
     })
   }
 
@@ -138,7 +131,7 @@ export function AiSettings() {
             Quản trị Trợ lý AI Nova
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Cấu hình trợ lý AI, kiểm soát chi phí token, theo dõi thống kê và phân quyền người dùng.
+            Cấu hình trợ lý AI, giới hạn mức sử dụng và quản lý quyền AI dành riêng cho tài khoản Reader.
           </p>
         </div>
         <Button
@@ -195,7 +188,7 @@ export function AiSettings() {
         <div className="border-b border-white/5 pb-4">
           <h2 className="text-lg font-bold text-white">Cấu hình hoạt động Trợ lý AI</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Quản lý công tắc toàn hệ thống, hạn mức câu hỏi mỗi ngày và câu lệnh chỉ dẫn hệ thống.
+            Quản lý công tắc toàn hệ thống và hạn mức câu hỏi mỗi ngày.
           </p>
         </div>
 
@@ -218,7 +211,7 @@ export function AiSettings() {
                   type="checkbox"
                   checked={settingsForm.enabled}
                   onChange={(e) =>
-                    setSettingsForm((prev) => ({ ...prev, enabled: e.target.checked }))
+                    setSettingsFormState((prev) => ({ ...(prev ?? settingsForm), enabled: e.target.checked }))
                   }
                   className="peer sr-only"
                 />
@@ -239,8 +232,8 @@ export function AiSettings() {
                   required
                   value={settingsForm.dailyLimit}
                   onChange={(e) =>
-                    setSettingsForm((prev) => ({
-                      ...prev,
+                    setSettingsFormState((prev) => ({
+                      ...(prev ?? settingsForm),
                       dailyLimit: Number(e.target.value),
                     }))
                   }
@@ -256,7 +249,7 @@ export function AiSettings() {
                       key={limit}
                       type="button"
                       onClick={() =>
-                        setSettingsForm((prev) => ({ ...prev, dailyLimit: limit }))
+                        setSettingsFormState((prev) => ({ ...(prev ?? settingsForm), dailyLimit: limit }))
                       }
                       className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                         settingsForm.dailyLimit === limit
@@ -269,32 +262,6 @@ export function AiSettings() {
                   ))}
                 </div>
               </div>
-            </div>
-
-            {/* System Prompt */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="block text-sm font-medium text-white">
-                  Chỉ dẫn hệ thống (System Prompt)
-                </label>
-                <span className="text-xs text-muted-foreground font-mono">
-                  {settingsForm.systemPrompt.length} / 1000 ký tự
-                </span>
-              </div>
-              <textarea
-                required
-                maxLength={1000}
-                rows={5}
-                value={settingsForm.systemPrompt}
-                onChange={(e) =>
-                  setSettingsForm((prev) => ({ ...prev, systemPrompt: e.target.value }))
-                }
-                placeholder="Nhập hướng dẫn phong cách trả lời và quy tắc cho Gemini..."
-                className="w-full rounded-2xl border border-white/10 bg-[#0c121b] p-3.5 text-xs sm:text-sm text-slate-200 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary font-mono leading-relaxed"
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Mẹo: Hệ thống tự động kèm các ràng buộc quan trọng (chỉ tra cứu metadata Novel, không tiết lộ nội dung chương, không spoil).
-              </p>
             </div>
 
             <Button

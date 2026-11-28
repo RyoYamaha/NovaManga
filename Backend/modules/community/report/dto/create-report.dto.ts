@@ -1,4 +1,4 @@
-import { IsEnum, IsString, MinLength, MaxLength, IsOptional, IsUUID } from 'class-validator';
+import { IsEnum, IsString, MinLength, MaxLength, IsUUID } from 'class-validator';
 import { ReportTargetType } from '../../../../common/constants/report.enum';
 
 export class CreateReportDto{
@@ -10,9 +10,4 @@ export class CreateReportDto{
     @MinLength(5)
     @MaxLength(1000)
     reason: string;
-
-    @IsOptional()
-    @IsString()
-    @MaxLength(2000)
-    evidence?: string;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -17,11 +17,26 @@ export function PageJumpInput({
   className = '',
   compact = false,
 }: PageJumpInputProps) {
-  const [value, setValue] = useState(String(currentPage))
+  return (
+    <PageJumpInputField
+      key={currentPage}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      onPageChange={onPageChange}
+      className={className}
+      compact={compact}
+    />
+  )
+}
 
-  useEffect(() => {
-    setValue(String(currentPage))
-  }, [currentPage])
+function PageJumpInputField({
+  currentPage,
+  totalPages,
+  onPageChange,
+  className,
+  compact,
+}: PageJumpInputProps) {
+  const [value, setValue] = useState(String(currentPage))
 
   const jumpToPage = () => {
     const requestedPage = Number(value)

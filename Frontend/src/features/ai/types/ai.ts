@@ -30,6 +30,14 @@ export interface AiChatResponse {
   answer: AiChatMessage
 }
 
+export interface AiChapterSummaryResponse {
+  chapterId: string
+  novelTitle: string
+  chapterNumber: number
+  chapterTitle: string | null
+  summary: string
+}
+
 export interface AiSettings {
   enabled: boolean
   dailyLimit: number

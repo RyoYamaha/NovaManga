@@ -14,7 +14,6 @@ export class ReportService {
                 reporterId,
                 targetType: dto.targetType,
                 reason: dto.reason,
-                evidence: dto.evidence,
                 targetId: dto.targetId,
             },
         });
@@ -50,7 +49,10 @@ export class ReportService {
         if (!report) {
             throw new NotFoundException('Không tìm thấy báo cáo');
         }
-        return report;
+        return {
+            ...report,
+            targetUrl: await this.getTargetUrl(report.targetType, report.targetId),
+        };
     }
 
     async dismissReport(id: string) {
@@ -96,5 +98,42 @@ export class ReportService {
         if (!targetExists) {
             throw new NotFoundException('Không tìm thấy đối tượng cần báo cáo');
         }
+    }
+
+    private async getTargetUrl(targetType: string, targetId: string): Promise<string | null> {
+        switch (targetType) {
+            case ReportTargetType.Content: {
+                const content = await this.prisma.content.findUnique({
+                    where: { id: targetId },
+                    select: { id: true },
+                });
+                return content ? `/admin/content/${content.id}` : null;
+            }
+            case ReportTargetType.Chapter: {
+                const chapter = await this.prisma.chapter.findUnique({
+                    where: { id: targetId },
+                    select: { id: true },
+                });
+                if (!chapter) return null;
+                return `/admin/chapters/${chapter.id}`;
+            }
+            case ReportTargetType.Comment: {
+                const comment = await this.prisma.comment.findUnique({
+                    where: { id: targetId },
+                    select: { id: true, contentId: true },
+                });
+                return comment
+                    ? `/content/${comment.contentId}#comment-${comment.id}`
+                    : null;
+            }
+            case ReportTargetType.User: {
+                const user = await this.prisma.user.findUnique({
+                    where: { id: targetId },
+                    select: { id: true },
+                });
+                return user ? `/profile/${user.id}` : null;
+            }
+        }
+        return null;
     }
 }

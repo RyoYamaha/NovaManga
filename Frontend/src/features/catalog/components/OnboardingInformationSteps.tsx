@@ -9,85 +9,68 @@ import {
 
 export function OnboardingCoinStep() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <div className="space-y-2.5 text-center">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400">
-          <Coins className="h-3.5 w-3.5" /> Cơ chế đọc truyện &amp; Hệ thống Coin
+    <div className="mx-auto max-w-5xl space-y-7">
+      <div className="space-y-3 text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+          <Coins className="h-3.5 w-3.5" /> Hệ thống Coin
         </span>
-        <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl">
-          Đọc linh hoạt · Minh bạch chi tiêu
+        <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
+          Đọc thử trước. <span className="text-amber-300">Mở khóa khi muốn.</span>
         </h1>
         <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          NovaManga không áp dụng gói cước định kỳ bắt buộc. Bạn luôn được đọc thử các chương đầu miễn phí
-          và chỉ sử dụng Coin khi thực sự muốn mở khóa tiếp.
+          NovaManga cho phép đọc truyện miễn phí và các chương đầu của truyện trả phí.
+          Bạn chỉ sử dụng Coin khi quyết định mua truyện hoặc một gói chương.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
-        <div className="relative flex flex-col justify-between space-y-4 rounded-2xl border border-white/10 bg-[#131b26] p-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="flex min-h-56 flex-col justify-between rounded-2xl border border-white/10 bg-[#131b26] p-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-emerald-400">
-                Giai đoạn 1
-              </span>
-              <span className="text-xs text-muted-foreground">Miễn phí 100%</span>
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-400">Miễn phí</span>
+              <span className="text-xs text-muted-foreground">Không cần Coin</span>
             </div>
-            <h3 className="text-base font-bold text-white">Đọc thử các chương đầu</h3>
+            <h3 className="text-lg font-bold text-white">Nội dung miễn phí</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Mọi tác phẩm trên nền tảng đều mở sẵn từ 3 đến 5 chương đầu để bạn cảm nhận cốt truyện, nét vẽ
-              và văn phong trước khi quyết định theo dõi lâu dài.
+              Truyện miễn phí và bản dịch cộng đồng có thể được đọc mà không cần mua Coin.
             </p>
           </div>
-          <div className="flex items-center gap-2 border-t border-white/5 pt-3 text-xs font-medium text-emerald-400">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>Không cần nhập thẻ thanh toán</span>
+          <div className="flex items-center gap-2 border-t border-white/5 pt-4 text-xs font-semibold text-emerald-400">
+            <CheckCircle2 className="h-4 w-4" /> Không cần thanh toán
           </div>
         </div>
 
-        <div className="relative flex flex-col justify-between space-y-4 rounded-2xl border border-amber-500/30 bg-[#131b26] p-5 shadow-lg shadow-amber-950/20">
+        <div className="flex min-h-56 flex-col justify-between rounded-2xl border border-amber-400/30 bg-gradient-to-b from-amber-400/[0.08] to-[#131b26] p-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="rounded bg-amber-500/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-amber-400">
-                Giai đoạn 2
-              </span>
-              <span className="text-xs font-medium text-amber-300">Linh hoạt</span>
+              <span className="rounded-full bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold uppercase text-amber-300">Trả phí</span>
+              <span className="text-xs text-amber-200">Toàn truyện</span>
             </div>
-            <h3 className="text-base font-bold text-white">Mở khóa từng chương bằng Coin</h3>
+            <h3 className="text-lg font-bold text-white">Mua toàn bộ truyện</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Khi muốn đọc tiếp các chương mới hoặc chương VIP, bạn chỉ cần dùng Coin cho đúng chương bạn chọn.
-              Giá Coin được niêm yết rõ ràng trước khi xác nhận mở khóa.
+              Mua một lần để mở khóa truyện theo chế độ toàn bộ truyện. Giá được hiển thị trước khi xác nhận.
             </p>
           </div>
-          <div className="flex items-center gap-2 border-t border-white/5 pt-3 text-xs font-medium text-amber-300">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>Không tự động trừ tiền âm thầm</span>
+          <div className="flex items-center gap-2 border-t border-white/5 pt-4 text-xs font-semibold text-amber-300">
+            <CheckCircle2 className="h-4 w-4" /> Xác nhận trước khi trừ Coin
           </div>
         </div>
 
-        <div className="relative flex flex-col justify-between space-y-4 rounded-2xl border border-white/10 bg-[#131b26] p-5">
+        <div className="flex min-h-56 flex-col justify-between rounded-2xl border border-white/10 bg-[#131b26] p-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-primary">
-                Giai đoạn 3
-              </span>
-              <span className="text-xs text-muted-foreground">Vĩnh viễn</span>
+              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase text-primary">Linh hoạt</span>
+              <span className="text-xs text-muted-foreground">10 chương / gói</span>
             </div>
-            <h3 className="text-base font-bold text-white">Sở hữu vĩnh viễn &amp; Ủng hộ tác giả</h3>
+            <h3 className="text-lg font-bold text-white">Mua theo gói chương</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Chương đã mở khóa thuộc về tài khoản của bạn trọn đời. Doanh thu Coin được chia sẻ trực tiếp
-              đến tác giả, dịch giả và nhà xuất bản để tiếp tục ra chương mới.
+              Chỉ mở khóa gói 10 chương đang muốn đọc. Bạn có thể mua thêm các gói tiếp theo.
             </p>
           </div>
-          <div className="flex items-center gap-2 border-t border-white/5 pt-3 text-xs font-medium text-primary">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>Đọc lại bất cứ lúc nào</span>
+          <div className="flex items-center gap-2 border-t border-white/5 pt-4 text-xs font-semibold text-primary">
+            <CheckCircle2 className="h-4 w-4" /> Quyền truy cập được lưu
           </div>
         </div>
-      </div>
-
-      <div className="rounded-xl border border-white/5 bg-[#0f1622] p-4 text-center text-xs text-muted-foreground">
-        💡 <span className="font-semibold text-white">Mẹo dành cho bạn:</span> Bạn có thể nhận thêm Coin miễn phí
-        hàng tuần thông qua tính năng điểm danh và các sự kiện độc giả trên NovaManga.
       </div>
     </div>
   )
@@ -95,17 +78,17 @@ export function OnboardingCoinStep() {
 
 export function OnboardingReaderStep() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <div className="space-y-2.5 text-center">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-400">
-          <Sliders className="h-3.5 w-3.5" /> Trình đọc chuyên biệt cho Manga &amp; Novel
+    <div className="mx-auto max-w-5xl space-y-7">
+      <div className="space-y-3 text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+          <Sliders className="h-3.5 w-3.5" /> Trình đọc Manga &amp; Novel
         </span>
-        <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl">
-          Tối ưu hóa cho mọi thói quen đọc
+        <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
+          Đọc theo cách của bạn
         </h1>
         <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          Được lấy cảm hứng từ những nền tảng truyện tranh và tiểu thuyết hàng đầu, NovaManga cung cấp đầy đủ
-          công cụ giúp bạn có trải nghiệm đọc thoải mái nhất.
+          NovaManga cung cấp chế độ đọc riêng cho truyện tranh và tiểu thuyết,
+          kèm công cụ lưu tiến độ và tương tác cộng đồng.
         </p>
       </div>
 

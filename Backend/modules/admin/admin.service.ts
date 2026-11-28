@@ -15,6 +15,26 @@ export class AdminService{
         private readonly chapterService: ChapterService,
         private readonly publisherService: PublisherService,
     ){}
+    async getPublisherDocument(publisherId: string) {
+        const publisher = await this.prisma.publisher.findUnique({
+            where: { id: publisherId },
+            select: {
+                verificationDocumentUrl: true,
+                verificationDocumentPreviewUrls: true,
+            },
+        });
+        if (!publisher?.verificationDocumentUrl) {
+            throw new NotFoundException('Publisher chưa nộp tài liệu xác minh');
+        }
+        const url = publisher.verificationDocumentUrl;
+        return {
+            url,
+            previewUrls: publisher.verificationDocumentPreviewUrls,
+            type: /\.pdf(?:$|[?#])/i.test(url)
+                ? 'application/pdf'
+                : 'image',
+        };
+    }
     ApproveContent(id: string){
         return this.contentService.approve(id);
     }

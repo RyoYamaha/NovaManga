@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Bot, Coins, Users, Zap } from 'lucide-react'
+import { Bot, Users, Zap } from 'lucide-react'
 import type { AiUsageStats } from '@/features/ai/types/ai'
 
 interface AiUsageSummaryProps {
@@ -51,7 +51,7 @@ export function AiUsageSummary({ enabled, stats }: AiUsageSummaryProps) {
   const totalTokens = (stats?.promptTokens ?? 0) + (stats?.completionTokens ?? 0)
 
   return (
-    <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <StatCard
         icon={<Bot className="h-5 w-5 text-primary" />}
         label="Trạng thái hệ thống"
@@ -70,12 +70,6 @@ export function AiUsageSummary({ enabled, stats }: AiUsageSummaryProps) {
         label="Tổng token tiêu thụ"
         value={totalTokens.toLocaleString('vi-VN')}
         subtext={`Prompt: ${stats?.promptTokens.toLocaleString('vi-VN') ?? 0}`}
-      />
-      <StatCard
-        icon={<Coins className="h-5 w-5 text-emerald-400" />}
-        label="Chi phí ước tính"
-        value={stats?.estimatedCostUsd == null ? 'Chưa cấu hình đơn giá' : `$${stats.estimatedCostUsd.toFixed(4)}`}
-        subtext="Tính theo giá Gemini API"
       />
     </section>
   )

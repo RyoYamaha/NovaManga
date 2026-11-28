@@ -10,5 +10,6 @@ import { UnlockModule } from '../../reading/unlock/unlock.module';
   imports: [ChapterModule, ContentModule, CloudinaryModule, UnlockModule],
   controllers: [NovelController],
   providers: [NovelService],
+  exports: [NovelService],
 })
 export class NovelModule {}

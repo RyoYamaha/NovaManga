@@ -2,9 +2,13 @@ import {BadRequestException,ForbiddenException,HttpException,HttpStatus,Injectab
 import { PrismaService } from '../../prisma/prisma.service';
 import { AiProviderService } from './ai-provider.service';
 import { AiSettingsService } from './ai-settings.service';
-import { MAX_AI_MESSAGE_LENGTH } from './ai.constants';
+import {
+  MAX_AI_CHAPTER_SUMMARY_CHARS,
+  MAX_AI_MESSAGE_LENGTH,
+} from './ai.constants';
 import { SendAiMessageDto } from './dto/send-ai-message.dto';
 import { communityTranslationVisibilityWhere } from '../content/content/content-visibility';
+import { NovelService } from '../content/novel/novel.service';
 
 @Injectable()
 export class AiChatService {
@@ -12,6 +16,7 @@ export class AiChatService {
     private readonly prisma: PrismaService,
     private readonly provider: AiProviderService, //giao tiếp với nhà cung cấp AI 
     private readonly settingsService: AiSettingsService, //lấy cài đặt Ai 
+    private readonly novelService: NovelService,
   ) {}
 
 
@@ -207,7 +212,19 @@ export class AiChatService {
       }));
 
       //BƯỚC 7: GỌI AI ĐỂ TẠO CÂU TRẢ LỜI VÀ LƯU CÂU TRẢ LỜI VÀO DATABASE
-      const generated = await this.provider.generateAnswer( message, history, settings, activeSession.novelId,);
+      const chapterSummaryRequest = this.getChapterSummaryRequest(message);
+      const generated = chapterSummaryRequest
+        ? await this.generateChapterSummaryResponse(
+            userId,
+            activeSession.novelId,
+            chapterSummaryRequest.chapterNumber,
+          )
+        : await this.provider.generateAnswer(
+            message,
+            history,
+            settings,
+            activeSession.novelId,
+          );
 
       //lưu câu trả lời của Ai 
       const answer = await this.prisma.aiChatMessage.create({
@@ -265,6 +282,144 @@ export class AiChatService {
     }
   }
 
+  async summarizeChapter(userId: string, chapterId: string) {
+    const [settings, user, chapter] = await Promise.all([
+      this.settingsService.getSettings(),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { isLocked: true, aiBlocked: true },
+      }),
+      this.prisma.chapter.findUnique({
+        where: { id: chapterId },
+        select: {
+          id: true,
+          number: true,
+          title: true,
+          content: {
+            select: { type: true, title: true, publicationStatus: true },
+          },
+        },
+      }),
+    ]);
+
+    if (!settings.enabled) throw new ForbiddenException('Trợ lý AI hiện đang tắt');
+    if (!user || user.isLocked || user.aiBlocked) {
+      throw new ForbiddenException('Tài khoản hiện không được phép sử dụng AI');
+    }
+    if (
+      !chapter ||
+      chapter.content.type !== 'Novel' ||
+      chapter.content.publicationStatus !== 'Published'
+    ) {
+      throw new NotFoundException('Không tìm thấy chapter Novel khả dụng');
+    }
+
+    const chapterContent = await this.novelService.getChapterText(chapterId, userId);
+    const text = chapterContent.textBody.trim();
+    if (!text) throw new BadRequestException('Chapter chưa có nội dung để tóm tắt');
+    if (text.length > MAX_AI_CHAPTER_SUMMARY_CHARS) {
+      throw new BadRequestException(
+        'Chapter quá dài để tóm tắt trong một yêu cầu. Vui lòng liên hệ quản trị viên.',
+      );
+    }
+
+    const usageEventId = await this.reserveDailyUsage(userId, settings.dailyLimit);
+    try {
+      const generated = await this.provider.summarizeChapter({
+        novelTitle: chapter.content.title,
+        chapterNumber: chapter.number,
+        chapterTitle: chapter.title,
+        chapterText: text,
+      });
+
+      await this.prisma.aiUsageEvent.update({
+        where: { id: usageEventId },
+        data: {
+          status: 'Success',
+          promptTokens: generated.promptTokens,
+          completionTokens: generated.completionTokens,
+        },
+      });
+
+      return {
+        chapterId: chapter.id,
+        novelTitle: chapter.content.title,
+        chapterNumber: chapter.number,
+        chapterTitle: chapter.title,
+        summary: generated.answer,
+      };
+    } catch (error) {
+      await this.prisma.aiUsageEvent.update({
+        where: { id: usageEventId },
+        data: {
+          status: 'Error',
+          errorCode: error instanceof Error ? error.name : 'UnknownError',
+        },
+      });
+      throw error;
+    }
+  }
+
+  private async generateChapterSummaryResponse(
+    userId: string,
+    novelId: string | null,
+    chapterNumber: number | null,
+  ) {
+    if (!novelId) {
+      return {
+        answer: 'Hãy mở Trợ lý AI từ trang của một Novel trước khi yêu cầu tóm tắt chapter.',
+        promptTokens: null,
+        completionTokens: null,
+      };
+    }
+
+    if (chapterNumber === null) {
+      return {
+        answer: 'Bạn muốn tóm tắt chapter số mấy? Hãy nhập số chapter, ví dụ: “Tóm tắt chapter 1”.',
+        promptTokens: null,
+        completionTokens: null,
+      };
+    }
+
+    const chapter = await this.prisma.chapter.findFirst({
+      where: {
+        contentId: novelId,
+        number: chapterNumber,
+        moderationStatus: 'Published',
+      },
+      select: {
+        id: true,
+        number: true,
+        title: true,
+        content: { select: { title: true } },
+      },
+    });
+
+    if (!chapter) {
+      return {
+        answer: `Không tìm thấy chapter ${chapterNumber} đã xuất bản trong Novel hiện tại.`,
+        promptTokens: null,
+        completionTokens: null,
+      };
+    }
+
+    const chapterContent = await this.novelService.getChapterText(chapter.id, userId);
+    const text = chapterContent.textBody.trim();
+    if (!text) throw new BadRequestException('Chapter chưa có nội dung để tóm tắt');
+    if (text.length > MAX_AI_CHAPTER_SUMMARY_CHARS) {
+      throw new BadRequestException(
+        'Chapter quá dài để tóm tắt trong một yêu cầu. Vui lòng liên hệ quản trị viên.',
+      );
+    }
+
+    return this.provider.summarizeChapter({
+      novelTitle: chapter.content.title,
+      chapterNumber: chapter.number,
+      chapterTitle: chapter.title,
+      chapterText: text,
+    });
+  }
+
 //Hàm getDailyUsage() có nhiệm vụ lấy số lượt sử dụng AI của một người dùng trong ngày hiện tại
   private async getDailyUsage(userId: string): Promise<number> {
 
@@ -276,6 +431,26 @@ export class AiChatService {
     return usage?.count ?? 0;
   }
 
+  private getChapterSummaryRequest(
+    message: string,
+  ): { chapterNumber: number | null } | null {
+    const asksForSummary =
+      /(tóm\s*tắt|tom\s*tat|tóm\s*lược|tom\s*luoc|nội\s*dung|noi\s*dung|summari[sz]|summary)/i.test(
+        message,
+      );
+    if (!asksForSummary || !/(?:chương|chapter)\b/i.test(message)) return null;
+
+    const chapterNumberMatch = /(?:chương|chapter)\s*(?:số\s*)?(\d+)/i.exec(message);
+    const chapterNumber = chapterNumberMatch
+      ? Number(chapterNumberMatch[1])
+      : null;
+    return {
+      chapterNumber:
+        chapterNumber !== null && Number.isSafeInteger(chapterNumber) && chapterNumber > 0
+          ? chapterNumber
+          : null,
+    };
+  }
 
  //Hàm reserveDailyUsage() thực hiện 3 nhiệm vụ chính:
   //1. Kiểm tra giới hạn: Lấy số lượt người dùng đã sử dụng trong ngày và so sánh với limit.

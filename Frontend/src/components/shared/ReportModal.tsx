@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AlertTriangle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { reportService, type CreateReportDto } from '@/services/report.service'
 import { useAuthStore } from '@/stores/auth-store'
 import { useNavigate } from 'react-router'
@@ -16,7 +15,6 @@ interface ReportModalProps {
 
 export function ReportModal({ targetType, targetId, isOpen, onClose }: ReportModalProps) {
   const [reason, setReason] = useState('')
-  const [evidence, setEvidence] = useState('')
   const [success, setSuccess] = useState(false)
   const user = useAuthStore((s) => s.user)
   const navigate = useNavigate()
@@ -34,7 +32,7 @@ export function ReportModal({ targetType, targetId, isOpen, onClose }: ReportMod
       navigate('/login')
       return
     }
-    reportMutation.mutate({ targetType, targetId, reason, evidence })
+    reportMutation.mutate({ targetType, targetId, reason })
   }
 
   return (
@@ -80,16 +78,6 @@ export function ReportModal({ targetType, targetId, isOpen, onClose }: ReportMod
                 placeholder="Nội dung vi phạm bản quyền, spam, chửi thề..."
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Bằng chứng (Liên kết/Hình ảnh - Không bắt buộc)</label>
-              <Input
-                maxLength={2000}
-                placeholder="Nhập URL dẫn chứng nếu có"
-                value={evidence}
-                onChange={(e) => setEvidence(e.target.value)}
               />
             </div>
 

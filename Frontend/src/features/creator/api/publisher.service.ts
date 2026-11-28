@@ -14,6 +14,8 @@ export const publisherService = {
     })
   },
   getMyContents: () => api.get<ContentListItem[]>('/publisher/content'),
+  getDashboardStats: async () => (await api.get<PublisherDashboardStats>('/publisher/dashboard')).data,
+  getMyTranslations: async () => (await api.get<PublisherTranslation[]>('/publisher/translations')).data,
   getContentDetail: (id: string) => api.get<ContentDetailData>(`/publisher/content/${id}`),
   resubmitContent: (id: string) => api.post(`/publisher/content/${id}/resubmit`),
 
@@ -56,7 +58,22 @@ export interface PublisherTranslation {
   publisherHiddenReason: string | null
   publisherHiddenAt: string | null
   uploader: { id: string; username: string }
+  parentContent?: { id: string; title: string } | null
   _count: { chapters: number }
+}
+
+export interface PublisherDashboardStats {
+  totalContents: number
+  publishedCount: number
+  pendingCount: number
+  rejectedCount: number
+  totalChapters: number
+  bookmarkCount: number
+  averageRating: number | null
+  ratingCount: number
+  commentCount: number
+  communityTranslationCount: number
+  publishedCommunityTranslationCount: number
 }
 
 export type PublisherTranslationVisibilityResponse = Pick<

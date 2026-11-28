@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, useWatch, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { isAxiosError } from 'axios'
@@ -13,7 +13,7 @@ import { chapterService } from '@/services/chapter.service'
 import { financeService } from '@/services/finance.service'
 import type { ContentType } from '@/types/content'
 import { Button } from '@/components/ui/button'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TagInput } from '@/components/ui/tag-input'
@@ -79,7 +79,6 @@ export function SharedEditStory({ role }: Props) {
 
   const {
     register,
-    watch,
     setValue,
     handleSubmit,
     reset,
@@ -100,7 +99,14 @@ export function SharedEditStory({ role }: Props) {
     }
   })
 
-  const pricingType = watch('pricingType')
+  const pricingType = useWatch({ control, name: 'pricingType' })
+  const purchaseMode = useWatch({ control, name: 'purchaseMode' })
+  const priceCoins = useWatch({ control, name: 'priceCoins' })
+  const freeChapters = useWatch({ control, name: 'freeChapters' })
+  const allowCommunityTranslation = useWatch({
+    control,
+    name: 'allowCommunityTranslation',
+  })
   const requiresPayoutProfile = Boolean(
     contentData &&
       contentData.ownershipTier === 'Original' &&
@@ -122,6 +128,7 @@ export function SharedEditStory({ role }: Props) {
 
   useEffect(() => {
     if (contentData) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Populate the editable form after the content query resolves.
       reset({
         title: contentData.title,
         synopsis: contentData.synopsis || '',
@@ -133,6 +140,7 @@ export function SharedEditStory({ role }: Props) {
         genreIds: contentData.genres?.map((g: any) => g.genre.name) || [],
         tagIds: contentData.tags?.map((t: any) => t.tag.name) || [],
       })
+      // oxlint-disable-next-line react/set-state-in-effect -- Keep the displayed cover aligned with the loaded content.
       setCurrentCoverUrl(contentData.coverImageUrl || '')
     }
   }, [contentData, reset])
@@ -329,10 +337,10 @@ export function SharedEditStory({ role }: Props) {
 
         <ContentPricingFields
           pricingType={pricingType}
-          purchaseMode={watch('purchaseMode')}
-          priceCoins={watch('priceCoins')}
-          freeChapters={watch('freeChapters')}
-          allowCommunityTranslation={watch('allowCommunityTranslation')}
+          purchaseMode={purchaseMode}
+          priceCoins={priceCoins}
+          freeChapters={freeChapters}
+          allowCommunityTranslation={allowCommunityTranslation}
           priceCoinsError={errors.priceCoins?.message}
           freeChaptersError={errors.freeChapters?.message}
           onPricingTypeChange={(value) =>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Loader2, ArrowLeft, Clock } from 'lucide-react'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import { MangaPageGrid, type MangaPageItem } from '@/features/creator/components/MangaPageGrid'
 
 const schema = z.object({
@@ -39,7 +39,7 @@ export function SharedEditChapter({ role }: Props) {
   const isPublisher = role ? role === 'publisher' : location.pathname.startsWith('/publisher')
   const basePath = isPublisher ? '/publisher' : '/author'
 
-  const [items, setItems] = useState<MangaPageItem[]>([])
+  const [itemsState, setItems] = useState<MangaPageItem[] | null>(null)
   const [deletedPageIds, setDeletedPageIds] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [saveSuccess, setSaveSuccess] = useState(false)
@@ -71,16 +71,13 @@ export function SharedEditChapter({ role }: Props) {
     enabled: !!chapterId && content.data?.type === 'Novel',
   })
 
-  useEffect(() => {
-    if (chapterPagesQuery.data) {
-      const existingItems: MangaPageItem[] = chapterPagesQuery.data.map((p: any) => ({
-        type: 'existing',
-        id: p.id,
-        url: p.imageUrl,
-      }))
-      setItems(existingItems)
-    }
-  }, [chapterPagesQuery.data])
+  const existingItems: MangaPageItem[] =
+    chapterPagesQuery.data?.map((p: any) => ({
+      type: 'existing',
+      id: p.id,
+      url: p.imageUrl,
+    })) ?? []
+  const items = itemsState ?? existingItems
 
   const currentChapter = content.data?.chapters?.find((c: any) => c.id === chapterId)
 
@@ -115,12 +112,12 @@ export function SharedEditChapter({ role }: Props) {
       url: URL.createObjectURL(file),
     }))
     
-    setItems(prev => [...prev, ...newItems])
+    setItems((prev) => [...(prev ?? existingItems), ...newItems])
   }
 
   const removeItem = (index: number) => {
-    setItems(prev => {
-      const newItems = [...prev]
+    setItems((prev) => {
+      const newItems = [...(prev ?? existingItems)]
       const removed = newItems[index]
       if (removed.type === 'existing') {
         setDeletedPageIds(d => [...d, removed.id])
@@ -150,8 +147,8 @@ export function SharedEditChapter({ role }: Props) {
       return
     }
 
-    setItems(prev => {
-      const newItems = [...prev]
+    setItems((prev) => {
+      const newItems = [...(prev ?? existingItems)]
       const draggedItem = newItems[draggedItemIndex]
       newItems.splice(draggedItemIndex, 1)
       newItems.splice(index, 0, draggedItem)
@@ -212,6 +209,7 @@ export function SharedEditChapter({ role }: Props) {
       }
 
       await qc.invalidateQueries({ queryKey: ['chapter-pages-author', chapterId] })
+      setItems(null)
       await qc.invalidateQueries({ queryKey: ['author-contents'] })
       await qc.invalidateQueries({ queryKey: ['contents'] })
       if (type === 'Novel') {

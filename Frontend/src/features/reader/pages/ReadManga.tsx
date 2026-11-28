@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { useParams, useNavigate } from 'react-router'
+import { Link, useParams, useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { contentService } from '@/services/content.service'
@@ -10,7 +10,10 @@ import { readingProgressService } from '@/services/reading-progress.service'
 import { useAuthStore } from '@/stores/auth-store'
 import { ImageOff, AlertTriangle } from 'lucide-react'
 import { ReportModal } from '@/components/shared/ReportModal'
+import { MangaScrollView } from '../components/MangaScrollView'
 import { MangaPageFlip } from '../components/MangaPageFlip'
+import { ReaderModeSelector } from '../components/ReaderModeSelector'
+import { useReaderSettings } from '../hooks/useReaderSettings'
 
 export function ReadManga() {
   const { id, chapterId } = useParams<{ id: string; chapterId: string }>()
@@ -18,6 +21,7 @@ export function ReadManga() {
   const queryClient = useQueryClient()
   const nav = useChapterNav(id, chapterId)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
+  const { settings, updateSetting } = useReaderSettings()
   const user = useAuthStore((state) => state.user)
   const markedChapters = useRef(new Set<string>())
   const progressQueryKey = ['reading-progress', user?.id, id]
@@ -45,6 +49,8 @@ export function ReadManga() {
     () => [...(pages.data ?? [])].sort((a, b) => a.pageNumber - b.pageNumber),
     [pages.data],
   )
+  const pagesBelongToCurrentChapter =
+    pages.data?.every((page) => page.chapterId === chapterId) ?? false
   const totalPages = sorted.length
   const savedPage = progress.data?.lastChapterId === chapterId
     ? progress.data?.lastPageNumber ?? 1
@@ -136,7 +142,12 @@ export function ReadManga() {
     window.scrollTo({ top: 0 })
   }, [chapterId])
 
-  if (nav.isLoading || pages.isLoading || (user && progress.isLoading)) {
+  if (
+    nav.isLoading ||
+    pages.isLoading ||
+    (!pages.isError && pages.data !== undefined && !pagesBelongToCurrentChapter) ||
+    (user && progress.isLoading)
+  ) {
     return <div className="p-12 text-center text-muted-foreground animate-pulse">Đang tải...</div>
   }
   if (
@@ -178,7 +189,11 @@ export function ReadManga() {
               )}
             </div>
             <div>
-              <h1 className="text-xl font-bold line-clamp-1">{nav.content?.title}</h1>
+              <h1 className="text-xl font-bold line-clamp-1">
+                <Link to={`/content/${id}`} className="transition-colors hover:text-primary">
+                  {nav.content?.title}
+                </Link>
+              </h1>
               <p className="text-sm text-muted-foreground mb-2">Author Name</p>
               <div className="flex items-center gap-2">
                 <div className="inline-flex items-center px-3 py-1 bg-secondary text-secondary-foreground text-xs font-semibold rounded-full">
@@ -205,9 +220,14 @@ export function ReadManga() {
               )}
             </div>
           </div>
-          
+          <div className="flex flex-wrap items-center gap-2">
+            <ReaderModeSelector
+              mode={settings.readingMode}
+              onChange={(mode) => updateSetting('readingMode', mode)}
+            />
+          </div>
         </div>
-        
+
         <ReportModal
           isOpen={isReportModalOpen}
           onClose={() => setIsReportModalOpen(false)}
@@ -230,16 +250,38 @@ export function ReadManga() {
           </div>
         )}
         {totalPages > 0 && (!user || progress.isSuccess) && (
-          <MangaPageFlip
-            key={chapterId}
-            pages={sorted}
-            initialPage={savedPage}
-            canPreviousChapter={!!nav.prev}
-            canNextChapter={!!nav.next}
-            onPageChange={handleReaderPageChange}
-            onPreviousChapter={() => nav.prev && navigate(`/content/${id}/read-manga/${nav.prev.id}`)}
-            onNextChapter={() => nav.next && navigate(`/content/${id}/read-manga/${nav.next.id}`)}
-          />
+          settings.readingMode === 'scroll' ? (
+            <MangaScrollView
+              key={chapterId}
+              pages={sorted}
+              initialPage={savedPage}
+              canPreviousChapter={!!nav.prev}
+              canNextChapter={!!nav.next}
+              onPageChange={handleReaderPageChange}
+              onPreviousChapter={() =>
+                nav.prev && navigate(`/content/${id}/read-manga/${nav.prev.id}`)
+              }
+              onNextChapter={() =>
+                nav.next && navigate(`/content/${id}/read-manga/${nav.next.id}`)
+              }
+            />
+          ) : (
+            <MangaPageFlip
+              key={chapterId}
+              pages={sorted}
+              initialPage={savedPage}
+              enableFlipAnimation={settings.readingMode === 'flip'}
+              canPreviousChapter={!!nav.prev}
+              canNextChapter={!!nav.next}
+              onPageChange={handleReaderPageChange}
+              onPreviousChapter={() =>
+                nav.prev && navigate(`/content/${id}/read-manga/${nav.prev.id}`)
+              }
+              onNextChapter={() =>
+                nav.next && navigate(`/content/${id}/read-manga/${nav.next.id}`)
+              }
+            />
+          )
         )}
         {savePosition.isError && (
           <p role="alert" className="mt-2 text-sm text-destructive">

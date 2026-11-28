@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -56,16 +56,9 @@ export function AuthorDashboard() {
 
   const contents = myContents.data ?? []
 
-  useEffect(() => {
-    setPage(1)
-  }, [contents.length])
-
   const totalPages = Math.max(1, Math.ceil(contents.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
-  const pagedContents = useMemo(
-    () => contents.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-    [contents, currentPage],
-  )
+  const pagedContents = contents.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">

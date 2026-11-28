@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Check,
   Coffee,
   Compass,
   Flame,
@@ -72,9 +73,9 @@ export function GenreSelectionStep({
           các bộ truyện phù hợp nhất với gu của bạn trên trang chủ.
         </p>
 
-        <div className="flex items-center justify-center gap-2 pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
           <div
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold ${
               selectedGenreIds.length >= 3
                 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                 : 'border-white/10 bg-white/5 text-muted-foreground'
@@ -130,14 +131,19 @@ export function GenreSelectionStep({
                   key={genre.id}
                   type="button"
                   onClick={() => onToggleGenre(genre.id)}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition-all ${
+                  className={`relative flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
                     selected
-                      ? 'border-primary bg-primary/10 text-white shadow-sm'
-                      : 'border-white/10 bg-[#131b26] text-muted-foreground hover:border-white/20 hover:text-white'
+                      ? 'border-primary bg-primary/10 text-white shadow-[0_8px_30px_rgba(59,130,246,0.12)]'
+                      : 'border-white/10 bg-[#131b26]/90 text-muted-foreground hover:-translate-y-0.5 hover:border-white/20 hover:text-white'
                   }`}
                 >
+                  {selected && (
+                    <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </span>
+                  )}
                   <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                       selected ? 'bg-primary text-[#0b0f17]' : 'bg-white/5 text-muted-foreground'
                     }`}
                   >

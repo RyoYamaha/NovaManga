@@ -13,6 +13,7 @@ interface MangaPage {
 interface MangaPageFlipProps {
   pages: MangaPage[]
   initialPage?: number
+  enableFlipAnimation?: boolean
   canPreviousChapter: boolean
   canNextChapter: boolean
   onPageChange: (pageIndex: number, pageCount: number) => void
@@ -25,6 +26,7 @@ type FlipDirection = 'forward' | 'backward'
 export function MangaPageFlip({
   pages,
   initialPage = 1,
+  enableFlipAnimation = true,
   canPreviousChapter,
   canNextChapter,
   onPageChange,
@@ -33,6 +35,7 @@ export function MangaPageFlip({
 }: MangaPageFlipProps) {
   const frameRef = useRef<HTMLDivElement>(null)
   const pendingPageRef = useRef<number | null>(null)
+  const preloadedImagesRef = useRef(new Set<string>())
   const touchStartX = useRef<number | null>(null)
   const [dimensions, setDimensions] = useState({ width: 0 })
   const [pageIndex, setPageIndex] = useState(
@@ -51,13 +54,39 @@ export function MangaPageFlip({
     return () => observer.disconnect()
   }, [])
 
-  const isDoublePage = dimensions.width >= 840
+  const isDoublePage = enableFlipAnimation && dimensions.width >= 840
   const pageStep = isDoublePage ? 2 : 1
   const spreadStart = Math.min(
     Math.floor(pageIndex / pageStep) * pageStep,
     Math.max(0, Math.ceil(pages.length / pageStep) * pageStep - pageStep),
   )
   const visibleLastPage = Math.min(spreadStart + pageStep - 1, pages.length - 1)
+  const previousLabel = enableFlipAnimation ? 'Lật trang trước' : 'Trang trước'
+  const nextLabel = enableFlipAnimation ? 'Lật trang sau' : 'Trang sau'
+
+  const preloadPages = useCallback((indices: number[]) => {
+    [...new Set(indices)]
+      .map((index) => pages[index]?.imageUrl)
+      .filter((imageUrl): imageUrl is string => !!imageUrl)
+      .forEach((imageUrl) => {
+        if (!preloadedImagesRef.current.has(imageUrl)) {
+          preloadedImagesRef.current.add(imageUrl)
+          const image = new Image()
+          image.decoding = 'async'
+          image.src = imageUrl
+          void image.decode().catch(() => undefined)
+        }
+      })
+  }, [pages])
+
+  useEffect(() => {
+    preloadPages([
+      spreadStart - pageStep * 2,
+      spreadStart - pageStep,
+      spreadStart + pageStep,
+      spreadStart + pageStep * 2,
+    ])
+  }, [pageStep, preloadPages, spreadStart])
 
   useEffect(() => {
     onPageChange(visibleLastPage, pages.length)
@@ -76,11 +105,16 @@ export function MangaPageFlip({
       return
     }
 
-    pendingPageRef.current = nextIndex
-    setFlipDirection(direction)
+    if (enableFlipAnimation) {
+      pendingPageRef.current = nextIndex
+      setFlipDirection(direction)
+    } else {
+      setPageIndex(nextIndex)
+    }
   }, [
     canNextChapter,
     canPreviousChapter,
+    enableFlipAnimation,
     flipDirection,
     onNextChapter,
     onPreviousChapter,
@@ -128,7 +162,11 @@ export function MangaPageFlip({
   }
 
   const finishFlip = (event: TransitionEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || !flipDirection) return
+    if (
+      event.target !== event.currentTarget ||
+      event.propertyName !== 'transform' ||
+      !flipDirection
+    ) return
     if (pendingPageRef.current !== null) setPageIndex(pendingPageRef.current)
     pendingPageRef.current = null
     setFlipDirection(null)
@@ -145,6 +183,7 @@ export function MangaPageFlip({
           alt={`Trang ${page.pageNumber}`}
           className="manga-book-image"
           draggable={false}
+          decoding="async"
         />
       )}
     </div>
@@ -236,11 +275,11 @@ export function MangaPageFlip({
           type="button"
           onClick={() => turnPage('backward')}
           disabled={pages.length === 0 || (spreadStart === 0 && !canPreviousChapter)}
-          aria-label="Lật trang trước"
+          aria-label={previousLabel}
           className="manga-book-button"
         >
           <ChevronLeft className="h-4 w-4" />
-          <span>Trang trước</span>
+          <span>{previousLabel}</span>
         </button>
         <PageJumpInput
           compact
@@ -256,10 +295,10 @@ export function MangaPageFlip({
           type="button"
           onClick={() => turnPage('forward')}
           disabled={pages.length === 0 || (visibleLastPage === pages.length - 1 && !canNextChapter)}
-          aria-label="Lật trang sau"
+          aria-label={nextLabel}
           className="manga-book-button"
         >
-          <span>Trang sau</span>
+          <span>{nextLabel}</span>
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>

@@ -36,12 +36,16 @@ export class PublisherService {
       'publisher-verifications',
       file.mimetype,
     );
+    const verificationDocumentPreviewUrls = file.mimetype === 'application/pdf'
+      ? await this.cloudinary.uploadPdfPreviewPages(file.buffer, 'publisher-verifications')
+      : [verificationDocumentUrl];
     if (existing) {
       return this.prisma.publisher.update({
         where: { userId },
         data: {
           organizationName: dto.organizationName,
           verificationDocumentUrl,
+          verificationDocumentPreviewUrls,
           verificationStatus: 'Pending',
         },
       });
@@ -52,6 +56,7 @@ export class PublisherService {
         userId,
         organizationName: dto.organizationName,
         verificationDocumentUrl,
+        verificationDocumentPreviewUrls,
         verificationStatus: 'Pending',
       },
     });
@@ -97,6 +102,91 @@ export class PublisherService {
       include: {
         genres: { include: { genre: true } },
         tags: { include: { tag: true } },
+        _count: { select: { chapters: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async getDashboardStats(userId: string) {
+    const publisher = await this.getVerifiedPublisher(userId);
+    const contents = await this.prisma.content.findMany({
+      where: { publisherId: publisher.id, ownershipTier: OwnershipTier.Licensed },
+      select: {
+        id: true,
+        publicationStatus: true,
+        _count: { select: { chapters: true } },
+      },
+    });
+    const contentIds = contents.map((content) => content.id);
+
+    const [
+      bookmarkCount,
+      ratingAggregate,
+      commentCount,
+      communityTranslationCount,
+      publishedCommunityTranslationCount,
+    ] = await Promise.all([
+      this.prisma.bookmark.count({ where: { contentId: { in: contentIds } } }),
+      this.prisma.rating.aggregate({
+        where: { contentId: { in: contentIds } },
+        _avg: { score: true },
+        _count: true,
+      }),
+      this.prisma.comment.count({ where: { contentId: { in: contentIds } } }),
+      this.prisma.content.count({
+        where: {
+          parentContentId: { in: contentIds },
+          ownershipTier: OwnershipTier.FanTranslation,
+        },
+      }),
+      this.prisma.content.count({
+        where: {
+          parentContentId: { in: contentIds },
+          ownershipTier: OwnershipTier.FanTranslation,
+          publicationStatus: PublicationStatus.Published,
+        },
+      }),
+    ]);
+
+    return {
+      totalContents: contents.length,
+      publishedCount: contents.filter((content) => content.publicationStatus === PublicationStatus.Published).length,
+      pendingCount: contents.filter((content) => content.publicationStatus === PublicationStatus.PendingApproval).length,
+      rejectedCount: contents.filter((content) => content.publicationStatus === PublicationStatus.Rejected).length,
+      totalChapters: contents.reduce((total, content) => total + content._count.chapters, 0),
+      bookmarkCount,
+      averageRating: ratingAggregate._avg.score,
+      ratingCount: ratingAggregate._count,
+      commentCount,
+      communityTranslationCount,
+      publishedCommunityTranslationCount,
+    };
+  }
+
+  async getMyTranslations(userId: string) {
+    const publisher = await this.getVerifiedPublisher(userId);
+    const parentContents = await this.prisma.content.findMany({
+      where: { publisherId: publisher.id, ownershipTier: OwnershipTier.Licensed },
+      select: { id: true },
+    });
+    const parentContentIds = parentContents.map((content) => content.id);
+
+    return this.prisma.content.findMany({
+      where: {
+        parentContentId: { in: parentContentIds },
+        ownershipTier: OwnershipTier.FanTranslation,
+      },
+      select: {
+        id: true,
+        title: true,
+        type: true,
+        publicationStatus: true,
+        publisherHidden: true,
+        publisherHiddenReason: true,
+        publisherHiddenAt: true,
+        uploader: { select: { id: true, username: true } },
+        parentContent: { select: { id: true, title: true } },
         _count: { select: { chapters: true } },
       },
       orderBy: { createdAt: 'desc' },

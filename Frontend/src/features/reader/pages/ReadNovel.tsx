@@ -9,13 +9,23 @@ import { useChapterNav } from '@/hooks/useChapterNav'
 import { readingProgressService } from '@/services/reading-progress.service'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, ArrowRight, ImageOff, AlertTriangle, Settings2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ImageOff, AlertTriangle, Settings2, Sparkles } from 'lucide-react'
 import { ReportModal } from '@/components/shared/ReportModal'
+import { ReaderModeSelector } from '../components/ReaderModeSelector'
 import { NovelBookSpread } from '../components/novel/NovelBookSpread'
 import { NovelScrollView } from '../components/novel/NovelScrollView'
 import { ReaderSettingsPanel } from '../components/novel/ReaderSettingsPanel'
 import { useReaderSettings } from '../hooks/useReaderSettings'
-import { PageJumpInput } from '@/components/common/PageJumpInput'
+import { aiService } from '@/features/ai/api/ai.service'
+
+function getChapterSummaryErrorMessage(error: unknown): string {
+  if (isAxiosError<{ message?: string | string[] }>(error)) {
+    const message = error.response?.data?.message
+    if (Array.isArray(message)) return message.join(', ')
+    if (message) return message
+  }
+  return 'Không thể tóm tắt chapter. Vui lòng thử lại sau.'
+}
 
 export function ReadNovel() {
   const { id, chapterId } = useParams<{ id: string; chapterId: string }>()
@@ -26,11 +36,18 @@ export function ReadNovel() {
   const [showSettings, setShowSettings] = useState(false)
   const { settings, updateSetting, resetSettings } = useReaderSettings()
   const user = useAuthStore((state) => state.user)
+  const [chapterSummary, setChapterSummary] = useState<{ chapterId: string; text: string } | null>(null)
+  const [chapterSummaryError, setChapterSummaryError] = useState<{
+    chapterId: string
+    message: string
+  } | null>(null)
   const [readerPosition, setReaderPosition] = useState({
     chapterId: '',
     pageIndex: -1,
     pageCount: 0,
   })
+  const isPagedReadingMode =
+    settings.readingMode === 'flip' || settings.readingMode === 'page'
 
   const hasReportedReaderPage =
     readerPosition.chapterId === chapterId && readerPosition.pageIndex >= 0
@@ -40,16 +57,11 @@ export function ReadNovel() {
     enabled: !!user && !!id,
     queryFn: () => readingProgressService.getProgress(id!),
   })
-  const progressReady = !user || progress.isSuccess || progress.isError
   const savedPositionForChapter = progress.data?.lastChapterId === chapterId
   const savedPage = savedPositionForChapter
     ? progress.data?.lastPageNumber ?? 1
     : 1
-  const chapterEndRef = useRef<HTMLDivElement>(null)
   const markedChapters = useRef(new Set<string>())
-  const pdfPageRefs = useRef(new Map<number, HTMLImageElement>())
-  const restoredPdfChapter = useRef<string | null>(null)
-  const [pdfPosition, setPdfPosition] = useState({ chapterId: '', page: 1 })
 
   const handleReaderPageChange = useCallback((pageIndex: number, pageCount: number) => {
     setReaderPosition((current) =>
@@ -71,16 +83,20 @@ export function ReadNovel() {
     queryFn: async () => (await contentService.getNovelChapterText(chapterId!)).data,
   })
 
-  // PDF pages query (if available)
-  const pdfPages = useQuery({
-    queryKey: ['novel-pdf-pages', chapterId],
-    enabled: !!chapterId,
-    retry: false,
-    queryFn: async () => (await contentService.getNovelChapterPages(chapterId!)).data,
+  const summarizeChapter = useMutation({
+    mutationFn: async (selectedChapterId: string) =>
+      (await aiService.summarizeChapter(selectedChapterId)).data,
+    onSuccess: (result, selectedChapterId) => {
+      setChapterSummary({ chapterId: selectedChapterId, text: result.summary })
+      setChapterSummaryError(null)
+    },
+    onError: (error, selectedChapterId) => {
+      setChapterSummaryError({
+        chapterId: selectedChapterId,
+        message: getChapterSummaryErrorMessage(error),
+      })
+    },
   })
-  const hasPdfPages = (pdfPages.data?.length ?? 0) > 0
-  const pdfTotalPages = pdfPages.data?.length ?? 0
-  const pdfCurrentPage = pdfPosition.chapterId === chapterId ? pdfPosition.page : 1
 
   const savePosition = useMutation({
     mutationFn: (position: { contentId: string; chapterId: string; lastPageNumber: number }) =>
@@ -153,39 +169,9 @@ export function ReadNovel() {
   }
 
   useEffect(() => {
-    const endMarker = chapterEndRef.current
     const currentChapterId = nav.chapter?.id
     if (
-      settings.readingMode !== 'pdf' ||
-      !endMarker ||
-      !user ||
-      !id ||
-      !currentChapterId ||
-      body.data?.chapterId !== currentChapterId
-    ) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting || markedChapters.current.has(currentChapterId)) return
-        markedChapters.current.add(currentChapterId)
-        completeChapter({
-          contentId: id,
-          chapterId: currentChapterId,
-          lastPageNumber: pdfTotalPages,
-        })
-        observer.disconnect()
-      },
-      { threshold: 0.8 }
-    )
-
-    observer.observe(endMarker)
-    return () => observer.disconnect()
-  }, [body.data, completeChapter, id, nav.chapter?.id, pdfTotalPages, settings.readingMode, user])
-
-  useEffect(() => {
-    const currentChapterId = nav.chapter?.id
-    if (
-      settings.readingMode !== 'flip' ||
+      !isPagedReadingMode ||
       !user ||
       !id ||
       !currentChapterId ||
@@ -211,12 +197,12 @@ export function ReadNovel() {
     readerPosition,
     hasReportedReaderPage,
     user,
-    settings.readingMode,
+    isPagedReadingMode,
   ])
 
   useEffect(() => {
     if (
-      settings.readingMode !== 'flip' ||
+      !isPagedReadingMode ||
       !user ||
       !id ||
       !chapterId ||
@@ -232,7 +218,7 @@ export function ReadNovel() {
     progress.isSuccess,
     readerPosition,
     schedulePositionSave,
-    settings.readingMode,
+    isPagedReadingMode,
     user,
   ])
 
@@ -240,93 +226,12 @@ export function ReadNovel() {
     window.scrollTo({ top: 0 })
   }, [chapterId])
 
-  useEffect(() => {
-    if (
-      settings.readingMode !== 'pdf' ||
-      !chapterId ||
-      !hasPdfPages ||
-      !progressReady ||
-      restoredPdfChapter.current === chapterId
-    ) return
-
-    const page = Math.max(1, Math.min(savedPage, pdfTotalPages))
-    restoredPdfChapter.current = chapterId
-    setPdfPosition({ chapterId, page })
-    requestAnimationFrame(() => {
-      pdfPageRefs.current.get(page)?.scrollIntoView({ block: 'start' })
-    })
-  }, [
-    chapterId,
-    hasPdfPages,
-    pdfTotalPages,
-    progressReady,
-    savedPage,
-    settings.readingMode,
-  ])
-
-  useEffect(() => {
-    if (
-      settings.readingMode !== 'pdf' ||
-      !hasPdfPages ||
-      !progressReady ||
-      restoredPdfChapter.current !== chapterId
-    ) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visiblePage = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        const pageNumber = Number(visiblePage?.target.getAttribute('data-page-number'))
-        if (Number.isSafeInteger(pageNumber) && pageNumber > 0) {
-          setPdfPosition({ chapterId: chapterId ?? '', page: pageNumber })
-        }
-      },
-      { threshold: [0.25, 0.5, 0.75] },
-    )
-
-    pdfPageRefs.current.forEach((page) => observer.observe(page))
-    return () => observer.disconnect()
-  }, [chapterId, hasPdfPages, pdfPages.data, progressReady, settings.readingMode])
-
-  useEffect(() => {
-    if (
-      settings.readingMode !== 'pdf' ||
-      !user ||
-      !id ||
-      !chapterId ||
-      !progress.isSuccess ||
-      pdfPosition.chapterId !== chapterId
-    ) return
-    schedulePositionSave(chapterId, pdfPosition.page)
-  }, [
-    chapterId,
-    id,
-    pdfPosition,
-    progress.isSuccess,
-    schedulePositionSave,
-    settings.readingMode,
-    user,
-  ])
-
-  useEffect(() => {
-    if (pdfPages.isFetched && !hasPdfPages && settings.readingMode === 'pdf') {
-      updateSetting('readingMode', 'flip')
-    }
-  }, [hasPdfPages, pdfPages.isFetched, settings.readingMode, updateSetting])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (settings.readingMode !== 'pdf') return
-      if (e.key === 'ArrowRight' && nav.next) navigate(`/content/${id}/read-novel/${nav.next.id}`)
-      if (e.key === 'ArrowLeft' && nav.prev) navigate(`/content/${id}/read-novel/${nav.prev.id}`)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [nav, navigate, id, settings.readingMode])
-
-  if (nav.isLoading || body.isLoading || (user && progress.isLoading)) {
+  if (
+    nav.isLoading ||
+    body.isLoading ||
+    (!body.isError && body.data?.chapterId !== chapterId) ||
+    (user && progress.isLoading)
+  ) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-muted-foreground">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -361,6 +266,11 @@ export function ReadNovel() {
     return <div className="p-12 text-center">Chương không tồn tại hoặc chưa được xuất bản.</div>
   }
 
+  const currentChapterSummary =
+    chapterSummary?.chapterId === chapterId ? chapterSummary : null
+  const currentChapterSummaryError =
+    chapterSummaryError?.chapterId === chapterId ? chapterSummaryError : null
+
   return (
     <div className="mx-auto grid min-h-[calc(100vh-7rem)] max-w-[1680px] grid-cols-1 items-start gap-6 px-3 py-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-5">
       <main className="flex min-w-0 flex-col gap-4">
@@ -393,6 +303,10 @@ export function ReadNovel() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <ReaderModeSelector
+              mode={settings.readingMode}
+              onChange={(mode) => updateSetting('readingMode', mode)}
+            />
             <Button
               variant="outline"
               size="sm"
@@ -402,7 +316,7 @@ export function ReadNovel() {
               aria-expanded={showSettings}
             >
               <Settings2 className="h-4 w-4" />
-              <span className="ml-2 hidden sm:inline">Giao diện đọc</span>
+              <span className="ml-2 hidden sm:inline">Cài đặt</span>
             </Button>
 
             <div className="flex items-center gap-1">
@@ -432,10 +346,51 @@ export function ReadNovel() {
           </div>
         </div>
 
+        {user && (
+          <div className="space-y-3">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={summarizeChapter.isPending || !body.data?.textBody?.trim()}
+              onClick={() => {
+                if (!chapterId) return
+                setChapterSummary(null)
+                setChapterSummaryError(null)
+                summarizeChapter.mutate(chapterId)
+              }}
+              aria-busy={summarizeChapter.isPending}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              {summarizeChapter.isPending ? 'Đang tóm tắt...' : 'Tóm tắt chapter bằng AI'}
+            </Button>
+
+            {currentChapterSummaryError && (
+              <p role="alert" className="text-sm text-destructive">
+                {currentChapterSummaryError.message}
+              </p>
+            )}
+
+            {currentChapterSummary && (
+              <section
+                aria-live="polite"
+                className="rounded-xl border border-primary/20 bg-primary/5 p-4"
+              >
+                <h2 className="mb-2 font-semibold text-primary">
+                  Tóm tắt Chương {nav.chapter.number}
+                  {nav.chapter.title ? `: ${nav.chapter.title}` : ''}
+                </h2>
+                <p className="whitespace-pre-wrap text-sm leading-7 text-foreground/90">
+                  {currentChapterSummary.text}
+                </p>
+              </section>
+            )}
+          </div>
+        )}
+
         {showSettings && (
           <ReaderSettingsPanel
             settings={settings}
-            hasPdfPages={hasPdfPages}
             onUpdate={updateSetting}
             onReset={resetSettings}
           />
@@ -456,40 +411,7 @@ export function ReadNovel() {
         )}
 
         <section className="min-w-0 overflow-hidden rounded-2xl">
-          {settings.readingMode === 'pdf' && hasPdfPages ? (
-            <div className="rounded-2xl border border-white/10 bg-[#131b26] p-4 sm:p-6">
-              <h2 className="mb-5 border-b border-white/10 pb-4 text-xl font-bold">
-                Chương {nav.chapter.number}
-                {nav.chapter.title ? `: ${nav.chapter.title}` : ''}
-              </h2>
-              <div className="mb-4 flex justify-end">
-                <PageJumpInput
-                  currentPage={pdfCurrentPage}
-                  totalPages={pdfTotalPages}
-                  onPageChange={(page) => {
-                    setPdfPosition({ chapterId: chapterId ?? '', page })
-                    pdfPageRefs.current.get(page)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  }}
-                />
-              </div>
-              <div className="flex flex-col items-center gap-5">
-                {pdfPages.data?.map((page, index) => (
-                  <img
-                    key={page.id}
-                    src={page.imageUrl}
-                    alt={`Trang ${page.pageNumber}`}
-                    data-page-number={index + 1}
-                    ref={(element) => {
-                      if (element) pdfPageRefs.current.set(index + 1, element)
-                      else pdfPageRefs.current.delete(index + 1)
-                    }}
-                    className="h-auto max-w-full rounded-lg border border-white/10 shadow-lg"
-                  />
-                ))}
-              </div>
-              <div ref={chapterEndRef} aria-hidden="true" className="h-px" />
-            </div>
-          ) : settings.readingMode === 'scroll' ? (
+          {settings.readingMode === 'scroll' ? (
             <NovelScrollView
               key={chapterId}
               bookTitle={nav.content?.title}
@@ -518,6 +440,7 @@ export function ReadNovel() {
               fontFamily={settings.fontFamily}
               theme={settings.theme}
               lineSpacing={settings.lineSpacing}
+              enableFlipAnimation={settings.readingMode === 'flip'}
               canPreviousChapter={!!nav.prev}
               canNextChapter={!!nav.next}
               onPageChange={handleReaderPageChange}

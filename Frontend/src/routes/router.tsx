@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router' //
 import { ProtectedRoute } from './ProtectedRoute'
 import { PublisherRoute } from './PublisherRoute'
-import { ReaderAccessRoute, SupportAccessRoute } from './AccessRoutes'
+import { ReaderAccessRoute, ReaderHomeRoute, SupportAccessRoute } from './AccessRoutes'
 import RouteError from '@/components/common/RouteError'
 import NotFound from '@/app/NotFound'
 
@@ -64,10 +64,14 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     errorElement: <RouteError />,
     children: [ //tất cả các trang con dùng main layout
-      //các trang công khai 
-      { index: true, ...lazyPage(() => import('@/features/catalog/pages/Home'), 'Home') },
-      { path: 'manga', ...lazyPage(() => import('@/features/catalog/pages/Home'), 'Home') },
-      { path: 'novel', ...lazyPage(() => import('@/features/catalog/pages/Home'), 'Home') },
+      {
+        element: <ReaderHomeRoute />,
+        children: [
+          { index: true, ...lazyPage(() => import('@/features/catalog/pages/Home'), 'Home') },
+          { path: 'manga', ...lazyPage(() => import('@/features/catalog/pages/Home'), 'Home') },
+          { path: 'novel', ...lazyPage(() => import('@/features/catalog/pages/Home'), 'Home') },
+        ],
+      },
       { path: 'content/:id', ...lazyPage(() => import('@/features/content/pages/ContentDetail'), 'ContentDetail') },
       { path: 'profile/:id', ...lazyPage(() => import('@/features/profile/pages/Profile'), 'Profile') },
       { path: 'content/:id/read-manga/:chapterId', ...lazyPage(() => import('@/features/reader/pages/ReadManga'), 'ReadManga') },
@@ -80,13 +84,13 @@ export const router = createBrowserRouter([
           { path: 'history', ...lazyPage(() => import('@/features/reading-history/pages/History'), 'History') },
           { path: 'settings/preferences', ...lazyPage(() => import('@/features/catalog/pages/GenrePreferences'), 'GenrePreferences') },
           { path: 'inbox', ...lazyPage(() => import('@/features/notifications/pages/Inbox'), 'Inbox') },  
-          { path: 'my-reports', ...lazyPage(() => import('@/features/reports/pages/MyReports'), 'MyReports') },
           { path: 'earnings', ...lazyPage(() => import('@/features/creator/pages/shared/Earnings'), 'Earnings') },
           {
             element: <ReaderAccessRoute />,
             //kiểm tra quyển reader. đăng nhập xong mới kiểm tra quyền 
             children: [
               { path: 'wallet', ...lazyPage(() => import('@/features/wallet/pages/Wallet'), 'Wallet') },
+              { path: 'my-reports', ...lazyPage(() => import('@/features/reports/pages/MyReports'), 'MyReports') },
             ],
           },
           {
@@ -133,7 +137,7 @@ export const router = createBrowserRouter([
     path: 'publisher',
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <Navigate to="dashboard" replace /> },
+      { index: true, element: <Navigate to="catalog" replace /> },
       {
         element: <ProtectedRoute />,
         children: [
@@ -152,7 +156,7 @@ export const router = createBrowserRouter([
               {
                 element: <PublisherLayout />,
                 children: [
-                  { path: 'dashboard', ...lazyPage(() => import('@/features/creator/pages/publisher/Dashboard'), 'PublisherDashboard') },
+                  { path: 'dashboard', element: <Navigate to="/publisher/catalog" replace /> },
                   { path: 'create', ...lazyPage(() => import('@/features/creator/pages/shared/CreateStory'), 'CreateStory') },
                   { path: 'catalog', ...lazyPage(() => import('@/features/creator/pages/publisher/SeriesCatalog'), 'SeriesCatalog') },
                   { path: 'catalog/:id/resubmit', ...lazyPage(() => import('@/features/creator/pages/publisher/ResubmitSeries'), 'ResubmitSeries') },

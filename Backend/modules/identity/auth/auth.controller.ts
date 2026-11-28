@@ -18,10 +18,7 @@ export class AuthController {
 
   @Post('register-publisher')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024 } }))
-  async registerPublisher(
-    @Body() dto: RegisterPublisherExternalDto,
-    @UploadedFile() file: Express.Multer.File,
-  ) {
+  async registerPublisher( @Body() dto: RegisterPublisherExternalDto, @UploadedFile() file: Express.Multer.File,) {
     if (!file || !this.isValidVerificationFile(file)) {
       throw new BadRequestException('Vui lòng gửi ảnh JPEG, PNG, WebP hoặc tệp PDF hợp lệ');
     }

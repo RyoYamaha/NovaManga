@@ -23,7 +23,7 @@ export class AuthService {
       throw new ConflictException('Username or email has already existed');
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 10); //mã hóa mật khẩu cấp độ 10 
+    const passwordHash = await bcrypt.hash(dto.password, 10); //mã hóa mật khẩu cấp độ 10
 
     const user = await this.prisma.user.create({
       data: {
@@ -34,11 +34,12 @@ export class AuthService {
       },
     });
 
-    return this.issueTokens(user.id, user.role, user.username); //phát token lại cho người dùng có id như này và role này 
+    return this.issueTokens(user.id, user.role, user.username); //phát token lại cho người dùng có id như này và role này
   }
 
   // Đăng ký NXB trực tiếp từ bên ngoài (One-step transaction)
-  async registerPublisherExternal(dto: RegisterPublisherExternalDto, file: Express.Multer.File) {
+  async registerPublisherExternal( dto: RegisterPublisherExternalDto, file: { buffer: Buffer; mimetype: string },
+  ) {
     const existing = await this.prisma.user.findFirst({
       where: { OR: [{ username: dto.username }, { email: dto.email }] },
     });
@@ -47,6 +48,9 @@ export class AuthService {
     }
 
     const verificationDocumentUrl = await this.cloudinary.uploadFile( file.buffer, 'publisher-verifications', file.mimetype,);
+    const verificationDocumentPreviewUrls = file.mimetype === 'application/pdf'
+      ? await this.cloudinary.uploadPdfPreviewPages(file.buffer, 'publisher-verifications')
+      : [verificationDocumentUrl];
     //tải một file lên Cloudinary và nhận về đường dẫn của file sau khi tải lên thành công.
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
@@ -67,6 +71,7 @@ export class AuthService {
           userId: newUser.id,
           organizationName: dto.organizationName,
           verificationDocumentUrl,
+          verificationDocumentPreviewUrls,
           verificationStatus: 'Pending',
         },
       });
@@ -81,23 +86,26 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findFirst({where: { OR: [{ username: dto.usernameOrEmail }, { email: dto.usernameOrEmail }],},});
 
-    if (!user){ 
+    if (!user){
       throw new UnauthorizedException('wrong email or password');
     }
-    if (user.isLocked){ 
-      throw new UnauthorizedException('this account have been locked by admin');
+    if (user.isLocked) {
+      throw new UnauthorizedException({
+        code: 'ACCOUNT_LOCKED',
+        message: 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
+      });
     }
 
-    const passwordValid = await bcrypt.compare(dto.password, user.passwordHash); //mã hóa lại mật khẩu và so sánh với mật khẩu 
+    const passwordValid = await bcrypt.compare(dto.password, user.passwordHash); //mã hóa lại mật khẩu và so sánh với mật khẩu
 
     if (!passwordValid) throw new UnauthorizedException('wrong password');
 
     return this.issueTokens(user.id, user.role, user.username); //phát lại token và role cho người dùng
   }
-// lấy lại token mới khi access token hết hạn 
+// lấy lại token mới khi access token hết hạn
 
   async refresh(refreshToken: string) {
-    const tokenHash = this.hashToken(refreshToken); // hash là mã hóa (băm) token này 
+    const tokenHash = this.hashToken(refreshToken); // hash là mã hóa (băm) token này
 
     const stored = await this.prisma.refreshToken.findUnique({where: { tokenHash },}); //tìm xem token có tồn tại không
 
@@ -114,18 +122,18 @@ export class AuthService {
     await this.prisma.refreshToken.update({
       where: { tokenHash },
       data: { isRevoked: true },
-    }); //hủy bỏ cái token cũ 
+    }); //hủy bỏ cái token cũ
 
-    return this.issueTokens(user.id, user.role, user.username); //trả lại người dùng token mới và refresh token mới cùng với role của người dùng 
+    return this.issueTokens(user.id, user.role, user.username); //trả lại người dùng token mới và refresh token mới cùng với role của người dùng
 
   }
 
   async logout(refreshToken: string) {
-    const tokenHash = this.hashToken(refreshToken); //mã hóa refreshtoken 
+    const tokenHash = this.hashToken(refreshToken); //mã hóa refreshtoken
     await this.prisma.refreshToken.updateMany({
       where: { tokenHash },
       data: { isRevoked: true },
-    }); //hủy bỏ cái token cũ 
+    }); //hủy bỏ cái token cũ
     return { message: 'log out successfully' };
   }
   async getProfile(userId: string) {
@@ -149,7 +157,7 @@ export class AuthService {
     //BƯỚC 1: TẠO MẢNG LƯU ID CÁC THỂ LOẠI
     const uniqueGenreIds = [...new Set(genreIds)];
     //SET: loại bỏ trùng lặp từ tham số người dùng
-    //... tạo thành mảng bao gồm các di tham số người dùng 
+    //... tạo thành mảng bao gồm các di tham số người dùng
 
     if ( uniqueGenreIds.length !== genreIds.length || (uniqueGenreIds.length > 0 && uniqueGenreIds.length < 3) || uniqueGenreIds.length > 5
     ) {
@@ -157,21 +165,21 @@ export class AuthService {
     }
 
 
-    //BƯỚC 2 tìm xem thể loại người dùng gửi vào có tồn tại trong db không 
+    //BƯỚC 2 tìm xem thể loại người dùng gửi vào có tồn tại trong db không
     const availableGenres = await this.prisma.genre.count({ where: { id: { in: uniqueGenreIds } }, });
     if (availableGenres !== uniqueGenreIds.length) {
       throw new BadRequestException('Một hoặc nhiều thể loại không tồn tại');
-    } 
+    }
 
-    //BƯỚC 3: XÓA SỞ THÍCH CŨ VÀ TẠO SỞ THÍCH MỚI 
+    //BƯỚC 3: XÓA SỞ THÍCH CŨ VÀ TẠO SỞ THÍCH MỚI
     await this.prisma.$transaction(async (tx) => {
       await tx.userGenrePreference.deleteMany({ where: { userId } });
       if (uniqueGenreIds.length > 0) {
         await tx.userGenrePreference.createMany({ data: uniqueGenreIds.map((genreId) => ({ userId, genreId })),});
-        //chuyển mỗi uniquegenreid thành 1 object gồm userId và genreId để lưu vào userGenrePreference 
+        //chuyển mỗi uniquegenreid thành 1 object gồm userId và genreId để lưu vào userGenrePreference
         //uniqueGenreIds chỉ cung cấp genreId; userId đã có sẵn từ tham số của hàm
       }
-      //BƯỚC 4: UPDATE THỜI GIAN NGƯỜI DÙNG HOÀN THIỆN CHỌN SỞ THÍCH 
+      //BƯỚC 4: UPDATE THỜI GIAN NGƯỜI DÙNG HOÀN THIỆN CHỌN SỞ THÍCH
       await tx.user.update({
         where: { id: userId },
         data: { onboardingCompletedAt: new Date() },
@@ -201,16 +209,16 @@ export class AuthService {
   }
 
   private async issueTokens(userId: string, role: string, username?: string) {
-    const payload = { sub: userId, role, ...(username ? { username } : {}) }; 
+    const payload = { sub: userId, role, ...(username ? { username } : {}) };
 
     const accessToken = this.jwtService.sign(payload, {
       secret: process.env.JWT_ACCESS_SECRET,
       expiresIn: (process.env.JWT_ACCESS_EXPIRES ?? '15m') as unknown as JwtSignOptions['expiresIn'],
-    }); //tạo access token mới tồn tại trong 15p 
+    }); //tạo access token mới tồn tại trong 15p
 
     const refreshToken = crypto.randomBytes(64).toString('hex'); //tạo 1 chuỗi byte ngẫu nhiên 64 byte
     //chuyển sang dạng hexstring  rồi lưu vào biến refresh token
-    const tokenHash = this.hashToken(refreshToken); //mã hóa refresh token để đảm bảo an toàn 
+    const tokenHash = this.hashToken(refreshToken); //mã hóa refresh token để đảm bảo an toàn
 
 
     const expiresAt = new Date();

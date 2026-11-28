@@ -45,7 +45,7 @@ export interface DeepSeekChatRequest {
   model: string;
   messages: DeepSeekMessage[];
   tools?: DeepSeekTool[];
-  tool_choice?: 'auto';
+  tool_choice?: 'auto' | { type: 'function'; function: { name: string } };
   response_format?: { type: 'json_object' };
   thinking: { type: 'disabled' };
 }

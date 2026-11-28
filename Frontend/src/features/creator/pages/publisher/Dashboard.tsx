@@ -4,42 +4,12 @@ import {
   Plus,
   ChartNoAxesCombined,
   Library,
-  TrendingUp,
-  BarChart3,
   CheckCircle2,
   Clock,
   XCircle,
 } from 'lucide-react'
 import { publisherService } from '@/features/creator/api/publisher.service'
 import { Button } from '@/components/ui/button'
-import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts'
-
-const mockReadershipData = [
-  { date: '01/10', views: 4200, bookmarks: 2400 },
-  { date: '05/10', views: 5100, bookmarks: 3100 },
-  { date: '10/10', views: 6800, bookmarks: 4200 },
-  { date: '15/10', views: 8900, bookmarks: 5600 },
-  { date: '20/10', views: 11200, bookmarks: 7100 },
-  { date: '25/10', views: 14500, bookmarks: 9400 },
-  { date: '30/10', views: 18200, bookmarks: 12100 },
-]
-
-const mockTopTitles = [
-  { name: 'Solo Leveling', views: 42500 },
-  { name: 'Toàn Trí Độc Giả', views: 31200 },
-  { name: 'Ngự Linh Sư', views: 24800 },
-  { name: 'Thế Giới Tu Tiên', views: 18400 },
-]
 
 export function PublisherDashboard() {
   const { data: contents, isLoading } = useQuery({
@@ -64,7 +34,7 @@ export function PublisherDashboard() {
             </span>
           </div>
           <p className="text-xs text-muted-foreground sm:text-sm mt-1">
-            Theo dõi xu hướng độc giả, danh mục tác phẩm có bản quyền và quản lý doanh thu toàn hệ thống.
+            Theo dõi danh mục tác phẩm có bản quyền, trạng thái xét duyệt và doanh thu của bạn.
           </p>
         </div>
 
@@ -125,69 +95,6 @@ export function PublisherDashboard() {
         </div>
       </div>
 
-      {/* 3. CHARTS */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-bold text-base text-white">Xu hướng độc giả (Lượt xem & Bookmark)</h3>
-              <p className="text-xs text-muted-foreground">Theo dõi tăng trưởng trong 30 ngày qua</p>
-            </div>
-            <TrendingUp className="h-4 w-4 text-primary" />
-          </div>
-
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={mockReadershipData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} />
-                <YAxis stroke="#94a3b8" fontSize={11} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#131b26',
-                    borderColor: 'rgba(255,255,255,0.1)',
-                    borderRadius: '12px',
-                    color: '#fff',
-                    fontSize: '12px',
-                  }}
-                />
-                <Line type="monotone" dataKey="views" stroke="#38bdf8" strokeWidth={2.5} name="Lượt đọc" />
-                <Line type="monotone" dataKey="bookmarks" stroke="#818cf8" strokeWidth={2} name="Bookmark" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-bold text-base text-white">Top truyện đọc nhiều nhất</h3>
-              <p className="text-xs text-muted-foreground">Tác phẩm mang lại tương tác cao nhất</p>
-            </div>
-            <BarChart3 className="h-4 w-4 text-sky-400" />
-          </div>
-
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mockTopTitles} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis type="number" stroke="#94a3b8" fontSize={11} />
-                <YAxis dataKey="name" type="category" width={110} stroke="#94a3b8" fontSize={11} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#131b26',
-                    borderColor: 'rgba(255,255,255,0.1)',
-                    borderRadius: '12px',
-                    color: '#fff',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="views" fill="#38bdf8" radius={[0, 6, 6, 0]} name="Lượt đọc" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

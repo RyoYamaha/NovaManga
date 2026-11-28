@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Flag, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PageJumpInput } from '@/components/common/PageJumpInput'
 import { cn } from '@/lib/utils'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import {
   reportService,
   type ReportStatus,
@@ -44,33 +44,18 @@ export function Reports() {
     queryFn: async () => (await reportService.getAllReports(statusFilter)).data,
   })
   const reports = reportsQuery.data ?? []
-
-  useEffect(() => {
-    setPage(1)
-  }, [statusFilter])
+  const activeReportId = reports.some((report) => report.id === selectedReportId)
+    ? selectedReportId
+    : reports[0]?.id
 
   const totalPages = Math.max(1, Math.ceil(reports.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const pagedReports = reports.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
-  useEffect(() => {
-    if (reports.length === 0) {
-      setSelectedReportId(undefined)
-      return
-    }
-
-    const selectedReportStillVisible = reports.some(
-      (report) => report.id === selectedReportId,
-    )
-    if (!selectedReportStillVisible) {
-      setSelectedReportId(reports[0].id)
-    }
-  }, [reports, selectedReportId])
-
   const selectedReportQuery = useQuery({
-    queryKey: ['admin-report', selectedReportId],
-    queryFn: async () => (await reportService.getReportById(selectedReportId!)).data,
-    enabled: !!selectedReportId,
+    queryKey: ['admin-report', activeReportId],
+    queryFn: async () => (await reportService.getReportById(activeReportId!)).data,
+    enabled: !!activeReportId,
   })
 
   const updateStatusMutation = useMutation({
@@ -85,7 +70,7 @@ export function Reports() {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['admin-reports'] }),
-        queryClient.invalidateQueries({ queryKey: ['admin-report', selectedReportId] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-report', activeReportId] }),
       ])
     },
   })
@@ -141,7 +126,10 @@ export function Reports() {
             <button
               key={filter.label}
               type="button"
-              onClick={() => setStatusFilter(filter.value)}
+              onClick={() => {
+                setStatusFilter(filter.value)
+                setPage(1)
+              }}
               className={cn(
                 'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all',
                 isActive
@@ -191,7 +179,7 @@ export function Reports() {
 
           <div className="divide-y divide-white/5">
             {pagedReports.map((item) => {
-              const isSelected = selectedReportId === item.id
+              const isSelected = activeReportId === item.id
               const isPending = item.status === 'Pending'
               const isResolved = item.status === 'Resolved'
 
@@ -207,7 +195,7 @@ export function Reports() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-xs font-bold text-white">
-                      {item.reporter?.username ?? item.reporterId}
+                      {item.reporter?.username ?? 'Không rõ người gửi'}
                     </span>
                     <span className="shrink-0 text-[10px] text-muted-foreground">
                       {new Date(item.createdAt).toLocaleDateString('vi-VN')}
@@ -238,15 +226,20 @@ export function Reports() {
           </div>
 
           {!reportsQuery.isLoading && !reportsQuery.isError && reports.length > 0 && (
-            <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.02] px-4 py-3 text-[11px] text-slate-400">
-              <span>
+            <div className="flex flex-col gap-2 border-t border-white/10 bg-white/[0.02] px-4 py-3 text-[11px] text-slate-400">
+              <span className="text-center">
                 Hiển thị {(currentPage - 1) * PAGE_SIZE + 1}-{Math.min(currentPage * PAGE_SIZE, reports.length)} / {reports.length}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-center gap-1.5">
                 <Button type="button" variant="outline" size="sm" className="rounded-xl border-white/10" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={currentPage <= 1}>
                   Trước
                 </Button>
-                <PageJumpInput currentPage={currentPage} totalPages={totalPages} onPageChange={setPage} />
+                <PageJumpInput
+                  compact
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
                 <Button type="button" variant="outline" size="sm" className="rounded-xl border-white/10" onClick={() => setPage((current) => Math.min(totalPages, current + 1))} disabled={currentPage >= totalPages}>
                   Tiếp
                 </Button>
@@ -259,8 +252,8 @@ export function Reports() {
         <section className="min-w-0 flex-1 overflow-y-auto p-6">
           <ReportDetailPanel
             report={report}
-            isLoading={Boolean(selectedReportId) && selectedReportQuery.isLoading}
-            isError={Boolean(selectedReportId) && selectedReportQuery.isError}
+            isLoading={Boolean(activeReportId) && selectedReportQuery.isLoading}
+            isError={Boolean(activeReportId) && selectedReportQuery.isError}
             isUpdating={updateStatusMutation.isPending}
             targetTypeLabel={report ? targetTypeLabels[report.targetType] : ''}
             statusLabels={statusLabels}

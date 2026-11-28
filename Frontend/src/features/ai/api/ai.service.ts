@@ -2,6 +2,7 @@ import { api } from '@/lib/api'
 import type {
   AiChatResponse,
   AiChatSession,
+  AiChapterSummaryResponse,
   AiManagedUser,
   AiSessionDetail,
   AiSettings,
@@ -17,6 +18,8 @@ export const aiService = {
   deleteSession: (sessionId: string) => api.delete(`/ai/sessions/${sessionId}`),
   sendMessage: (input: { sessionId?: string; novelId?: string; message: string }) =>
     api.post<AiChatResponse>('/ai/chat', input),
+  summarizeChapter: (chapterId: string) =>
+    api.post<AiChapterSummaryResponse>(`/ai/chapters/${chapterId}/summary`),
   getSettings: () => api.get<AiSettings>('/admin/ai/settings'),
   updateSettings: (settings: Partial<AiSettings>) =>
     api.patch<AiSettings>('/admin/ai/settings', settings),

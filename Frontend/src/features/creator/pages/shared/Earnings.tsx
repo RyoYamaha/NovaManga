@@ -9,7 +9,7 @@ import { PayoutProfilePanel } from '@/features/creator/components/PayoutProfileP
 import { PayoutRequestForm } from '@/features/creator/components/PayoutRequestForm'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth-store'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import {
   financeService,
   type PayoutProfile,

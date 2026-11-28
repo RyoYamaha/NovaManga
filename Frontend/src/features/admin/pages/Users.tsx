@@ -1,4 +1,4 @@
-import { useState, type FormEvent, useMemo, useEffect } from 'react'
+import { useState, type FormEvent, useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   LockKeyhole,
@@ -13,7 +13,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { adminService, type AdminUser } from '@/features/admin/api/admin.service'
 import { useAuthStore } from '@/stores/auth-store'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import { UsersTable, type UserRoleConfig } from '@/features/admin/components/UsersTable'
 import {
   UserEditForm,
@@ -27,6 +27,7 @@ const emptyForm: AdminUserFormValues = {
   role: 'Reader',
   bio: '',
 }
+const EMPTY_USERS: AdminUser[] = []
 
 const roleConfigs: Record<AdminUser['role'], UserRoleConfig> = {
   Admin: {
@@ -76,7 +77,7 @@ export function Users() {
     queryFn: adminService.getUsers,
   })
 
-  const users = usersQuery.data ?? []
+  const users = usersQuery.data ?? EMPTY_USERS
 
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
@@ -93,10 +94,6 @@ export function Users() {
       return matchSearch && matchRole && matchStatus
     })
   }, [users, searchText, roleFilter, statusFilter])
-
-  useEffect(() => {
-    setPage(1)
-  }, [searchText, roleFilter, statusFilter])
 
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
@@ -282,7 +279,10 @@ export function Users() {
           <input
             type="text"
             value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
+            onChange={(e) => {
+              setSearchText(e.target.value)
+              setPage(1)
+            }}
             placeholder="Tìm theo tên đăng nhập, địa chỉ email..."
             className="w-full rounded-2xl border border-white/10 bg-[#161e29] py-2.5 pl-10 pr-4 text-xs sm:text-sm text-foreground placeholder:text-slate-500 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
           />
@@ -292,7 +292,10 @@ export function Users() {
           {/* Lọc Vai trò */}
           <select
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
+            onChange={(e) => {
+              setRoleFilter(e.target.value)
+              setPage(1)
+            }}
             aria-label="Lọc theo vai trò"
             className="h-10 rounded-xl border border-white/10 bg-[#161e29] px-3 text-xs font-medium text-slate-300 outline-none focus:border-primary"
           >
@@ -306,7 +309,10 @@ export function Users() {
           {/* Lọc Trạng thái */}
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value)
+              setPage(1)
+            }}
             aria-label="Lọc theo trạng thái"
             className="h-10 rounded-xl border border-white/10 bg-[#161e29] px-3 text-xs font-medium text-slate-300 outline-none focus:border-primary"
           >

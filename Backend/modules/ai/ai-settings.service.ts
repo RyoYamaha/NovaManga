@@ -123,11 +123,11 @@ export class AiSettingsService {
   }
 
   async listAiUsers(search?: string) {
-    // Lấy tối đa 100 người dùng không phải Admin, sắp xếp theo tên đăng nhập.
-    // Nếu có từ khóa, tìm trong username hoặc email.
+    // Chỉ quản lý quyền AI của tài khoản Reader.
+    // Author và Publisher không có giao diện sử dụng trợ lý AI.
     return this.prisma.user.findMany({
       where: {
-        role: { not: 'Admin' }, //luôn loại tài khoản admin khỏi kết quả
+        role: 'Reader',
         ...(search //nếu có từ khóa tham số search
           ? {
               OR: [ //có 1 trong 2 
@@ -150,18 +150,13 @@ export class AiSettingsService {
   }
 
   async setUserAiBlocked(userId: string, blocked: boolean, actorId: string) {
-    // BƯỚC 1: Không cho Admin tự khóa quyền AI của chính mình.
-    if (userId === actorId) {
-      throw new BadRequestException('Không thể tự khóa AI của tài khoản Admin');
-    }
-
-    // BƯỚC 2: Tìm người dùng và chỉ cho phép quản lý tài khoản không phải Admin.
+    // Chỉ cho phép quản lý quyền AI của tài khoản Reader.
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, role: true },
     });
-    if (!user || user.role === 'Admin') {
-      throw new NotFoundException('Không tìm thấy người dùng có thể quản lý AI');
+    if (!user || user.role !== 'Reader') {
+      throw new NotFoundException('Chỉ tài khoản Reader mới có thể quản lý quyền AI');
     }
 
     // BƯỚC 3: Cập nhật quyền AI và ghi nhật ký trong cùng một transaction.

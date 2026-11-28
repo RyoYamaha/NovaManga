@@ -15,7 +15,7 @@ export function ResubmitSeries() {
     mutationFn: () => publisherService.resubmitContent(id!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['publisher-contents'] })
-      navigate('/publisher/catalog')
+      navigate('/publisher/dashboard')
     },
     onError: (err: any) => {
       setError(err.response?.data?.message || 'Có lỗi xảy ra khi nộp lại phê duyệt.')
@@ -29,7 +29,7 @@ export function ResubmitSeries() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => navigate('/publisher/catalog')}
+            onClick={() => navigate('/publisher/dashboard')}
             className="text-muted-foreground hover:text-foreground gap-1.5"
           >
             <ArrowLeft className="w-4 h-4" /> Quay lại danh mục
@@ -58,7 +58,7 @@ export function ResubmitSeries() {
         )}
 
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
-          <Button variant="outline" onClick={() => navigate('/publisher/catalog')}>
+          <Button variant="outline" onClick={() => navigate('/publisher/dashboard')}>
             Hủy bỏ
           </Button>
           <Button

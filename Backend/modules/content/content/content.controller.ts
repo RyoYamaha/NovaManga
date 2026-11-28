@@ -35,10 +35,7 @@ export class ContentController {
 
   @Get('recommendations')
   @UseGuards(JwtAuthGuard)
-  getRecommendations(
-    @CurrentUser('id') userId: string,
-    @Query() query: QueryRecommendationsDto,
-  ) {
+  getRecommendations( @CurrentUser('id') userId: string, @Query() query: QueryRecommendationsDto,) {
     return this.contentService.getRecommendations(userId, query);
   }
 

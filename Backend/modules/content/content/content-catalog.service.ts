@@ -26,33 +26,23 @@ export class ContentCatalogService {
     const pageSize = contentQuery.limit;
 
     //BƯỚC 2: TẠO BIẾN CONTENTFILTER ĐỂ TẠO ĐIỀU KIỆN LỌC KHÁC NHAU ĐỂ SỬ DỤNG WHERE KHI TRUY VẤN TỐT HƠN
-    const contentFilter: Prisma.ContentWhereInput = {publicationStatus: contentQuery.publicationStatus || PublicationStatus.Published};
-      //tạo bộ lọc content, mặc địch là published còn không thì là lấy theo tham số 
+    const contentFilter: Prisma.ContentWhereInput = {};
+      //tạo bộ lọc content, mặc địch là published còn không thì là lấy theo tham số
 
-    contentFilter.AND = [communityTranslationVisibilityWhere()]; //thêm 1 bộ lọc 
+    contentFilter.publicationStatus = contentQuery.publicationStatus || PublicationStatus.Published
+    contentFilter.AND = [communityTranslationVisibilityWhere()]; //thêm 1 bộ lọc
     //Nếu là bản dịch cộng đồng, truyện gốc trả phí và đã quá thời gian chuyển tiếp, bản dịch sẽ không vượt qua bộ lọc này.
 
 
     //lọc theo loại nội dung
-    if (contentQuery.type) {
-      contentFilter.type = contentQuery.type;
-    }
+
+    if (contentQuery.type) { contentFilter.type = contentQuery.type;}
     //lọc theo ownership tier
-    if (contentQuery.ownershipTier) {
-      contentFilter.ownershipTier = contentQuery.ownershipTier;
-    }
+    if (contentQuery.ownershipTier) { contentFilter.ownershipTier = contentQuery.ownershipTier; }
     // tương tự
-    if (contentQuery.search) {
-      contentFilter.title = { contains: contentQuery.search };
-    }
-
-    if (contentQuery.genreId) {
-      contentFilter.genres = { some: { genreId: contentQuery.genreId } };
-    }
-
-    if (contentQuery.tagId) {
-      contentFilter.tags = { some: { tagId: contentQuery.tagId } };
-    }
+    if (contentQuery.search) { contentFilter.title = { contains: contentQuery.search };}
+    if (contentQuery.genreId) { contentFilter.genres = { some: { genreId: contentQuery.genreId } };}
+    if (contentQuery.tagId) { contentFilter.tags = { some: { tagId: contentQuery.tagId } };}
 
     //BƯỚC 3 TÌM DATA THEO BỘ LỌC + ĐẾM SỐ CONTENT
 
@@ -137,37 +127,39 @@ export class ContentCatalogService {
     //BƯỚC 2: LẤY DANH SÁCH TAGS POPULAR
 
 
-    //BƯỚC 2.1: LẤY THÔNG KÊ ĐỘC GIẢ GẦN ĐÂY, NHỮNG CONTENT NÀO CÓ NHIỀU NGƯỜI ĐỌC NHẤT 
-    const recentContentReadCounts =
-      await this.contentDiscoveryService.getRecentContentReadCounts();
+    //BƯỚC 2.1: LẤY THÔNG KÊ ĐỘC GIẢ GẦN ĐÂY, NHỮNG CONTENT NÀO CÓ NHIỀU NGƯỜI ĐỌC NHẤT
+    const recentContentReadCounts = await this.contentDiscoveryService.getRecentContentReadCounts();
 
-    //BƯỚC 2.2: DUYỆT QUA TỪNG PHẦN TỬ MẢNG VÀ LẤY RA CONTENTID ĐỂ DÙNG NÓ LẤY RA TAGS CỦA MỖI CONTENT
+    //BƯỚC 2.2: MAP LẠI CHO DỄ TÌM KIẾM SAU NÀY (dạng mảng lưu contentids thôi )
     const contentIds = recentContentReadCounts.map((contentReadCount) => contentReadCount.contentId);
 
 
       let contentTagAssociations = [];
 
-      if (contentIds.length > 0) { 
+    //BƯỚC 2.3: TÌM CONTENT KHỚP VỚI SỐ CONTENT CÓ NGƯỜI ĐỌC 7 NGÀY GẦN ĐÂY
+      if (contentIds.length > 0) {
           contentTagAssociations = await this.prisma.contentTag.findMany({ where: { contentId: {in: contentIds,},},
+            //tìm những bản ghi có contentid nằm trong danh sách contentids
             select: { contentId: true, tagId: true,},});
       }
 
-    
-    
-    
-    //BƯỚC 2.4; DUYỆT QUA TỪNG PHẦN TỬ CỦA BIẾN NGƯỜI ĐỌC GẦN ĐÂY GÁN NÓ THÀNH KEY VALUE 
+
+
+
+    //BƯỚC 2.4; DUYỆT QUA TỪNG PHẦN TỬ CỦA BIẾN NGƯỜI ĐỌC GẦN ĐÂY GÁN NÓ THÀNH KEY VALUE
+    //dạng mảng có key là contentid và value là activereadercount
     //KEY LÀ CONTENTID, VALUE LÀ ACTIVEREADERCOUNT (SỐ LƯỢNG NGƯỜI ĐỌC)
     const activeReadersByContentId = new Map(
       recentContentReadCounts.map((contentReadCount) => [contentReadCount.contentId, contentReadCount.activeReaderCount,]),
     );
 
-    //BƯỚC 2.5 SET KEY VALUE, MỖI TAGSID CÓ BAO NHIỀU NGƯỜI ĐANG ĐỌC 
+    //BƯỚC 2.5 SET KEY VALUE, MỖI TAGSID CÓ BAO NHIỀU NGƯỜI ĐANG ĐỌC
     const activeReadsByTagId = new Map<string, number>();
 
-    for (const contentTagAssociation of contentTagAssociations) { 
-      //duyệt qua từng phần tử, contenttagassociation sẽ chứa phần tử đang được duyệt đấy 
+    for (const contentTagAssociation of contentTagAssociations) {
+      //duyệt qua từng phần tử, contenttagassociation sẽ chứa phần tử đang được duyệt đấy
       const activeReaders = activeReadersByContentId.get(contentTagAssociation.contentId) ?? 0; // Lấy số độc giả của Content hiện tại dựa vào contentId
-      const currentActiveReads = activeReadsByTagId.get(contentTagAssociation.tagId) ?? 0;  // Lấy điểm đã tích lũy trước đó của Tag hiện tại
+      const currentActiveReads = activeReadsByTagId.get(contentTagAssociation.tagId) ?? 0;  //lấy số độc giả hiện tại của tags
       activeReadsByTagId.set(contentTagAssociation.tagId, currentActiveReads + activeReaders);  // Cộng số độc giả của Content hiện tại vào tổng điểm của Tag tương ứng
 
 
@@ -181,7 +173,11 @@ export class ContentCatalogService {
 
     // Đoạn code này có nhiệm vụ thêm điểm phổ biến cho từng Tag, sau đó sắp xếp Tag từ phổ biến nhất đến ít phổ biến nhất.
     return tags
-      .map((tag) => ({ ...tag, activeReads: activeReadsByTagId.get(tag.id) ?? 0 }))
+      .map((tag) => ({
+        id: tag.id,
+        name: tag.name,
+        activeReads: activeReadsByTagId.get(tag.id) ?? 0,
+      }))
       .sort((firstTag, secondTag) => secondTag.activeReads - firstTag.activeReads || firstTag.name.localeCompare(secondTag.name),);
       //.map() — Thêm activeReads vào mỗi Tag.
       //.sort() — Sắp xếp Tag theo độ phổ bi++ến giảm dần.
@@ -192,11 +188,11 @@ export class ContentCatalogService {
 
   async getPublishers(sortOrder: QueryCatalogSortDto['sort'] = 'name') {
 
-    //BƯỚC 1: TÌM PUBLISHER CÓ ÍT NHẤT 1 TRUYỆN ĐÃ XUẤT BẢN 
+    //BƯỚC 1: TÌM PUBLISHER CÓ ÍT NHẤT 1 TRUYỆN ĐÃ XUẤT BẢN
 
     const publisherRecords = await this.prisma.publisher.findMany({
       where: { contents: { some: { publicationStatus: PublicationStatus.Published } } },
-      //some: phải có ít nhất 1 
+      //some: phải có ít nhất 1
       select: {
         id: true,
         organizationName: true,
@@ -207,45 +203,47 @@ export class ContentCatalogService {
       },
       orderBy: { organizationName: 'asc' },
     });
-    
-    //BƯỚC 2: LẤY DANH SÁCH THEO TÊN , ĐỒNG THỜI ĐẾM SỐ CONTENT ĐƯỢC TRẢ LẠI 
+
+    //BƯỚC 2: LẤY DANH SÁCH THEO TÊN , ĐỒNG THỜI ĐẾM SỐ CONTENT ĐƯỢC TRẢ LẠI
 
     if (sortOrder !== 'popular') {
-      //map duyệt từng phẩn tử trong mảng publisherrecored
-      //chia 1 object ra biến content: chứa publihserContent, còn biến publihser sẽ chứa toàn bộ các thuộc tính còn lại của 1 object 
-      //return được 2 biến chứa 2 mảng  + số content 
-      return publisherRecords.map(({ contents: publishedContents, ...publisher }) => ({...publisher,
-        publishedContentCount: publishedContents.length,
+      // Trả về thông tin nhà xuất bản và số truyện đã xuất bản của nhà xuất bản đó.
+      return publisherRecords.map((publisherRecord) => ({
+        id: publisherRecord.id,
+        organizationName: publisherRecord.organizationName,
+        publishedContentCount: publisherRecord.contents.length,
       }));
     }
 
-    //BƯỚC 3: LẤY DANH SÁCH THEO ĐỘ NỔI TIẾNG 
+    //BƯỚC 3: LẤY DANH SÁCH THEO ĐỘ NỔI TIẾNG
 
-    //BƯỚC 3.1 LẤY SỐ NGƯỜI ĐỌC CỦA MỖI CONTENT 
+    //BƯỚC 3.1 LẤY SỐ NGƯỜI ĐỌC CỦA MỖI CONTENT
     const recentContentReadCounts =
       await this.contentDiscoveryService.getRecentContentReadCounts();
 
     //BƯỚC 3.2 DUYỆT QUA TỪNG PHẦN TỬ CỦA BIẾN CHỨA MẢNG, RỒI GOM LẠI THÀNH BIẾN CHỨA CẶP GIÁ TRỊ KEYVALUE CHO DỄ TRA CỨU SAU NÀY
     const activeReadersByContentId = new Map( recentContentReadCounts.map((contentReadCount) => [ contentReadCount.contentId, contentReadCount.activeReaderCount,]),);
-    
 
-    return publisherRecords.map(({ contents: publishedContents, ...publisher }) => {
+
+    return publisherRecords.map((publisherRecord) => {
       let activeReads = 0;
 
-      for (const publishedContent of publishedContents) {
+      for (const publishedContent of publisherRecord.contents) {
         activeReads += activeReadersByContentId.get(publishedContent.id) ?? 0;
       }
+      //mỗi vòng lặp số người đọc được cộng dần từ lượng người đọc content mà họ xử lý
+      //nó map trước thành publisher với value là những contents trước, sau đó chỉ việc chạy vòng lặp vào trong từng publisher 1
 
       return {
-        ...publisher, //tạo ra object publisher (không còn thuộc tính content)
-        //với các thuộc tính bổ sung 
+        id: publisherRecord.id,
+        organizationName: publisherRecord.organizationName,
         activeReads,
-        publishedContentCount: publishedContents.length,
+        publishedContentCount: publisherRecord.contents.length,
       };
     })
 
     //sort() duyệt và so sánh từng cặp phần tử để sắp xếp mảng.
-      //Quy tắc của sort(): số lớn hơn thì đứng trước 
+      //Quy tắc của sort(): số lớn hơn thì đứng trước
       //- Kết quả âm: firstPublisher đứng trước -> tức là first lớn hơn second .
       //- Kết quả dương: secondPublisher đứng trước -> tức là second lớn hơn first.
 
@@ -253,8 +251,8 @@ export class ContentCatalogService {
         secondPublisher.activeReads - firstPublisher.activeReads
         || firstPublisher.organizationName.localeCompare(secondPublisher.organizationName),
         //nếu 2 số bằng nhau thì so sánh bằng tên của first và second
-        //vd first: abc so sánh với second def , vì abc đứng trước def thì trả về âm, tức là second đứng trước 
-        
+        //vd first: abc so sánh với second def , vì abc đứng trước def thì trả về âm, tức là second đứng trước
+
       );
   }
 }

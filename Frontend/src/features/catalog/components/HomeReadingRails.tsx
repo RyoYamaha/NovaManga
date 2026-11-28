@@ -139,11 +139,6 @@ export function RecommendationsRail({
               className="flex w-[42%] min-w-[140px] max-w-[190px] shrink-0 snap-start flex-col sm:w-[30%] md:w-[22%] lg:w-[16%]"
             >
               <ContentCard content={item} />
-              <span className="mt-1 px-1 text-[11px] font-medium text-purple-300/80">
-                {item.matchingGenres || item.matchingTags
-                  ? `✨ ${item.matchingGenres} thể loại · ${item.matchingTags} thẻ phù hợp`
-                  : `🔥 ${item.activeReaders} người đọc gần đây`}
-              </span>
             </div>
           ))}
         </div>

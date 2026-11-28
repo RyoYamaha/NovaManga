@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Banknote } from 'lucide-react'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import {
   financeService,
   type AdminBankTransaction,
@@ -45,8 +45,8 @@ export function Payments() {
   const [transactionStatus, setTransactionStatus] = useState('')
   const [transactionPage, setTransactionPage] = useState(1)
   const [ordersPage, setOrdersPage] = useState(1)
-  const [settingsForm, setSettingsForm] = useState(EMPTY_SETTINGS)
-  const [settingsLoaded, setSettingsLoaded] = useState(false)
+  const [settingsFormState, setSettingsFormState] = useState<BankSettingsFormValues | null>(null)
+  const [isEditingSettings, setIsEditingSettings] = useState(false)
   const [assigningTransactionId, setAssigningTransactionId] = useState('')
   const [assignOrderId, setAssignOrderId] = useState('')
   const [assignReason, setAssignReason] = useState('')
@@ -56,18 +56,14 @@ export function Payments() {
     queryKey: ['admin', 'payment-settings'],
     queryFn: async () => (await financeService.getBankSettings()).data,
   })
-
-  useEffect(() => {
-    if (settingsQuery.data && !settingsLoaded) {
-      setSettingsForm({
-        bankName: settingsQuery.data.bankName ?? '',
-        bankBin: settingsQuery.data.bankBin ?? '',
-        bankAccountNumber: settingsQuery.data.bankAccountNumber ?? '',
-        bankAccountName: settingsQuery.data.bankAccountName ?? '',
-      })
-      setSettingsLoaded(true)
-    }
-  }, [settingsLoaded, settingsQuery.data])
+  const settingsForm = settingsFormState ?? {
+    bankName: settingsQuery.data?.bankName ?? EMPTY_SETTINGS.bankName,
+    bankBin: settingsQuery.data?.bankBin ?? EMPTY_SETTINGS.bankBin,
+    bankAccountNumber:
+      settingsQuery.data?.bankAccountNumber ?? EMPTY_SETTINGS.bankAccountNumber,
+    bankAccountName:
+      settingsQuery.data?.bankAccountName ?? EMPTY_SETTINGS.bankAccountName,
+  }
 
   const ordersQuery = useQuery({
     queryKey: ['admin', 'payment-orders', ordersPage],
@@ -102,9 +98,11 @@ export function Payments() {
     refetchInterval: 10_000,
   })
 
+  // Reconcile the current page if background refreshes remove its final records.
   useEffect(() => {
     const totalPages = ordersQuery.data?.totalPages
     if (totalPages !== undefined && ordersPage > totalPages) {
+      // oxlint-disable-next-line react/set-state-in-effect -- This synchronizes pagination with the server's refreshed page count.
       setOrdersPage(Math.max(1, totalPages))
     }
   }, [ordersPage, ordersQuery.data?.totalPages])
@@ -112,6 +110,7 @@ export function Payments() {
   useEffect(() => {
     const totalPages = transactionsQuery.data?.totalPages
     if (totalPages !== undefined && transactionPage > totalPages) {
+      // oxlint-disable-next-line react/set-state-in-effect -- This synchronizes pagination with the server's refreshed page count.
       setTransactionPage(Math.max(1, totalPages))
     }
   }, [transactionPage, transactionsQuery.data?.totalPages])
@@ -127,8 +126,17 @@ export function Payments() {
   const updateSettingsMutation = useMutation({
     mutationFn: (settings: Omit<BankSettings, 'configured'>) =>
       financeService.updateBankSettings(settings),
-    onSuccess: async () => {
+    onSuccess: async (response) => {
+      const savedSettings = response.data
+      setSettingsFormState({
+        bankName: savedSettings.bankName ?? '',
+        bankBin: savedSettings.bankBin ?? '',
+        bankAccountNumber: savedSettings.bankAccountNumber ?? '',
+        bankAccountName: savedSettings.bankAccountName ?? '',
+      })
+      setIsEditingSettings(false)
       setSuccessMessage('Đã cập nhật tài khoản nhận tiền nạp.')
+      queryClient.setQueryData(['admin', 'payment-settings'], savedSettings)
       await queryClient.invalidateQueries({ queryKey: ['admin', 'payment-settings'] })
     },
   })
@@ -250,12 +258,29 @@ export function Payments() {
         isError={settingsQuery.isError}
         form={settingsForm}
         isSaving={updateSettingsMutation.isPending}
+        isEditing={isEditingSettings}
         errorMessage={updateSettingsMutation.isError
           ? getErrorMessage(updateSettingsMutation.error, 'Không lưu được cấu hình.')
           : undefined}
         onFieldChange={(field, value) =>
-          setSettingsForm((current) => ({ ...current, [field]: value }))
+          setSettingsFormState((current) => ({
+            ...(current ?? settingsForm),
+            [field]: value,
+          }))
         }
+        onStartEdit={() => setIsEditingSettings(true)}
+        onCancelEdit={() => {
+          const currentSettings = settingsQuery.data
+          if (currentSettings) {
+            setSettingsFormState({
+              bankName: currentSettings.bankName ?? '',
+              bankBin: currentSettings.bankBin ?? '',
+              bankAccountNumber: currentSettings.bankAccountNumber ?? '',
+              bankAccountName: currentSettings.bankAccountName ?? '',
+            })
+          }
+          setIsEditingSettings(false)
+        }}
         onRetry={() => void settingsQuery.refetch()}
         onSubmit={submitSettings}
       />

@@ -1,17 +1,20 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useAuthStore } from '@/stores/auth-store'
-import { BookOpen, Compass, ImageOff, Library as LibraryIcon, Search, Trash2 } from 'lucide-react'
+import { BookOpen, ImageOff, Library as LibraryIcon, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PageJumpInput } from '@/components/common/PageJumpInput'
 import { Input } from '@/components/ui/input'
 import { useCollection } from '@/features/library/hooks/useCollection'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import type { ContentType } from '@/types/content'
 
 const TABS: { id: ContentType; label: string }[] = [
   { id: 'Manga', label: 'Truyện tranh (Manga)' },
   { id: 'Novel', label: 'Tiểu thuyết (Novel)' },
 ]
+
+const EMPTY_COLLECTION: never[] = []
 
 export function Library() {
   const user = useAuthStore((s) => s.user)
@@ -28,12 +31,13 @@ function LibraryContent() {
   const [searchQuery, setSearchQuery] = useState('')
   const [page, setPage] = useState(1)
   const [collectionKind, setCollectionKind] = useState<'all' | 'bookmarks' | 'favorites'>('all')
+  const { confirm } = useAppDialog()
 
   const bookmarksCollection = useCollection('bookmarks')
   const favoritesCollection = useCollection('favorites')
 
-  const bookmarkList = bookmarksCollection.data ?? []
-  const favoriteList = favoritesCollection.data ?? []
+  const bookmarkList = bookmarksCollection.data ?? EMPTY_COLLECTION
+  const favoriteList = favoritesCollection.data ?? EMPTY_COLLECTION
   const list = useMemo(() => {
     const merged = [...bookmarkList, ...favoriteList]
     return merged.filter(
@@ -56,10 +60,6 @@ function LibraryContent() {
     })
   }, [activeTab, bookmarkList, collectionKind, favoriteList, list, searchQuery])
 
-  useEffect(() => {
-    setPage(1)
-  }, [searchQuery, collectionKind, activeTab])
-
   const totalPages = Math.max(1, Math.ceil(filteredData.length / 20))
   const currentPage = Math.min(page, totalPages)
   const pageItems = filteredData.slice((currentPage - 1) * 20, currentPage * 20)
@@ -71,12 +71,24 @@ function LibraryContent() {
     void favoritesCollection.refetch()
   }
 
-  const remove = (contentId: string) => {
-    if (bookmarkList.some((entry) => entry.contentId === contentId)) {
-      void bookmarksCollection.remove.mutateAsync(contentId)
-      return
+  const remove = async (contentId: string, title: string) => {
+    if (collectionKind === 'all') return
+
+    const kindLabel = collectionKind === 'bookmarks' ? 'đánh dấu' : 'yêu thích'
+    const confirmed = await confirm({
+      title: `Xóa khỏi mục ${kindLabel}?`,
+      description: `Bạn có chắc muốn bỏ "${title}" khỏi danh sách ${kindLabel} không?`,
+      confirmLabel: 'Xóa',
+      cancelLabel: 'Hủy',
+      tone: 'destructive',
+    })
+    if (!confirmed) return
+
+    if (collectionKind === 'bookmarks') {
+      await bookmarksCollection.remove.mutateAsync(contentId)
+    } else {
+      await favoritesCollection.remove.mutateAsync(contentId)
     }
-    void favoritesCollection.remove.mutateAsync(contentId)
   }
 
   const countByCollection = {
@@ -101,18 +113,6 @@ function LibraryContent() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" asChild className="rounded-xl border-white/10">
-            <Link to="/history">
-              <BookOpen className="mr-1.5 h-3.5 w-3.5" /> Lịch sử đọc
-            </Link>
-          </Button>
-          <Button size="sm" asChild className="rounded-xl font-bold">
-            <Link to="/">
-              <Compass className="mr-1.5 h-3.5 w-3.5" /> Khám phá thêm
-            </Link>
-          </Button>
-        </div>
       </div>
 
       {/* 2. TABS & SEARCH TOOLBAR */}
@@ -125,7 +125,10 @@ function LibraryContent() {
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setActiveTab(t.id)}
+                onClick={() => {
+                  setActiveTab(t.id)
+                  setPage(1)
+                }}
                 className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
                   isActive
                     ? 'bg-primary text-primary-foreground shadow-sm'
@@ -151,7 +154,10 @@ function LibraryContent() {
             type="search"
             placeholder="Tìm trong thư viện..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setPage(1)
+            }}
             className="h-9 rounded-xl border-white/10 bg-[#0b0f17] pl-8 text-xs placeholder:text-muted-foreground/60"
           />
         </div>
@@ -277,16 +283,18 @@ function LibraryContent() {
                         </Link>
                       </Button>
 
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-8 w-8 rounded-xl p-0 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-400"
-                        aria-label="Xóa khỏi thư viện"
-                        disabled={bookmarksCollection.remove.isPending || favoritesCollection.remove.isPending}
-                        onClick={() => remove(e.contentId)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      {collectionKind !== 'all' && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 rounded-xl p-0 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-400"
+                          aria-label="Xóa khỏi thư viện"
+                          disabled={bookmarksCollection.remove.isPending || favoritesCollection.remove.isPending}
+                          onClick={() => void remove(e.contentId, c.title)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
                     </div>
                   </div>
                 )

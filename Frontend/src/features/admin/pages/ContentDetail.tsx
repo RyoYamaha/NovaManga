@@ -4,7 +4,7 @@ import { contentService } from '@/services/content.service'
 import { adminService } from '@/features/admin/api/admin.service'
 import { ArrowLeft, CheckCircle2, Clock, ImageOff, ShieldCheck, ShieldAlert, FileText, ChevronRight, XCircle, AlertCircle, Layers } from 'lucide-react'
 import { useState } from 'react'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 import { Button } from '@/components/ui/button'
 
 export function ContentDetail() {

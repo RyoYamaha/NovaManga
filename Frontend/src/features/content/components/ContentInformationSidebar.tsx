@@ -1,19 +1,12 @@
 import { Link } from 'react-router'
-import type { Chapter } from '@/types/chapter'
 import type { ContentDetailData } from '@/types/content'
 
 interface ContentInformationSidebarProps {
   content: ContentDetailData
-  publishedChapterCount: number
-  latestChapter?: Chapter
-  readPath: (chapterId: string) => string
 }
 
 export function ContentInformationSidebar({
   content,
-  publishedChapterCount,
-  latestChapter,
-  readPath,
 }: ContentInformationSidebarProps) {
   return (
     <div className="space-y-6 lg:col-span-4">
@@ -69,22 +62,6 @@ export function ContentInformationSidebar({
                   className="transition-colors hover:text-primary/80"
                 >
                   {content.publisher.organizationName}
-                </Link>
-              </dd>
-            </div>
-          )}
-
-          <div className="flex items-center justify-between">
-            <dt className="text-slate-400">Tổng số chương:</dt>
-            <dd className="font-bold text-white">{publishedChapterCount} chương</dd>
-          </div>
-
-          {latestChapter && (
-            <div className="flex items-center justify-between">
-              <dt className="text-slate-400">Chương mới nhất:</dt>
-              <dd className="font-semibold text-primary">
-                <Link to={readPath(latestChapter.id)} className="hover:underline">
-                  Chương {latestChapter.number}
                 </Link>
               </dd>
             </div>

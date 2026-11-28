@@ -22,6 +22,14 @@ export class AiController {
     return this.aiChatService.sendMessage(userId, dto);
   }
 
+  @Post('chapters/:chapterId/summary')
+  summarizeChapter(
+    @CurrentUser('id') userId: string,
+    @Param('chapterId') chapterId: string,
+  ) {
+    return this.aiChatService.summarizeChapter(userId, chapterId);
+  }
+
   @Get('sessions')
   listSessions(@CurrentUser('id') userId: string) {
     return this.aiChatService.listSessions(userId);

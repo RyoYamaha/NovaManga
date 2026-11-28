@@ -65,8 +65,10 @@ export function useAiChat(options: UseAiChatOptions = {}) {
   // Đồng bộ tin nhắn khi đổi phiên
   useEffect(() => {
     if (historyQuery.data) {
+      // oxlint-disable-next-line react/set-state-in-effect -- The query result is the source of truth when switching chat sessions.
       setMessages(historyQuery.data.messages)
       if (historyQuery.data.novelId) {
+        // oxlint-disable-next-line react/set-state-in-effect -- Keep the active novel context aligned with the loaded session.
         setActiveNovelId(historyQuery.data.novelId)
       }
     }

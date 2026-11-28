@@ -11,9 +11,11 @@ export const MainLayout = () => {
     return <Navigate to="/onboarding" replace />
   }
   
-  const USER_ITEMS: SidebarItem[] = [
-    { label: 'Trang chủ', to: '/', icon: Home, end: true },
-  ]
+  const USER_ITEMS: SidebarItem[] = []
+
+  if (!user || user.role === 'Reader') {
+    USER_ITEMS.push({ label: 'Trang chủ', to: '/', icon: Home, end: true })
+  }
 
   if (user?.role === 'Reader') {
     USER_ITEMS.push({ label: 'Trợ lý AI Novel', to: '/assistant', icon: Bot })
@@ -32,8 +34,7 @@ export const MainLayout = () => {
     )
   }
 
-  // Các mục chung cho tất cả
-  if (user && user.role !== 'Admin' && user.role !== 'Author') {
+  if (user?.role === 'Reader') {
     USER_ITEMS.push({ label: 'Báo cáo của tôi', to: '/my-reports', icon: ClipboardList })
   }
 
@@ -50,8 +51,8 @@ export const MainLayout = () => {
     )
   } else if (user?.role === 'Publisher') {
     USER_ITEMS.push(
-      { label: 'Dashboard Analytics', to: '/publisher/dashboard', icon: LayoutDashboard },
-      { label: 'Quản lý danh mục', to: '/publisher/catalog', icon: Library, end: true },
+      { label: 'Dashboard', to: '/publisher/dashboard', icon: LayoutDashboard, end: true },
+      { label: 'Quản lý bản dịch cộng đồng', to: '/publisher/translations', icon: Languages },
       { label: 'Tạo truyện', to: '/publisher/create', icon: BookOpen },
       { label: 'Compliance Center', to: '/publisher/compliance', icon: ShieldCheck },
       { label: 'Doanh thu và rút coin', to: '/earnings', icon: ChartNoAxesCombined }

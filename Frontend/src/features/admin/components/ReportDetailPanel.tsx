@@ -1,4 +1,4 @@
-import { CheckCircle2, Flag, XCircle } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Flag, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Report, ReportStatus } from '@/services/report.service'
@@ -83,15 +83,31 @@ export function ReportDetailPanel({
       <div className="grid gap-4 rounded-xl border border-white/10 bg-[#0b0f17] p-4 sm:grid-cols-2">
         <div>
           <span className="text-xs font-semibold text-muted-foreground">Người gửi báo cáo</span>
-          <p className="mt-1 font-bold text-white">{report.reporter?.username ?? report.reporterId}</p>
+          <p className="mt-1 font-bold text-white">{report.reporter?.username ?? 'Không rõ người gửi'}</p>
         </div>
         <div>
           <span className="text-xs font-semibold text-muted-foreground">Đối tượng bị báo cáo</span>
           <p className="mt-1 font-bold text-primary">
-            {targetTypeLabel} (ID: {report.targetId})
+            {targetTypeLabel}
           </p>
         </div>
       </div>
+
+      {report.targetUrl ? (
+        <a
+          href={report.targetUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
+        >
+          <ExternalLink className="h-4 w-4" />
+          Xem nội dung bị báo cáo
+        </a>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Nội dung bị báo cáo không còn tồn tại hoặc không thể mở.
+        </p>
+      )}
 
       <div className="space-y-2">
         <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Lý do vi phạm</h3>

@@ -11,13 +11,18 @@ import { CreatePayoutRequestDto } from './dto/create-payout-request.dto';
 import { RejectPayoutDto } from './dto/reject-payout.dto';
 import { UpdatePayoutProfileDto } from './dto/update-payout-profile.dto';
 import { UpdatePayoutSettingsDto } from './dto/update-payout-settings.dto';
+import { NotificationService } from '../../community/notification/notification.service';
+import { NotificationType } from '../../../common/constants/notification.enum';
 
 const MINIMUM_PAYOUT_SETTING = 'payout.minimumCoins';
 const PAYOUT_HOLD_DAYS_SETTING = 'payout.holdDays';
 
 @Injectable()
 export class PayoutService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   async getProfile(userId: string) {
     const profile = await this.prisma.payoutProfile.findUnique({
@@ -241,6 +246,16 @@ export class PayoutService {
   }
 
   async markPaid(requestId: string, adminId: string) {
+    const request = await this.prisma.payoutRequest.findUnique({
+      where: { id: requestId },
+      select: { id: true, userId: true, amountCoins: true, status: true },
+    });
+    if (!request || request.status !== 'Pending') {
+      throw new ConflictException(
+        'Yêu cầu payout không tồn tại hoặc đã được xử lý',
+      );
+    }
+
     const result = await this.prisma.payoutRequest.updateMany({
       where: { id: requestId, status: 'Pending' },
       data: {
@@ -256,15 +271,33 @@ export class PayoutService {
       );
     }
 
-    return this.prisma.payoutRequest.findUniqueOrThrow({
+    const paidRequest = await this.prisma.payoutRequest.findUniqueOrThrow({
       where: { id: requestId },
     });
+
+    await this.createNotificationSafely(
+      request.userId,
+      NotificationType.PayoutPaid,
+      `Yêu cầu rút ${request.amountCoins} coin đã được xác nhận đã chuyển khoản.`,
+    );
+
+    return paidRequest;
   }
 
   async reject(requestId: string, adminId: string, dto: RejectPayoutDto) {
     const reason = dto.reason.trim();
     if (reason.length < 3) {
       throw new BadRequestException('Vui lòng nhập lý do từ chối hợp lệ');
+    }
+
+    const request = await this.prisma.payoutRequest.findUnique({
+      where: { id: requestId },
+      select: { id: true, userId: true, amountCoins: true, status: true },
+    });
+    if (!request || request.status !== 'Pending') {
+      throw new ConflictException(
+        'Yêu cầu payout không tồn tại hoặc đã được xử lý',
+      );
     }
 
     const result = await this.prisma.payoutRequest.updateMany({
@@ -283,9 +316,29 @@ export class PayoutService {
       );
     }
 
-    return this.prisma.payoutRequest.findUniqueOrThrow({
+    const rejectedRequest = await this.prisma.payoutRequest.findUniqueOrThrow({
       where: { id: requestId },
     });
+
+    await this.createNotificationSafely(
+      request.userId,
+      NotificationType.PayoutRejected,
+      `Yêu cầu rút ${request.amountCoins} coin đã bị từ chối. Lý do: ${reason}`,
+    );
+
+    return rejectedRequest;
+  }
+
+  private async createNotificationSafely(
+    userId: string,
+    type: NotificationType,
+    message: string,
+  ) {
+    try {
+      await this.notificationService.create(userId, type, message);
+    } catch (error) {
+      console.error('Failed to create payout notification', error);
+    }
   }
 
   private async readSettingNumber(key: string, defaultValue: number) {

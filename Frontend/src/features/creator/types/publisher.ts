@@ -9,6 +9,7 @@ export interface Publisher {
   userId: string
   organizationName: string
   verificationDocumentUrl?: string | null
+  verificationDocumentPreviewUrls?: string[]
   verificationStatus: PublisherVerificationStatus
 }
 

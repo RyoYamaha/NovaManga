@@ -1,24 +1,26 @@
 import { Link } from 'react-router'
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { publisherService } from '@/features/creator/api/publisher.service'
 import { DeleteStoryButton } from '@/features/creator/components/DeleteStoryButton'
-import { PublisherTranslationsPanel } from '@/features/creator/components/PublisherTranslationsPanel'
 import { Button } from '@/components/ui/button'
 import { PageJumpInput } from '@/components/common/PageJumpInput'
 import {
   BookOpen,
+  Bookmark,
+  ChartNoAxesCombined,
   CheckCircle2,
   Clock,
   Edit3,
   Eye,
   FilePlus,
   ImageOff,
-  Languages,
   Library,
+  MessageSquare,
   Plus,
   RefreshCw,
   RotateCcw,
+  Star,
   XCircle,
 } from 'lucide-react'
 
@@ -61,23 +63,18 @@ export function SeriesCatalog() {
     queryKey: ['publisher-contents'],
     queryFn: () => publisherService.getMyContents().then((res) => res.data),
   })
+  const dashboardQuery = useQuery({
+    queryKey: ['publisher-dashboard'],
+    queryFn: publisherService.getDashboardStats,
+  })
   const [page, setPage] = useState(1)
-  const [expandedTranslationSeries, setExpandedTranslationSeries] = useState<string | null>(null)
   const PAGE_SIZE = 20
 
   const list = contents ?? []
-  const total = list.length
-  const publishedCount = list.filter((c) => c.publicationStatus === 'Published').length
-  const pendingCount = list.filter((c) => c.publicationStatus === 'PendingApproval').length
-  const rejectedCount = list.filter((c) => c.publicationStatus === 'Rejected').length
-
-  useEffect(() => {
-    setPage(1)
-  }, [list.length])
 
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
-  const pagedList = useMemo(() => list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [list, currentPage])
+  const pagedList = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -89,9 +86,9 @@ export function SeriesCatalog() {
               <Library className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-white sm:text-3xl">Danh Mục Tác Phẩm</h1>
+              <h1 className="text-2xl font-black text-white sm:text-3xl">Dashboard Publisher</h1>
               <p className="text-xs text-muted-foreground sm:text-sm">
-                Quản lý các bộ Manga & Novel thuộc bản quyền của tổ chức xuất bản.
+                Tổng quan hoạt động, hiệu quả đọc và các tác phẩm bản quyền của nhà xuất bản.
               </p>
             </div>
           </div>
@@ -101,6 +98,14 @@ export function SeriesCatalog() {
           <Button variant="outline" size="sm" onClick={() => refetch()} className="rounded-xl border-white/10">
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Làm mới
           </Button>
+          <Button asChild size="sm" variant="outline" className="rounded-xl border-white/10">
+            <Link to="/publisher/translations">Quản lý bản dịch</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline" className="rounded-xl border-white/10">
+            <Link to="/earnings">
+              <ChartNoAxesCombined className="mr-1.5 h-4 w-4" /> Doanh thu
+            </Link>
+          </Button>
           <Button asChild size="sm" className="rounded-xl font-bold shadow-md shadow-primary/20">
             <Link to="/publisher/create">
               <Plus className="mr-1.5 h-4 w-4" /> Thêm truyện mới
@@ -109,36 +114,53 @@ export function SeriesCatalog() {
         </div>
       </div>
 
-      {/* 2. STATS OVERVIEW */}
-      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-        <div className="rounded-2xl border border-white/10 bg-[#131b26] p-4 shadow-sm">
-          <span className="text-xs font-semibold text-muted-foreground">Tổng số tác phẩm</span>
-          <p className="mt-2 text-2xl font-black text-white">{isLoading ? '...' : total}</p>
-        </div>
-        <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-400">Đang phát hành</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          </div>
-          <p className="mt-2 text-2xl font-black text-emerald-400">{isLoading ? '...' : publishedCount}</p>
-        </div>
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-400">Chờ kiểm duyệt</span>
-            <Clock className="h-4 w-4 text-amber-400" />
-          </div>
-          <p className="mt-2 text-2xl font-black text-amber-400">{isLoading ? '...' : pendingCount}</p>
-        </div>
-        <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-rose-400">Cần chỉnh sửa</span>
-            <XCircle className="h-4 w-4 text-rose-400" />
-          </div>
-          <p className="mt-2 text-2xl font-black text-rose-400">{isLoading ? '...' : rejectedCount}</p>
-        </div>
+      {/* 2. DASHBOARD STATS */}
+      {dashboardQuery.isError && (
+        <p className="text-sm text-destructive" role="alert">Không thể tải thống kê Dashboard.</p>
+      )}
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+        {[
+          { label: 'Tổng tác phẩm', value: dashboardQuery.data?.totalContents, icon: Library, color: 'text-sky-400' },
+          { label: 'Tổng chapter', value: dashboardQuery.data?.totalChapters, icon: BookOpen, color: 'text-indigo-400' },
+          { label: 'Đang phát hành', value: dashboardQuery.data?.publishedCount, icon: CheckCircle2, color: 'text-emerald-400' },
+          { label: 'Chờ duyệt', value: dashboardQuery.data?.pendingCount, icon: Clock, color: 'text-amber-400' },
+          { label: 'Cần chỉnh sửa', value: dashboardQuery.data?.rejectedCount, icon: XCircle, color: 'text-rose-400' },
+          { label: 'Bản dịch cộng đồng', value: dashboardQuery.data?.communityTranslationCount, icon: Library, color: 'text-purple-400' },
+          { label: 'Bản dịch đã duyệt', value: dashboardQuery.data?.publishedCommunityTranslationCount, icon: CheckCircle2, color: 'text-teal-400' },
+          { label: 'Lượt bookmark', value: dashboardQuery.data?.bookmarkCount, icon: Bookmark, color: 'text-amber-400' },
+          {
+            label: 'Đánh giá trung bình',
+            value: dashboardQuery.data?.ratingCount
+              ? `${(dashboardQuery.data.averageRating ?? 0).toFixed(1)} ★`
+              : '—',
+            icon: Star,
+            color: 'text-yellow-400',
+          },
+          { label: 'Lượt đánh giá', value: dashboardQuery.data?.ratingCount, icon: Star, color: 'text-orange-400' },
+          { label: 'Bình luận', value: dashboardQuery.data?.commentCount, icon: MessageSquare, color: 'text-pink-400' },
+        ].map((stat) => {
+          const Icon = stat.icon
+          return (
+            <div key={stat.label} className="rounded-2xl border border-white/10 bg-[#131b26] p-4 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">{stat.label}</span>
+                <Icon className={`h-4 w-4 shrink-0 ${stat.color}`} />
+              </div>
+              <p className="mt-2 text-2xl font-black text-white">
+                {dashboardQuery.isLoading ? '...' : dashboardQuery.isError ? '—' : stat.value ?? 0}
+              </p>
+            </div>
+          )
+        })}
       </div>
 
-      {/* 3. TABLE */}
+      {/* 3. CONTENT LIST */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold text-white">Danh mục tác phẩm ({list.length})</h2>
+        <Button asChild variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-white">
+          <Link to="/publisher/create">Thêm tác phẩm</Link>
+        </Button>
+      </div>
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#131b26] shadow-sm">
         {isLoading && (
           <p className="py-14 text-center text-sm text-muted-foreground">Đang tải danh sách truyện...</p>
@@ -192,8 +214,7 @@ export function SeriesCatalog() {
                   }
 
                   return (
-                    <Fragment key={item.id}>
-                    <tr className="group transition-colors hover:bg-white/[0.03]">
+                    <tr key={item.id} className="group transition-colors hover:bg-white/[0.03]">
                       {/* Cover & Title */}
                       <td className="p-4">
                         <div className="flex items-center gap-3">
@@ -248,21 +269,6 @@ export function SeriesCatalog() {
                       {/* Actions */}
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="rounded-xl border-white/10"
-                            aria-expanded={expandedTranslationSeries === item.id}
-                            onClick={() =>
-                              setExpandedTranslationSeries((current) =>
-                                current === item.id ? null : item.id,
-                              )
-                            }
-                          >
-                            <Languages className="mr-1.5 h-3.5 w-3.5" />
-                            Bản dịch
-                          </Button>
                           {item.publicationStatus === 'Rejected' ? (
                             <Button
                               variant="outline"
@@ -311,14 +317,6 @@ export function SeriesCatalog() {
                         </div>
                       </td>
                     </tr>
-                    {expandedTranslationSeries === item.id && (
-                      <tr>
-                        <td colSpan={4} className="px-4 pb-4">
-                          <PublisherTranslationsPanel contentId={item.id} />
-                        </td>
-                      </tr>
-                    )}
-                    </Fragment>
                   )
                 })}
               </tbody>

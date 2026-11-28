@@ -1,4 +1,4 @@
-import { Sparkles, Bot, ChevronRight, MessageSquare, BookOpen, Layers } from 'lucide-react'
+import { Sparkles, Bot, ChevronRight, MessageSquare, Layers } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 
@@ -11,7 +11,6 @@ interface Props {
 }
 
 const SAMPLE_PROMPTS = [
-  { icon: BookOpen, text: 'Tóm tắt nội dung chính & thể loại của bộ này' },
   { icon: Layers, text: 'Truyện có bao nhiêu chương, đọc thử thế nào?' },
   { icon: Sparkles, text: 'Gợi ý những bộ tiểu thuyết có phong cách tương tự' },
 ]

@@ -1,11 +1,15 @@
-import { Minus, Plus, RotateCcw, BookOpen, ScrollText, FileImage } from 'lucide-react'
+import {
+  Minus,
+  Plus,
+  RotateCcw,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { ReaderSettings, ReaderTheme, ReaderFont, ReaderMode, LineSpacing, ContentWidth } from '../../types/reader.types'
+import type { ReaderSettings, ReaderTheme, ReaderFont, LineSpacing, ContentWidth } from '../../types/reader.types'
 import { THEME_CONFIGS, FONT_STACKS } from '../../types/reader.types'
 
 interface ReaderSettingsPanelProps {
   settings: ReaderSettings
-  hasPdfPages: boolean
+  showTextSettings?: boolean
   onUpdate: <K extends keyof ReaderSettings>(key: K, value: ReaderSettings[K]) => void
   onReset: () => void
 }
@@ -13,7 +17,7 @@ interface ReaderSettingsPanelProps {
 /* ── Tham khảo BooksJS (books/lib/booksjs.css):
  *    - Desktop: khung 840 × 594, mỗi trang chiếm 50% khung.
  *    - Mobile: khung 420px, trang chiếm toàn chiều rộng và xếp dọc.
- *    Reader hiện chọn spread theo chiều rộng thực của khung; chế độ cuộn/PDF là lựa chọn riêng.
+ *    Reader hiện chọn spread theo chiều rộng thực của khung; chế độ cuộn là lựa chọn riêng.
  * ── */
 
 const THEME_LIST: { id: ReaderTheme; previewBg: string; previewFg: string }[] = [
@@ -27,12 +31,6 @@ const FONT_LIST: { id: ReaderFont; label: string; cls: string }[] = [
   { id: 'serif', label: 'Aa', cls: 'font-serif' },
   { id: 'sans',  label: 'Aa', cls: 'font-sans' },
   { id: 'mono',  label: 'Aa', cls: 'font-mono' },
-]
-
-const MODE_LIST: { id: ReaderMode; icon: React.ElementType; label: string }[] = [
-  { id: 'flip',   icon: BookOpen,   label: 'Sách lật' },
-  { id: 'scroll', icon: ScrollText, label: 'Cuộn dọc' },
-  { id: 'pdf',    icon: FileImage,  label: 'Ảnh PDF' },
 ]
 
 const SPACING_LIST: { id: LineSpacing; label: string }[] = [
@@ -49,7 +47,7 @@ const WIDTH_LIST: { id: ContentWidth; label: string }[] = [
 
 export function ReaderSettingsPanel({
   settings,
-  hasPdfPages,
+  showTextSettings = true,
   onUpdate,
   onReset,
 }: ReaderSettingsPanelProps) {
@@ -64,72 +62,46 @@ export function ReaderSettingsPanel({
         color: activeTheme.ink,
       }}
     >
-      {/* ─── Row 1: Reading Mode & Theme ─── */}
+      {/* ─── Row 1: Theme ─── */}
       <div className="flex flex-wrap items-start gap-6">
-        {/* Reading Mode Selector */}
-        <fieldset className="space-y-1.5">
-          <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
-            Chế độ đọc
-          </legend>
-          <div className="flex items-center gap-1 rounded-xl border p-1" style={{ borderColor: activeTheme.border }}>
-            {MODE_LIST.filter((m) => m.id !== 'pdf' || hasPdfPages).map((mode) => {
-              const Icon = mode.icon
-              const active = settings.readingMode === mode.id
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  onClick={() => onUpdate('readingMode', mode.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium transition-all ${
-                    active
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'hover:bg-white/10 opacity-70'
-                  }`}
-                  title={mode.label}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{mode.label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
-
         {/* Theme Picker */}
-        <fieldset className="space-y-1.5">
-          <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
-            Màu nền
-          </legend>
-          <div className="flex items-center gap-2">
-            {THEME_LIST.map((t) => {
-              const cfg = THEME_CONFIGS[t.id]
-              const active = settings.theme === t.id
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => onUpdate('theme', t.id)}
-                  className={`group relative flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all ${
-                    active ? 'border-primary scale-110 ring-2 ring-primary/30' : 'border-transparent hover:scale-105'
-                  }`}
-                  style={{ backgroundColor: t.previewBg }}
-                  title={cfg.name}
-                >
-                  <span
-                    className="text-[10px] font-bold"
-                    style={{ color: t.previewFg }}
+        {showTextSettings && (
+          <fieldset className="space-y-1.5">
+            <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
+              Màu nền
+            </legend>
+            <div className="flex items-center gap-2">
+              {THEME_LIST.map((t) => {
+                const cfg = THEME_CONFIGS[t.id]
+                const active = settings.theme === t.id
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => onUpdate('theme', t.id)}
+                    className={`group relative flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all ${
+                      active ? 'border-primary scale-110 ring-2 ring-primary/30' : 'border-transparent hover:scale-105'
+                    }`}
+                    style={{ backgroundColor: t.previewBg }}
+                    title={cfg.name}
                   >
-                    A
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
+                    <span
+                      className="text-[10px] font-bold"
+                      style={{ color: t.previewFg }}
+                    >
+                      A
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+        )}
       </div>
 
       {/* ─── Row 2: Font, Size, Spacing ─── */}
-      <div className="flex flex-wrap items-start gap-6">
+      {showTextSettings && (
+        <div className="flex flex-wrap items-start gap-6">
         {/* Font Family */}
         <fieldset className="space-y-1.5">
           <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
@@ -240,7 +212,8 @@ export function ReaderSettingsPanel({
             </div>
           </fieldset>
         )}
-      </div>
+        </div>
+      )}
 
       {/* ─── Row 3: Quick actions ─── */}
       <div className="flex items-center justify-between pt-1 border-t" style={{ borderColor: activeTheme.border }}>

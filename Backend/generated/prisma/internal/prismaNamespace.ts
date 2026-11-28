@@ -3732,6 +3732,7 @@ export const PublisherScalarFieldEnum = {
   userId: 'userId',
   organizationName: 'organizationName',
   verificationDocumentUrl: 'verificationDocumentUrl',
+  verificationDocumentPreviewUrls: 'verificationDocumentPreviewUrls',
   verificationStatus: 'verificationStatus'
 } as const
 

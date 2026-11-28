@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -9,29 +7,13 @@ import {
 } from 'react'
 import { AlertTriangle, Info, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-
-interface DialogOptions {
-  title: string
-  description: string
-  confirmLabel?: string
-}
-
-interface ConfirmOptions extends DialogOptions {
-  cancelLabel?: string
-  tone?: 'default' | 'destructive'
-}
+import { AppDialogContext } from '@/components/common/app-dialog-context'
+import type { ConfirmOptions, DialogOptions } from '@/components/common/app-dialog-context'
 
 interface DialogRequest extends ConfirmOptions {
   id: number
   kind: 'confirm' | 'alert'
 }
-
-interface AppDialogContextValue {
-  confirm: (options: ConfirmOptions) => Promise<boolean>
-  alert: (options: DialogOptions) => Promise<void>
-}
-
-const AppDialogContext = createContext<AppDialogContextValue | null>(null)
 
 export function AppDialogProvider({ children }: { children: ReactNode }) {
   const [dialog, setDialog] = useState<DialogRequest | null>(null)
@@ -182,12 +164,4 @@ export function AppDialogProvider({ children }: { children: ReactNode }) {
       )}
     </AppDialogContext.Provider>
   )
-}
-
-export function useAppDialog() {
-  const context = useContext(AppDialogContext)
-  if (!context) {
-    throw new Error('useAppDialog must be used within AppDialogProvider')
-  }
-  return context
 }

@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { adminService } from '@/features/admin/api/admin.service'
-import { useAppDialog } from '@/components/common/AppDialogProvider'
+import { useAppDialog } from '@/components/common/app-dialog-context'
 
 export function ChapterReview() {
   const { id } = useParams()

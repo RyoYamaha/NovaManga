@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 type RegistrationRole = 'Reader' | 'Author' | 'Publisher'
@@ -7,7 +6,6 @@ type RegistrationRole = 'Reader' | 'Author' | 'Publisher'
 interface RegistrationTermsDialogProps {
   role: RegistrationRole
   onAccept: () => void
-  onCancel: () => void
 }
 
 const roleTitles: Record<RegistrationRole, string> = {
@@ -19,11 +17,9 @@ const roleTitles: Record<RegistrationRole, string> = {
 export function RegistrationTermsDialog({
   role,
   onAccept,
-  onCancel,
 }: RegistrationTermsDialogProps) {
   const [accepted, setAccepted] = useState(false)
   const panelRef = useRef<HTMLElement>(null)
-  const cancelButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const previouslyFocused = document.activeElement instanceof HTMLElement
@@ -31,12 +27,11 @@ export function RegistrationTermsDialog({
       : null
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    cancelButtonRef.current?.focus()
+    panelRef.current?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus()
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        onCancel()
         return
       }
 
@@ -64,14 +59,11 @@ export function RegistrationTermsDialog({
       document.removeEventListener('keydown', handleKeyDown)
       previouslyFocused?.focus()
     }
-  }, [onCancel])
+  }, [])
 
   return (
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onCancel()
-      }}
     >
       <section
         ref={panelRef}
@@ -90,16 +82,6 @@ export function RegistrationTermsDialog({
               Áp dụng cho tài khoản {roleTitles[role]}. Vui lòng đọc trước khi tạo tài khoản.
             </p>
           </div>
-          <Button
-            ref={cancelButtonRef}
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Đóng điều khoản"
-            onClick={onCancel}
-          >
-            <X className="h-5 w-5" />
-          </Button>
         </header>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 text-sm leading-6 sm:p-6">
@@ -285,10 +267,7 @@ export function RegistrationTermsDialog({
                 : `Tôi đã đọc và đồng ý với Điều khoản NovaManga dành cho ${roleTitles[role]}.`}
             </span>
           </label>
-          <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Để sau
-            </Button>
+          <div className="flex justify-end">
             <Button type="button" disabled={!accepted} onClick={onAccept}>
               Đồng ý và tạo tài khoản
             </Button>

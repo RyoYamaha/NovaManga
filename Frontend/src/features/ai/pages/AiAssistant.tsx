@@ -8,7 +8,7 @@ import { ArrowLeft, Bot, Compass, MessageSquare, Send, Sparkles, Layers,BookOpen
 //import các component dùng chung 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useAppDialog } from '@/components/common/AppDialogProvider' //chức năng hiển thị hộp thoại xác nhận 
+import { useAppDialog } from '@/components/common/app-dialog-context' //chức năng hiển thị hộp thoại xác nhận
 
 //import các component riêng của AI 
 import { useAiChat } from '@/features/ai/hooks/useAiChat'
@@ -122,13 +122,14 @@ export function AiAssistant() {
             : 'Hệ thống trợ lý AI hiện đang được bảo trì. Bạn có thể sử dụng tính năng tìm kiếm thông thường để duyệt truyện.'}
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Button asChild variant="outline" className="rounded-xl">
+          <Button asChild variant={isBlocked ? 'default' : 'outline'} className="rounded-xl">
             <Link to="/">Về trang chủ</Link>
-            //nút thử lại nếu Ai không khả dụng 
           </Button>
-          <Button variant="default" onClick={() => void refetchStatus()} className="rounded-xl">
-            Thử lại
-          </Button>
+          {!isBlocked && (
+            <Button variant="default" onClick={() => void refetchStatus()} className="rounded-xl">
+              Thử lại
+            </Button>
+          )}
         </div>
       </div>
     )
@@ -179,7 +180,7 @@ export function AiAssistant() {
                 </span>
               </div>
               <p className="truncate text-xs text-muted-foreground">
-                {novelTitle ? `Ngữ cảnh: ${novelTitle}` : 'Tra cứu metadata & Gợi ý tiểu thuyết'}
+                {novelTitle ? `Ngữ cảnh: ${novelTitle}` : 'Tra cứu metadata & gợi ý Novel'}
               </p>
             </div>
           </div>
@@ -223,7 +224,7 @@ export function AiAssistant() {
                 Xin chào{user?.username ? `, ${user.username}` : ''}!
               </h2>
               <p className="mx-auto mt-2 max-w-md text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                Mình là Trợ lý AI Nova, chuyên hỗ trợ tra cứu thông tin tiểu thuyết, tìm kiếm theo thể loại và gợi ý truyện phù hợp mà không tiết lộ nội dung cốt truyện.
+                Mình là Trợ lý AI Nova, hỗ trợ tra cứu và gợi ý tiểu thuyết. Khi mở một truyện, bạn có thể yêu cầu tóm tắt chapter cụ thể, ví dụ “Tóm tắt chapter 1”.
               </p>
 
               {/* Thẻ câu hỏi mẫu theo các nhóm chức năng của trợ lý */}
@@ -239,10 +240,18 @@ export function AiAssistant() {
                 />
                 <StarterCard
                   icon={<BookOpen className="h-5 w-5 text-amber-400" />}
-                  title="Thông tin tác phẩm"
-                  description="Tra cứu số chương, chương miễn phí, giá coin và đánh giá trung bình."
+                  title={currentNovel ? 'Tóm tắt chapter' : 'Thông tin tác phẩm'}
+                  description={
+                    currentNovel
+                      ? 'Nhập số chapter muốn tóm tắt, ví dụ “Tóm tắt chapter 1”.'
+                      : 'Tra cứu số chương miễn phí, giá coin và đánh giá của Novel.'
+                  }
                   onClick={() =>
-                    sendMessage('Truyện nào trên hệ thống hiện có nhiều chương đọc thử miễn phí nhất?')
+                    sendMessage(
+                      currentNovel
+                        ? 'Tóm tắt chapter'
+                        : 'Truyện nào trên hệ thống hiện có nhiều chương đọc thử miễn phí nhất?',
+                    )
                   }
                 />
                 <StarterCard

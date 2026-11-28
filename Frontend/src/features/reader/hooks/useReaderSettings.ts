@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { ReaderSettings } from '../types/reader.types'
 
-const SETTINGS_STORAGE_KEY = 'novamanga_novel_reader_settings'
+const SETTINGS_STORAGE_KEY = 'novamanga_reader_settings'
+const LEGACY_SETTINGS_STORAGE_KEY = 'novamanga_novel_reader_settings'
 
 const DEFAULT_SETTINGS: ReaderSettings = {
   theme: 'dark',
@@ -17,9 +18,19 @@ const DEFAULT_SETTINGS: ReaderSettings = {
 export function useReaderSettings() {
   const [settings, setSettings] = useState<ReaderSettings>(() => {
     try {
-      const stored = localStorage.getItem(SETTINGS_STORAGE_KEY)
+      const stored =
+        localStorage.getItem(SETTINGS_STORAGE_KEY) ??
+        localStorage.getItem(LEGACY_SETTINGS_STORAGE_KEY)
       if (stored) {
-        return { ...DEFAULT_SETTINGS, ...JSON.parse(stored) }
+        const parsed = JSON.parse(stored) as Partial<ReaderSettings>
+        return {
+          ...DEFAULT_SETTINGS,
+          ...parsed,
+          readingMode:
+            parsed.readingMode === 'page' || parsed.readingMode === 'scroll'
+              ? parsed.readingMode
+              : 'flip',
+        }
       }
     } catch {
       // Ignore JSON parse / storage errors

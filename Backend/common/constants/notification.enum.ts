@@ -9,6 +9,8 @@ export enum NotificationType {
         ChapterRejected = 'ChapterRejected',
         ContentBookmarked = 'ContentBookmarked',
         ContentFavorited = 'ContentFavorited',
+        PayoutPaid = 'PayoutPaid',
+        PayoutRejected = 'PayoutRejected',
         PublisherVerified = 'PublisherVerified',
         PublisherRejected = 'PublisherRejected',
         CommentReply = 'CommentReply',

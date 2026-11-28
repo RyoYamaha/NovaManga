@@ -94,7 +94,8 @@ export function Onboarding() {
   const stepLabels = ['Giới thiệu', 'Hệ thống Coin', 'Trình đọc', 'Thể loại']
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col bg-background text-foreground selection:bg-primary/30 selection:text-white">
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#0b111d] text-foreground selection:bg-primary/30 selection:text-white">
+      <div className="pointer-events-none absolute inset-x-0 top-24 h-72 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.08),transparent_58%)]" />
       {/* TOP HEADER */}
       <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-white/10 bg-[#1a2533] px-4 sm:px-8">
         {/* Brand Logo */}
@@ -132,6 +133,10 @@ export function Onboarding() {
               <span>{label}</span>
             </button>
           ))}
+        </div>
+
+        <div className="sm:hidden text-xs font-semibold text-slate-300">
+          {step + 1}/4
         </div>
 
         {/* Skip action */}

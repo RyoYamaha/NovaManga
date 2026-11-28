@@ -1,27 +1,18 @@
 import { Link } from 'react-router'
-import { AlertTriangle, BookOpen, Check, Play, Share2, Sparkles } from 'lucide-react'
+import { AlertTriangle, BookOpen, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { ContentDetailData } from '@/types/content'
 
 interface ContentDetailActionsProps {
-  content: ContentDetailData
-  firstChapter?: ContentDetailData['chapters'][number]
-  lastReadChapter: ContentDetailData['chapters'][number] | null
-  isReader: boolean
-  copied: boolean
+  firstChapter?: { id: string; number: number }
+  lastReadChapter: { id: string; number: number } | null
   readPath: (chapterId: string) => string
-  onShare: () => void
   onReport: () => void
 }
 
 export function ContentDetailActions({
-  content,
   firstChapter,
   lastReadChapter,
-  isReader,
-  copied,
   readPath,
-  onShare,
   onReport,
 }: ContentDetailActionsProps) {
   return (
@@ -62,38 +53,6 @@ export function ContentDetailActions({
           </Link>
         </Button>
       ) : null}
-      {content.type === 'Novel' && isReader && (
-        <Button
-          asChild
-          size="lg"
-          variant="outline"
-          className="rounded-xl border-primary/30 text-primary hover:bg-primary/10"
-        >
-          <Link to={`/assistant/${content.id}`}>
-            <Sparkles className="mr-2 h-4 w-4" /> Hỏi trợ lý Novel
-          </Link>
-        </Button>
-      )}
-
-      <button
-        type="button"
-        onClick={onShare}
-        aria-label="Chia sẻ tác phẩm"
-        className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3.5 text-xs font-semibold text-slate-300 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-95"
-      >
-        {copied ? (
-          <>
-            <Check className="h-4 w-4 text-emerald-400" />
-            <span className="text-emerald-400">Đã chép link!</span>
-          </>
-        ) : (
-          <>
-            <Share2 className="h-4 w-4 text-slate-400" />
-            <span>Chia sẻ</span>
-          </>
-        )}
-      </button>
-
       <button
         type="button"
         onClick={onReport}
