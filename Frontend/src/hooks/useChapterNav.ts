@@ -1,27 +1,27 @@
 import { useQuery } from '@tanstack/react-query'
 import { contentService } from '@/services/content.service'
 
-// ==========================================
-// HOOK TÌM CHƯƠNG TRƯỚC / CHƯƠNG SAU
-// ==========================================
+
+
+
 export function useChapterNav(contentId?: string, chapterId?: string) {
-  // 1. Gọi API lấy thông tin chi tiết truyện (để lấy toàn bộ danh sách chương)
+
   const { data: content, isLoading, isError } = useQuery({
     queryKey: ['content', contentId],
     enabled: !!contentId,
     queryFn: async () => (await contentService.getDetail(contentId!)).data,
   })
 
-  // 2. Lọc bỏ chương bị ẩn/chờ duyệt, chỉ giữ lại chương 'Published' và sắp xếp
+
   const chapters = (content?.chapters ?? [])
     .filter((c) => c.moderationStatus === 'Published')
     .sort((a, b) => a.number - b.number)
 
-  // 3. Tìm vị trí (index) của chương hiện tại trong mảng vừa lọc
+
   const index = chapters.findIndex((c) => c.id === chapterId)
   const found = index >= 0
 
-  // 4. Trả về kết quả: data truyện, trạng thái tải, và đặc biệt là prev (chương trước) / next (chương sau)
+
   return {
     content,
     isLoading,

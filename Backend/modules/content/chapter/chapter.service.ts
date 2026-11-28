@@ -12,7 +12,7 @@ export class ChapterService {
     private readonly notificationService: NotificationService,
   ) {}
 
-  /** Dùng chung cho cả Manga và Novel — chỉ tạo khung Chapter, nội dung (ảnh/text) gắn sau */
+
   async createChapter(contentId: string, uploaderId: string, dto: CreateChapterDto) {
     const content = await this.prisma.content.findUnique({ where: { id: contentId } });
     if (!content) throw new NotFoundException('Không tìm thấy Content');
@@ -130,7 +130,7 @@ export class ChapterService {
       dataToUpdate.title = dto.title;
     }
 
-    // Đưa chapter về trạng thái chờ duyệt lại sau khi tác giả chỉnh sửa
+
     dataToUpdate.moderationStatus = 'PendingReview';
     dataToUpdate.publishedAt = null;
 

@@ -4,7 +4,7 @@ import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import {RatingService} from './rating.service';
 import { CreateRatingDto } from './dto/create-rating.dto';
 @UseGuards(JwtAuthGuard)
-@Controller('rating') 
+@Controller('rating')
 export class RatingController{
     constructor (private readonly service: RatingService){}
     @Post()

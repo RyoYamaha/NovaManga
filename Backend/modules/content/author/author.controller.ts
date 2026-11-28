@@ -17,19 +17,19 @@ export class AuthorController {
     return this.authorService.browseLicensedContents(search);
   }
 
-  // Danh sách tất cả truyện của tác giả (cả Original lẫn FanTranslation)
+
   @Get('content')
   getMyContents(@CurrentUser('id') userId: string) {
     return this.authorService.getMyContents(userId);
   }
 
-  // Xem chi tiết truyện của tác giả (kèm tất cả chương kể cả PendingReview)
+
   @Get('content/:id')
   getContentDetail(@CurrentUser('id') userId: string, @Param('id') contentId: string) {
     return this.authorService.getAuthorContentDetail(userId, contentId);
   }
 
-  // Chỉnh sửa truyện (title, synopsis, coverImageUrl, storyStatus, genres, tags)
+
   @Patch('content/:id')
   updateContent(
     @CurrentUser('id') userId: string,

@@ -53,7 +53,7 @@ export function Payouts() {
   useEffect(() => {
     const totalPages = pendingRequestsQuery.data?.totalPages
     if (totalPages !== undefined && pendingPage > totalPages) {
-      // oxlint-disable-next-line react/set-state-in-effect -- This synchronizes pagination with the server's refreshed page count.
+
       setPendingPage(Math.max(1, totalPages))
     }
   }, [pendingPage, pendingRequestsQuery.data?.totalPages])
@@ -61,7 +61,7 @@ export function Payouts() {
   useEffect(() => {
     const totalPages = processedRequestsQuery.data?.totalPages
     if (totalPages !== undefined && processedPage > totalPages) {
-      // oxlint-disable-next-line react/set-state-in-effect -- This synchronizes pagination with the server's refreshed page count.
+
       setProcessedPage(Math.max(1, totalPages))
     }
   }, [processedPage, processedRequestsQuery.data?.totalPages])

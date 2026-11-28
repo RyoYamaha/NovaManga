@@ -15,7 +15,7 @@ interface StatusConfig {
   description: string
 }
 
-// Backend không lưu lý do, nên chỉ dùng nội dung trung tính
+
 const STATUS_CONFIG: Record<PendingStatus, StatusConfig> = {
   Pending: {
     badge: 'Đang xét duyệt',
@@ -114,7 +114,7 @@ export function PublisherStatus() {
   }
 
   const config = STATUS_CONFIG[publisher.verificationStatus]
-  if (!config) return <Navigate to="/" replace /> // phòng khi backend thêm trạng thái mới
+  if (!config) return <Navigate to="/" replace />
   const previewUrls = publisher.verificationDocumentPreviewUrls ?? []
   const isPdf = /\.pdf(?:$|[?#])/i.test(publisher.verificationDocumentUrl ?? '')
 

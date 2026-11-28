@@ -54,7 +54,7 @@ export function NovelBookSpread({
   const lineHeight = LINE_SPACING_VALUES[lineSpacing]
   const currentTheme = THEME_CONFIGS[theme]
 
-  // ResizeObserver to adapt to container size
+
   useEffect(() => {
     const frame = frameRef.current
     if (!frame) return
@@ -72,17 +72,17 @@ export function NovelBookSpread({
     return () => observer.disconnect()
   }, [])
 
-  // Match BooksJS's 840px desktop spread breakpoint while measuring the available reader width.
+
   const isDoublePage = enableFlipAnimation && dimensions.width >= 840
   const pageStep = isDoublePage ? 2 : 1
   const bookInset = 8
   const headerHeight = 38
   const footerHeight = 36
-  
+
   const pageBoxWidth = (dimensions.width - bookInset * 2) / pageStep
   const pagePaddingX = Math.min(52, Math.max(22, Math.floor(pageBoxWidth * 0.08)))
   const pagePaddingY = Math.min(44, Math.max(20, Math.floor(dimensions.height * 0.05)))
-  
+
   const contentWidth = Math.max(100, pageBoxWidth - pagePaddingX * 2)
   const contentHeight = Math.max(
     100,
@@ -94,7 +94,7 @@ export function NovelBookSpread({
     [text, contentWidth, contentHeight, font, fontSize, lineHeight],
   )
 
-  // Clamp the displayed page when pagination changes after a resize or font update.
+
   const boundedPageIndex = Math.min(pageIndex, Math.max(0, pages.length - 1))
   const spreadStart = Math.min(
     Math.floor(boundedPageIndex / pageStep) * pageStep,
@@ -107,7 +107,7 @@ export function NovelBookSpread({
     onPageChange?.(visibleLastPage, pages.length)
   }, [dimensions.height, dimensions.width, onPageChange, pages.length, visibleLastPage])
 
-  // Turn page logic (modeled from BooksJS 3D rotation)
+
   const turnPage = useCallback((direction: FlipDirection) => {
     if (flipDirection || pages.length === 0) return
 
@@ -131,7 +131,7 @@ export function NovelBookSpread({
     setFlipDirection(direction)
   }, [canNextChapter, canPreviousChapter, enableFlipAnimation, flipDirection, onNextChapter, onPreviousChapter, pageStep, pages.length, spreadStart])
 
-  // Touch gesture support
+
   const touchStartX = useRef<number | null>(null)
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX
@@ -157,7 +157,7 @@ export function NovelBookSpread({
     setFlipDirection(null)
   }
 
-  // Keyboard navigation
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
@@ -188,7 +188,7 @@ export function NovelBookSpread({
     fontFamily: font,
   }
 
-  const displayChapterName = chapterTitle 
+  const displayChapterName = chapterTitle
     ? `Chương ${chapterNumber ?? ''}: ${chapterTitle}`
     : `Chương ${chapterNumber ?? ''}`
 
@@ -212,14 +212,14 @@ export function NovelBookSpread({
           paddingRight: `${pagePaddingX}px`,
         }}
       >
-        {/* Book Running Header */}
+
         <div className="novel-book-header" style={{ color: currentTheme.muted }}>
           <span className="truncate">
             {isLeft ? bookTitle : displayChapterName}
           </span>
         </div>
 
-        {/* Text Content */}
+
         <div className="novel-book-content">
           {isValid ? (
             <article className="novel-book-text" style={pageTextStyle}>
@@ -232,7 +232,7 @@ export function NovelBookSpread({
           )}
         </div>
 
-        {/* Book Running Footer (Symmetrical page numbering like printed books) */}
+
         <div
           className={`novel-book-footer ${isLeft ? 'justify-start' : 'justify-end'}`}
           style={{ color: currentTheme.muted }}
@@ -243,7 +243,7 @@ export function NovelBookSpread({
     )
   }
 
-  // Underlay pages for smooth 3D turning
+
   const underlayStart = spreadStart + (flipDirection === 'forward' ? pageStep : -pageStep)
   const underlayLeft = pages[underlayStart]
   const underlayRight = pages[underlayStart + 1]
@@ -261,7 +261,7 @@ export function NovelBookSpread({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* 3D Book Container */}
+
       <div
         ref={frameRef}
         className={[
@@ -277,7 +277,7 @@ export function NovelBookSpread({
         role="region"
         aria-label="Khung sách tiểu thuyết 3D"
       >
-        {/* Click zones for intuitive left/right page flipping */}
+
         <div
           className="novel-click-zone left-zone"
           onClick={() => turnPage('backward')}
@@ -289,7 +289,7 @@ export function NovelBookSpread({
           title="Lật trang sau (→)"
         />
 
-        {/* Underlay Spread (Visible beneath flipping sheet) */}
+
         <div className="novel-book-underlay" aria-hidden="true">
           {isDoublePage && renderPage(underlayLeft, underlayStart, true, 'underlay-left')}
           {renderPage(
@@ -300,7 +300,7 @@ export function NovelBookSpread({
           )}
         </div>
 
-        {/* Static Spread (Current visible pages) */}
+
         <div className="novel-book-spread">
           {isDoublePage && renderPage(pages[spreadStart], spreadStart, true, 'spread-left')}
           {renderPage(
@@ -311,13 +311,13 @@ export function NovelBookSpread({
           )}
         </div>
 
-        {/* Dynamic 3D Flipping Sheet (BooksJS transform-origin + preserve-3d) */}
+
         <div
           className={`novel-book-sheet${flipDirection ? ` is-turning-${flipDirection}` : ''}`}
           onTransitionEnd={onFlipEnd}
           aria-hidden="true"
         >
-          {/* Front Face */}
+
           <div className="novel-sheet-face novel-sheet-front">
             {renderPage(
               sheetPage,
@@ -326,7 +326,7 @@ export function NovelBookSpread({
               'sheet-front-page',
             )}
           </div>
-          {/* Back Face (Rotated 180deg) */}
+
           <div className="novel-sheet-face novel-sheet-back">
             {renderPage(
               sheetBackPage,
@@ -337,7 +337,7 @@ export function NovelBookSpread({
           </div>
         </div>
 
-        {/* Spine 3D Crease & Shadow Overlay (BooksJS center crease emulation) */}
+
         {isDoublePage && (
           <div
             className="novel-book-spine"

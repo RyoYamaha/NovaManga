@@ -42,10 +42,10 @@ interface Props {
   role?: 'author' | 'publisher'
 }
 
-/**
- * Unified Story Editor for Manga and Novels across Authors and Publishers.
- * Consolidates metadata editing, cover upload, pricing settings, and chapter management.
- */
+
+
+
+
 export function SharedEditStory({ role }: Props) {
   const { alert, confirm } = useAppDialog()
   const { id } = useParams<{ id: string }>()
@@ -84,7 +84,7 @@ export function SharedEditStory({ role }: Props) {
     reset,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ 
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       title: '',
@@ -128,7 +128,7 @@ export function SharedEditStory({ role }: Props) {
 
   useEffect(() => {
     if (contentData) {
-      // oxlint-disable-next-line react/set-state-in-effect -- Populate the editable form after the content query resolves.
+
       reset({
         title: contentData.title,
         synopsis: contentData.synopsis || '',
@@ -140,7 +140,7 @@ export function SharedEditStory({ role }: Props) {
         genreIds: contentData.genres?.map((g: any) => g.genre.name) || [],
         tagIds: contentData.tags?.map((t: any) => t.tag.name) || [],
       })
-      // oxlint-disable-next-line react/set-state-in-effect -- Keep the displayed cover aligned with the loaded content.
+
       setCurrentCoverUrl(contentData.coverImageUrl || '')
     }
   }, [contentData, reset])
@@ -154,7 +154,7 @@ export function SharedEditStory({ role }: Props) {
           : await authorService.uploadCover(coverFile)
         finalCoverUrl = res.url
       }
-      
+
       const updateDto = {
         title: v.title,
         synopsis: v.synopsis || undefined,
@@ -286,7 +286,7 @@ export function SharedEditStory({ role }: Props) {
 
   if (isLoading) return <p className="text-sm text-muted-foreground p-4">Đang tải...</p>
 
-  // Screen when save is successful
+
   if (saveSuccess) {
     return (
       <div className="mx-auto max-w-lg py-20 flex flex-col items-center gap-6 text-center">
@@ -317,7 +317,7 @@ export function SharedEditStory({ role }: Props) {
   return (
     <div className="mx-auto max-w-xl space-y-6 p-4">
       <h1 className="text-2xl font-bold">Chỉnh sửa thông tin truyện</h1>
-      
+
       <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <Label htmlFor="title">Tên truyện</Label>
@@ -378,7 +378,7 @@ export function SharedEditStory({ role }: Props) {
 
         <div className="space-y-6 pt-4 border-t border-border/50">
           <h3 className="text-sm font-bold tracking-wider text-muted-foreground uppercase">Genre & Tags</h3>
-          
+
           <div className="space-y-1.5">
             <Label>Genre <span className="text-destructive">*</span></Label>
             <Controller
@@ -421,11 +421,11 @@ export function SharedEditStory({ role }: Props) {
               <img src={currentCoverUrl} alt="Cover" className="h-32 w-24 object-cover rounded-md" />
             </div>
           )}
-          <Input 
-            id="coverImage" 
-            type="file" 
-            accept="image/*" 
-            onChange={(e) => setCoverFile(e.target.files?.[0] || null)} 
+          <Input
+            id="coverImage"
+            type="file"
+            accept="image/*"
+            onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
           />
           {coverFile && <p className="text-xs text-muted-foreground">Đã chọn: {coverFile.name}</p>}
         </div>

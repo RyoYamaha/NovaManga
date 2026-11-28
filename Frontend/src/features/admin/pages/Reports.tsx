@@ -93,7 +93,7 @@ export function Reports() {
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-400">
@@ -118,7 +118,7 @@ export function Reports() {
         </Button>
       </div>
 
-      {/* 2. FILTER PILLS */}
+
       <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-[#131b26] p-1.5">
         {statusFilters.map((filter) => {
           const isActive = statusFilter === filter.value
@@ -148,9 +148,9 @@ export function Reports() {
         })}
       </div>
 
-      {/* 3. SPLIT WORKSPACE CONTAINER */}
+
       <div className="flex min-h-[560px] overflow-hidden rounded-2xl border border-white/10 bg-[#131b26] shadow-sm">
-        {/* Left List */}
+
         <aside className="w-72 shrink-0 overflow-y-auto border-r border-white/10 bg-[#0b0f17]/40 sm:w-96">
           <div className="border-b border-white/10 bg-white/[0.02] px-4 py-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -248,7 +248,7 @@ export function Reports() {
           )}
         </aside>
 
-        {/* Right Detail Pane */}
+
         <section className="min-w-0 flex-1 overflow-y-auto p-6">
           <ReportDetailPanel
             report={report}

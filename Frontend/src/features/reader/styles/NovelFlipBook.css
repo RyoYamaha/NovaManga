@@ -1,9 +1,3 @@
-/**
- * Novel FlipBook & 3D Book Spread Styles
- * Referencing BooksJS (books/lib/booksjs.css & books.js)
- * Enhanced with realistic spine crease, paper textures, 3D shadows, and modern themes.
- */
-
 :root {
   --book-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
@@ -12,8 +6,6 @@
   width: 100%;
   margin: 0 auto;
 }
-
-/* Outer Book Container / Stage */
 .novel-book-stage {
   position: relative;
   isolation: isolate;
@@ -26,20 +18,13 @@
   perspective: 1600px;
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
-
-/* Double-page desktop view */
 .novel-book-stage.is-double-page {
-  /* Classic open book proportions */
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
-
-/* Single-page mobile view */
 .novel-book-stage.is-single-page {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
-
-/* Clickable turning zones (BooksJS UX enhancement) */
 .novel-click-zone {
   position: absolute;
   top: 0;
@@ -60,8 +45,6 @@
   right: 0;
   cursor: e-resize;
 }
-
-/* Underlay, Spread and Sheet Layers (BooksJS Architecture) */
 .novel-book-underlay,
 .novel-book-spread {
   position: absolute;
@@ -77,8 +60,6 @@
 .novel-book-spread {
   z-index: 3;
 }
-
-/* Individual Book Pages */
 .novel-book-page {
   box-sizing: border-box;
   position: absolute;
@@ -172,21 +153,15 @@
 .manga-book-counter {
   font-variant-numeric: tabular-nums;
 }
-
-/* Left page in spread */
 .novel-book-stage.is-double-page .page-left {
   left: 0;
   border-right: 1px solid rgba(0, 0, 0, 0.12);
-  /* Inner spine gradient shadow */
   box-shadow: inset -18px 0 24px -16px rgba(0, 0, 0, 0.35);
   background-image: linear-gradient(90deg, rgba(0,0,0,0.02) 0%, transparent 12%, rgba(0,0,0,0.06) 100%);
 }
-
-/* Right page in spread */
 .novel-book-stage.is-double-page .page-right {
   right: 0;
   border-left: 1px solid rgba(255, 255, 255, 0.06);
-  /* Inner spine gradient shadow */
   box-shadow: inset 18px 0 24px -16px rgba(0, 0, 0, 0.35);
   background-image: linear-gradient(-90deg, rgba(0,0,0,0.02) 0%, transparent 12%, rgba(0,0,0,0.06) 100%);
 }
@@ -200,8 +175,6 @@
   left: 0;
   right: 0;
 }
-
-/* Center spine groove & highlight */
 .novel-book-spine {
   position: absolute;
   inset-block: 0;
@@ -212,8 +185,6 @@
   z-index: 8;
   mix-blend-mode: multiply;
 }
-
-/* Book running header & footer */
 .novel-book-header {
   height: 28px;
   font-size: 0.75rem;
@@ -261,8 +232,6 @@
   border-top: 1px solid rgba(125, 125, 125, 0.1);
   padding-top: 4px;
 }
-
-/* 3D Flipping Sheet (Modeled after booksjs-page-container & booksjs-page-turn) */
 .novel-book-sheet {
   position: absolute;
   top: 8px;
@@ -283,15 +252,11 @@
   right: 8px;
   left: 8px;
 }
-
-/* Forward Page Turn */
 .novel-book-sheet.is-turning-forward {
   visibility: visible;
   transform: rotateY(-180deg);
   transition: transform 700ms cubic-bezier(0.35, 0.07, 0.25, 1);
 }
-
-/* Backward Page Turn */
 .novel-book-sheet.is-turning-backward {
   visibility: visible;
   right: auto;
@@ -306,8 +271,6 @@
   left: 8px;
   transform-origin: left center;
 }
-
-/* Sheet Front & Back Faces */
 .novel-sheet-face {
   position: absolute;
   inset: 0;
@@ -366,8 +329,6 @@
   transform: rotateY(180deg);
   box-shadow: inset 6px 0 12px rgba(0,0,0,0.15);
 }
-
-/* Reveal underlay during turn */
 .novel-book-stage.is-turning-forward .novel-book-underlay,
 .novel-book-stage.is-turning-backward .novel-book-underlay {
   visibility: visible;
@@ -380,8 +341,6 @@
 .novel-book-stage.is-turning-backward .novel-book-spread .page-left {
   z-index: 0;
 }
-
-/* Themes Paper & Ink Variables */
 .novel-book-stage.theme-paper {
   --novel-flipbook-paper: #f9f6f0;
   --novel-flipbook-ink: #23201d;
@@ -405,8 +364,6 @@
   --novel-flipbook-ink: #e2e8f0;
   --novel-flipbook-stage: #000000;
 }
-
-/* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   .novel-book-sheet.is-turning-forward,
   .novel-book-sheet.is-turning-backward {

@@ -14,19 +14,19 @@ export class AiSettingsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getSettings(): Promise<AiSettings> {
-    // BƯỚC 1: Lấy các dòng cài đặt AI từ bảng SystemSetting.
+
     const settings = await this.prisma.systemSetting.findMany({
       where: { key: { in: Object.values(AI_SETTING_KEYS) } },
       select: { key: true, value: true },
     });
 
-    // BƯỚC 2: Tạo bảng tra cứu nhanh theo tên key, ví dụ AI_DAILY_LIMIT -> "20".
+
     const values = new Map(settings.map(({ key, value }) => [key, value]));
 
-    // BƯỚC 3: Chuyển hạn mức từ chuỗi trong database thành số.
+
     const parsedLimit = Number(values.get(AI_SETTING_KEYS.dailyLimit));
 
-    // BƯỚC 4: Trả cấu hình; dùng giá trị mặc định nếu database chưa có hoặc dữ liệu không hợp lệ.
+
     return {
       enabled: values.has(AI_SETTING_KEYS.enabled)
         ? values.get(AI_SETTING_KEYS.enabled) === 'true'
@@ -39,24 +39,24 @@ export class AiSettingsService {
   }
 
   async updateSettings(dto: UpdateAiSettingsDto, actorId: string) {
-    // BƯỚC 1: Đọc cấu hình hiện tại để giữ nguyên những mục không được gửi lên cập nhật.
+
     const current = await this.getSettings();
 
-    // BƯỚC 2: Ghép giá trị mới với giá trị cũ; loại bỏ khoảng trắng ở systemPrompt.
+
     const updated: AiSettings = {
-      // . Nếu người dùng không gửi giá trị mới 
-      // cho thuộc tính nào thì giữ nguyên giá trị cũ (current).
+
+
       enabled: dto.enabled ?? current.enabled,
       dailyLimit: dto.dailyLimit ?? current.dailyLimit,
       systemPrompt: dto.systemPrompt?.trim() ?? current.systemPrompt,
     };
 
-    // BƯỚC 3: Không cho lưu prompt rỗng.
+
     if (!updated.systemPrompt) {
       throw new BadRequestException('Chỉ dẫn hệ thống không được để trống');
     }
 
-    // BƯỚC 4: Chỉ chuẩn bị các mục thực sự có mặt trong yêu cầu cập nhật.
+
     const changes: Array<{ key: string; value: string }> = [];
     if (dto.enabled !== undefined) {
       changes.push({ key: AI_SETTING_KEYS.enabled, value: String(updated.enabled) });
@@ -68,9 +68,9 @@ export class AiSettingsService {
       changes.push({ key: AI_SETTING_KEYS.systemPrompt, value: updated.systemPrompt });
     }
 
-    // BƯỚC 5: Lưu cấu hình và ghi nhật ký quản trị trong cùng một transaction.
+
     await this.prisma.$transaction(async (transaction) => {
-      // Thêm mới key chưa có hoặc cập nhật giá trị của key đã tồn tại.
+
       for (const setting of changes) {
         await transaction.systemSetting.upsert({
           where: { key: setting.key },
@@ -79,7 +79,7 @@ export class AiSettingsService {
         });
       }
 
-      // Ghi lại ai thay đổi, những key nào đổi và cấu hình trước/sau.
+
       await transaction.aiAdminAuditLog.create({
         data: {
           actorId,
@@ -93,7 +93,7 @@ export class AiSettingsService {
       });
     });
 
-    // BƯỚC 6: Trả cấu hình sau khi cập nhật thành công.
+
     return {
       enabled: updated.enabled,
       dailyLimit: updated.dailyLimit,
@@ -102,7 +102,7 @@ export class AiSettingsService {
   }
 
   async getUsageStats() {
-    // BƯỚC 1: Đếm tổng yêu cầu, yêu cầu lỗi, tổng token và chi phí cùng lúc.
+
     const [total, errors, tokens, cost] = await Promise.all([
       this.prisma.aiUsageEvent.count(),
       this.prisma.aiUsageEvent.count({ where: { status: 'Error' } }),
@@ -112,7 +112,7 @@ export class AiSettingsService {
       this.prisma.aiUsageEvent.aggregate({ _sum: { estimatedCostUsd: true } }),
     ]);
 
-    // BƯỚC 2: Trả số liệu thống kê; nếu chưa có token nào thì dùng 0.
+
     return {
       totalRequests: total,
       failedRequests: errors,
@@ -123,14 +123,14 @@ export class AiSettingsService {
   }
 
   async listAiUsers(search?: string) {
-    // Chỉ quản lý quyền AI của tài khoản Reader.
-    // Author và Publisher không có giao diện sử dụng trợ lý AI.
+
+
     return this.prisma.user.findMany({
       where: {
         role: 'Reader',
-        ...(search //nếu có từ khóa tham số search
+        ...(search
           ? {
-              OR: [ //có 1 trong 2 
+              OR: [
                 { username: { contains: search } },
                 { email: { contains: search } },
               ],
@@ -150,7 +150,7 @@ export class AiSettingsService {
   }
 
   async setUserAiBlocked(userId: string, blocked: boolean, actorId: string) {
-    // Chỉ cho phép quản lý quyền AI của tài khoản Reader.
+
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, role: true },
@@ -159,7 +159,7 @@ export class AiSettingsService {
       throw new NotFoundException('Chỉ tài khoản Reader mới có thể quản lý quyền AI');
     }
 
-    // BƯỚC 3: Cập nhật quyền AI và ghi nhật ký trong cùng một transaction.
+
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: userId },
@@ -174,7 +174,7 @@ export class AiSettingsService {
       }),
     ]);
 
-    // BƯỚC 4: Trả trạng thái quyền AI mới của người dùng.
+
     return { userId, aiBlocked: blocked };
   }
 }

@@ -39,7 +39,7 @@ export class CloudinaryService {
           resolve(result.secure_url);
         },
       );
-      // A Buffer is iterable as numbers; wrap it so the stream emits one Buffer chunk.
+
       Readable.from([fileBuffer]).pipe(upload);
     });
   }

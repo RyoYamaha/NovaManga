@@ -27,38 +27,38 @@ export class PaymentService {
 
 
 
-  ///////////////////1. NGƯỜI DÙNG DÙNG TẠO ĐƠN NẠP TIỀN/////////////////////////////
+
   async createDeposit(userId: string, dto: CreateDepositDto) {
 
-    //BƯỚC 1: KIỂM TRA THÔNG TIN NGÂN HÀNG NHẬN TIỀN ĐÃ ĐƯỢC CẤU HÌNH
+
 
     const settings = await this.readBankSettings();
-    //gọi hàm readBankSetting để kiểm tra xem thông tin nhận tiền đã đầy đủ
 
-    //nếu biến setting không tồn tại -> chạy hàm if từ chối
+
+
     if (!settings) {
       throw new ServiceUnavailableException(
         'Thông tin tài khoản nhận tiền chưa được cấu hình',
       );
     }
-    //BƯỚC 2: TẠO MÃ QR VÀ LƯU THÔNG TIN THANH TOÁN VÀO TRONG DB
+
 
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
-    //Để attemp bằng 0, tăng 1 lần mỗi vòng, miễn là nhỏ hơn 3
-    //cần chạy 3 lần để đảm bảo là mã không bị trùng
+
+
 
 
       const transferCode = `NM${randomBytes(4).toString('hex').toUpperCase()}`;
-      //tạo mã chuyển khoản
 
 
-      const expiresAt = new Date(Date.now() + 30 * 60 * 1000); //mỗi 30 phút có 60 giây ,mỗi giây có 1000 mili giây
-      //tạo thời hạn cho đơn nạp tiền
+
+      const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
 
-      // tạo bản ghi trong database
-      //+ thông tin số tiền của người dùng và thông tin của người được nhận
+
+
+
       try {
         const order = await this.prisma.paymentOrder.create({
           data: {
@@ -73,7 +73,7 @@ export class PaymentService {
           },
         });
 
-        //trả dữ liệu cho frontend
+
 
         return {
           id: order.id,
@@ -89,7 +89,7 @@ export class PaymentService {
         };
       } catch (error) {
 
-        //kiểm tra xem bị trùng ở các phần unique không , nếu bị trùng thì đổi sang lần 2
+
         if (!isUniqueConstraintError(error) || attempt === 2) {
           throw error;
         }
@@ -102,7 +102,7 @@ export class PaymentService {
 
 
 
-  //////////////////2. LẤY THÔNG TIN THANH TOÁN////////////////////////
+
   async getPaymentOrder(userId: string, paymentOrderId: string) {
     const order = await this.prisma.paymentOrder.findFirst({
       where: { id: paymentOrderId, userId },
@@ -136,7 +136,7 @@ export class PaymentService {
   }
 
 
-  //////////////////3. LẤY THÔNG TIN TÀI KHOẢN NGÂN HÀNG NHẬN TIỀN////////////////////////
+
   async getBankSettings() {
     const settings = await this.readBankSettings();
     return {
@@ -150,14 +150,14 @@ export class PaymentService {
 
 
 
-  ////////////////4. SỬA LẠI THÔNG TIN TÀI KHOẢN NGÂN HÀNG NHẬN TIỀN//////////////////////////
+
   async updateBankSettings(dto: UpdateBankSettingsDto) {
 
-    //BƯỚC 1: TẠO 1 MẢNG LƯU CÁC CẶP GIÁ TRỊ
 
-    //mảng entries gán từng giá trị trong dto vào trong BANK_SETTING_KEYS
-    //mục đích: gom 4 cặp khóa giá trị thành 1 mảng để có thể xử lý bằng vòng lặp
-    //vd bankname key có value là dto.bankname
+
+
+
+
     const entries = [
       [BANK_SETTING_KEYS.bankName, dto.bankName],
       [BANK_SETTING_KEYS.bankBin, dto.bankBin],
@@ -166,12 +166,12 @@ export class PaymentService {
     ] as const;
 
 
-    ///////////////////BƯỚC 2: DUYỆT QUA CÁC CẶP GIÁ TRỊ ĐỂ UPDATE HOẶC THÊM MỚI/////////////
-    await this.prisma.$transaction(
-      entries.map(([key, value]) => //duyệt qua từng mảng
-      //từ mảng [bankname, Mbbank] theo dạng key value -> key = 'bankname' ; value 'MB Bank'
 
-      //upsert: nếu bản ghi đã tồn tại thì update, không thì tạo mới
+    await this.prisma.$transaction(
+      entries.map(([key, value]) =>
+
+
+
         this.prisma.systemSetting.upsert({
           where: { key },
           create: { key, value },
@@ -185,24 +185,24 @@ export class PaymentService {
 
 
 
-    ////////////////lấy thông tin tài khoản đã được cấu hình sẵn trong database///////////////
+
     private async readBankSettings(): Promise<UpdateBankSettingsDto | null> {
 
-      //BƯỚC 1: lấy thông tin ngân hàng từ database
+
       const rows = await this.prisma.systemSetting.findMany({
         where: { key: { in: Object.values(BANK_SETTING_KEYS) } },
       });
 
-      //BƯỚC 2: chuyển dữ liệu được trả về thành dạng map key-value (cho dễ tìm kiếm ở buốc 3)
+
       const values = new Map(rows.map(({ key, value }) => [key, value]));
 
-      //BƯỚC 3: lấy thông tin từng ngân hàng
+
       const bankName = values.get(BANK_SETTING_KEYS.bankName);
       const bankBin = values.get(BANK_SETTING_KEYS.bankBin);
       const bankAccountNumber = values.get(BANK_SETTING_KEYS.bankAccountNumber,);
       const bankAccountName = values.get(BANK_SETTING_KEYS.bankAccountName);
 
-      //nếu lỗi gì đó thì trả vveef null
+
       if (!bankName || !bankBin || !bankAccountNumber || !bankAccountName) {
         return null;
       }
@@ -210,7 +210,7 @@ export class PaymentService {
       return { bankName, bankBin, bankAccountNumber, bankAccountName };
     }
 
-  ///////////////////////TẠO MÃ QR////////////////////////////
+
   private createQrUrl(order: {
     bankBin: string;
     bankAccountNumber: string;

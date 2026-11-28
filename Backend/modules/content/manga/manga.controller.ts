@@ -46,7 +46,7 @@ export class MangaController {
 
   @UseGuards(JwtAuthGuard)
   @Post('chapters/:chapterId/pages')
-  @UseInterceptors(FilesInterceptor('pages', 200)) // tối đa 200 trang/chapter
+  @UseInterceptors(FilesInterceptor('pages', 200))
   uploadPages(
     @Param('chapterId') chapterId: string,
     @CurrentUser('id') userId: string,

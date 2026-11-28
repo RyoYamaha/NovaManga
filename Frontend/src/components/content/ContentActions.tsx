@@ -3,9 +3,9 @@ import { useLocation, useNavigate } from 'react-router'
 import { useAuthStore } from '@/stores/auth-store'
 import { useCollection, type CollectionKind } from '@/features/library/hooks/useCollection'
 
-// ==========================================
-// 1. COMPONENT NÚT BẤM DÙNG CHUNG (TOGGLE BUTTON)
-// ==========================================
+
+
+
 function ToggleButton({
   kind,
   contentId,
@@ -54,9 +54,9 @@ function ToggleButton({
   )
 }
 
-// ==========================================
-// 2. VÙNG CHỨA CÁC NÚT (ACTIONS CONTAINER)
-// ==========================================
+
+
+
 export function ContentActions({ contentId }: { contentId: string }) {
   const user = useAuthStore((s) => s.user)
 

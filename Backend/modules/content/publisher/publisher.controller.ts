@@ -53,7 +53,7 @@ export class PublisherController {
     return this.publisherService.resubmitContent(userId, contentId);
   }
 
-  // Xem chi tiết truyện của publisher (kèm tất cả chương kể cả PendingReview)
+
   @Get('content/:id')
   getContentDetail(@CurrentUser('id') userId: string, @Param('id') contentId: string) {
     return this.publisherService.getPublisherContentDetail(userId, contentId);
@@ -79,7 +79,7 @@ export class PublisherController {
     );
   }
 
-  // Chỉnh sửa truyện (title, synopsis, coverImageUrl, storyStatus, genres, tags)
+
   @Patch('content/:id')
   updateContent(
     @CurrentUser('id') userId: string,

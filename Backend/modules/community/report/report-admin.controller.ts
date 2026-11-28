@@ -11,7 +11,7 @@ import { RolesGuard } from '../../../common/guards/roles.guard';
 export class ReportAdminController {
     constructor (private readonly service: ReportService){}
 
-    //admin xem toàn bộ report được lọc theo status
+
     @Get()
     getAllReports(@Query('status') status?: string) {
         return this.service.getAllReports(status);

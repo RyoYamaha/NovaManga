@@ -58,7 +58,7 @@ export function AiNovelBanner({
         </Button>
       </div>
 
-      {/* Quick Prompts shortcuts */}
+
       <div className="relative mt-4 pt-3 border-t border-white/10 flex flex-wrap gap-2">
         <span className="text-[11px] font-medium text-slate-400 flex items-center gap-1 mr-1">
           Câu hỏi nhanh:

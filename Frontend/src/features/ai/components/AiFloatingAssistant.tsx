@@ -27,11 +27,11 @@ export function AiFloatingAssistant({ novelId: propNovelId }: Props) {
   const user = useAuthStore((s) => s.user)
   const location = useLocation()
 
-  // Extract novelId from URL if on /content/:id or /content/:id/read-novel/:chapterId
+
   const match = location.pathname.match(/\/content\/([a-zA-Z0-9-]+)/)
   const contextNovelId = propNovelId || (match ? match[1] : undefined)
 
-  // Don't show on full /assistant page to avoid redundancy
+
   const isAssistantPage = location.pathname.startsWith('/assistant')
 
   const {
@@ -50,15 +50,15 @@ export function AiFloatingAssistant({ novelId: propNovelId }: Props) {
     initialContentId: contextNovelId,
   })
 
-  // Whenever drawer opens and there's a novelId, update context if no messages yet
+
   useEffect(() => {
     if (isOpen && contextNovelId && messages.length === 0) {
       startNewChat(contextNovelId)
     }
   }, [isOpen, contextNovelId, messages.length, startNewChat])
 
-  // Chỉ hiển thị giao diện AI cho user (role 'Reader').
-  // Các role khác (Author, Publisher, Admin) hoặc chưa đăng nhập sẽ không hiển thị.
+
+
   if (user?.role !== 'Reader' || isAssistantPage) {
     return null
   }
@@ -72,7 +72,7 @@ export function AiFloatingAssistant({ novelId: propNovelId }: Props) {
 
   return (
     <>
-      {/* Floating Action Button (FAB) - Thiết kế tinh tế, không nhấp nháy */}
+
       {!isOpen && (
         <button
           type="button"
@@ -85,10 +85,10 @@ export function AiFloatingAssistant({ novelId: propNovelId }: Props) {
         </button>
       )}
 
-      {/* Slide-over Drawer / Floating Chat Modal */}
+
       {isOpen && (
         <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-white/10 bg-[#202d3d] sm:inset-y-4 sm:right-4 sm:h-[620px] sm:max-h-[calc(100vh-2rem)] sm:rounded-xl sm:border">
-          {/* Header */}
+
           <div className="flex items-center justify-between border-b border-white/10 p-3.5 sm:px-4">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -124,7 +124,7 @@ export function AiFloatingAssistant({ novelId: propNovelId }: Props) {
             </div>
           </div>
 
-          {/* Context Novel Badge if present */}
+
           {currentNovel && (
             <div className="border-b border-white/5 bg-white/[0.02] px-3.5 py-2">
               <AiNovelContextCard
@@ -136,7 +136,7 @@ export function AiFloatingAssistant({ novelId: propNovelId }: Props) {
             </div>
           )}
 
-          {/* Chat Messages */}
+
           <div className="flex-1 space-y-3.5 overflow-y-auto p-3.5 sm:p-4">
             {isAiDisabled && (
               <div className="flex items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
@@ -184,7 +184,7 @@ export function AiFloatingAssistant({ novelId: propNovelId }: Props) {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Prompts */}
+
           {!isAiDisabled && (
             <div className="border-t border-white/5 px-3.5 py-2 bg-white/[0.01]">
               <AiQuickPrompts
@@ -195,7 +195,7 @@ export function AiFloatingAssistant({ novelId: propNovelId }: Props) {
             </div>
           )}
 
-          {/* Input Form */}
+
           <form
             onSubmit={handleFormSubmit}
             className="flex items-center gap-2 border-t border-white/10 p-3 sm:p-3.5"

@@ -4,7 +4,7 @@ export enum ReportTargetType{
     Comment = 'Comment',
     User = 'User'
 }
-export enum ReportStatus { 
+export enum ReportStatus {
     Pending = 'Pending',
     Dismissed = 'Dismissed',
     Resolved = 'Resolved'

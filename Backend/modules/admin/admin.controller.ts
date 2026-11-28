@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -43,7 +43,7 @@ export class AdminController {
         return this.service.getAllContents();
     }
 
-    // Content moderation
+
     @Patch(['content/:id/approve', 'content/:id/approval'])
     approveContent(@Param('id') id: string) {
         return this.service.ApproveContent(id);
@@ -64,7 +64,7 @@ export class AdminController {
         return this.service.RestoreContent(id);
     }
 
-    // Publisher verification
+
     @Get('publishers/:id/document')
     getPublisherDocument(@Param('id') id: string) {
         return this.service.getPublisherDocument(id);
@@ -80,10 +80,20 @@ export class AdminController {
         return this.service.RejectVerification(id);
     }
 
-    // User management
+
     @Get('users')
     getAllUsers() {
         return this.service.getAllUsers();
+    }
+
+    @Get('comments')
+    getAllComments() {
+        return this.service.getAllComments();
+    }
+
+    @Delete('comments/:id')
+    hideComment(@Param('id') id: string) {
+        return this.service.hideComment(id);
     }
 
     @Patch('users/:id')

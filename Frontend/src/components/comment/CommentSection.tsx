@@ -82,7 +82,7 @@ export function CommentSection({
       id={`comment-${comment.id}`}
       className={`group/comment flex gap-3 transition-colors ${isReply ? 'mt-3.5' : 'pt-2'}`}
     >
-      {/* Avatar */}
+
       <div
         className={`flex shrink-0 items-center justify-center rounded-full font-bold shadow-inner ${
           isReply
@@ -94,7 +94,7 @@ export function CommentSection({
       </div>
 
       <div className="min-w-0 flex-1">
-        {/* Comment Bubble */}
+
         <div className="rounded-2xl border border-white/10 bg-[#151d27] p-3.5 text-sm shadow-sm transition-all hover:border-white/20">
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -112,7 +112,7 @@ export function CommentSection({
               </time>
             </div>
 
-            {/* Quick Actions (Report) */}
+
             <div className="flex shrink-0 items-center gap-1 opacity-60 transition-opacity group-hover/comment:opacity-100">
               <button
                 type="button"
@@ -131,7 +131,7 @@ export function CommentSection({
           </p>
         </div>
 
-        {/* Reply Action Trigger */}
+
         {!isReply && user && (
           <div className="mt-1.5 flex items-center gap-2 px-1">
             <button
@@ -149,7 +149,7 @@ export function CommentSection({
           </div>
         )}
 
-        {/* Reply Form */}
+
         {!isReply && replyingTo === comment.id && (
           <form
             onSubmit={(event) => submitReply(event, comment.id)}
@@ -203,7 +203,7 @@ export function CommentSection({
           </form>
         )}
 
-        {/* Nested Replies */}
+
         {comment.replies && comment.replies.length > 0 && (
           <div className="relative mt-2 space-y-2 border-l-2 border-white/10 pl-3.5 sm:pl-5">
             {comment.replies.map((reply) => renderComment(reply, true))}
@@ -213,9 +213,9 @@ export function CommentSection({
     </article>
   )
 
-  // ==========================================
-  // CHẾ ĐỘ 1: SIDEBAR (Dùng trong ReadManga & ReadNovel)
-  // ==========================================
+
+
+
   if (variant === 'sidebar') {
     return (
       <section
@@ -310,12 +310,12 @@ export function CommentSection({
     )
   }
 
-  // ==========================================
-  // CHẾ ĐỘ 2: EMBEDDED TOÀN MÀN HÌNH (Dùng trong ContentDetail)
-  // ==========================================
+
+
+
   return (
     <div className={`w-full space-y-6 ${className}`}>
-      {/* 1. KHUNG SOẠN THẢO BÌNH LUẬN (INPUT BOX TRÊN CÙNG) */}
+
       {user ? (
         <form
           onSubmit={submitComment}
@@ -395,7 +395,7 @@ export function CommentSection({
         </div>
       )}
 
-      {/* 2. DANH SÁCH BÌNH LUẬN */}
+
       <div className="space-y-4 pt-2">
         <div className="flex items-center justify-between border-b border-white/5 pb-2">
           <h3 className="text-sm font-bold text-slate-200">
@@ -431,7 +431,7 @@ export function CommentSection({
         )}
       </div>
 
-      {/* Modals báo cáo */}
+
       <ReportModal
         isOpen={!!commentToReport}
         onClose={() => setCommentToReport(null)}

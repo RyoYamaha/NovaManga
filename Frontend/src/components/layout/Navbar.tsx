@@ -20,14 +20,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 export function Navbar() {
-  // Điều hướng trang, đọc route hiện tại và xóa cache sau khi đăng xuất.
+
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
   const showReaderDiscovery = !user || user.role === 'Reader'
-  
-  // Xác định tab danh mục đang chọn; cùng danh sách này được render cho desktop/mobile.
+
+
   const isNovel = location.pathname.includes('/novel')
   const isManga = location.pathname.includes('/manga')
   const isAllContent = location.pathname === '/'
@@ -37,11 +37,11 @@ export function Navbar() {
     { to: '/novel', label: 'Novel', active: isNovel },
   ]
 
-  // Lấy thao tác đăng xuất từ Zustand; query là nội dung ô tìm kiếm.
+
   const clearAuth = useAuthStore((s) => s.clearAuth)
   const [query, setQuery] = useState('')
 
-  // Chỉ tải thông báo cho user đã đăng nhập; số chưa đọc được làm mới mỗi phút.
+
   const unread = useQuery({
     queryKey: ['unread-count'],
     enabled: !!user,
@@ -49,21 +49,21 @@ export function Navbar() {
     queryFn: async () => (await notificationService.getUnreadCount()).data,
   })
 
-  // Lấy danh sách thông báo để hiển thị tối đa 5 mục trong menu.
+
   const notificationsQuery = useQuery({
     queryKey: ['notifications'],
     enabled: !!user,
     queryFn: async () => (await notificationService.getAll()).data,
   })
 
-  // Số dư ví chỉ được tải và hiển thị cho Reader đã đăng nhập.
+
   const walletQuery = useQuery({
     queryKey: ['my-wallet'],
     enabled: !!user && user.role === 'Reader',
     queryFn: async () => (await financeService.getWalletBalance()).data,
   })
 
-  // Gửi từ khóa lên URL để trang Home đọc và gọi API tìm kiếm.
+
   const handleSearch = (e: FormEvent) => {
     e.preventDefault()
     const q = query.trim()
@@ -71,8 +71,8 @@ export function Navbar() {
     navigate(`/?search=${encodeURIComponent(q)}`)
   }
 
-  // Thu hồi refresh token nếu có; dù request lỗi vẫn xóa phiên phía client,
-  // làm sạch cache dữ liệu và chuyển người dùng về trang đăng nhập.
+
+
   const handleLogout = async () => {
     const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
     try {
@@ -86,7 +86,7 @@ export function Navbar() {
     }
   }
 
-  // Chuẩn bị tên, chữ cái avatar và số thông báo để hiển thị trên Navbar.
+
   const displayName = user?.username ?? user?.email ?? 'User'
   const initial = displayName.charAt(0).toUpperCase()
   const unreadCount = unread.data ?? 0
@@ -99,7 +99,7 @@ export function Navbar() {
             <span className="text-primary">Nova</span>Manga
           </Link>
 
-          {/* Điều hướng danh mục truyện trên màn hình desktop. */}
+
           {showReaderDiscovery && (
             <div className="hidden md:flex items-center rounded-xl border border-border/70 bg-card p-1">
               {contentCategories.map((category) => (
@@ -120,13 +120,13 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Ô tìm kiếm; submit sẽ đưa từ khóa vào query string của trang Home. */}
+
         {showReaderDiscovery && (
           <form onSubmit={handleSearch} className="relative mx-auto w-full max-w-xl">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
-              onChange={(e) => setQuery(e.target.value)} //thay đổi stage
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm truyện..."
               className="h-10 rounded-xl border-border/80 bg-card pl-9 placeholder:text-muted-foreground/75 focus-visible:ring-primary"
               aria-label="Tìm kiếm"
@@ -134,11 +134,10 @@ export function Navbar() {
           </form>
         )}
 
-        {/* Đã đăng nhập: hiện thông báo, ví Reader và menu tài khoản.
-            Chưa đăng nhập: chỉ hiện nút đi đến trang login. */}
+
         {user ? (
           <nav className="ml-auto flex shrink-0 items-center gap-1">
-            {/* 1. Nút Thông báo (Cho tất cả các Role) */}
+
             <DropdownMenu>
               <DropdownMenuTrigger
                 className="inline-flex items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground h-9 w-9 relative outline-none"
@@ -183,7 +182,7 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Các tính năng chung cho Reader */}
+
             {user.role === 'Reader' && (
               <>
                 <Button variant="ghost" size="sm" asChild className="rounded-xl border border-amber-400/20 bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 font-bold px-3">
@@ -220,7 +219,7 @@ export function Navbar() {
           </Button>
         )}
       </div>
-      {/* Điều hướng danh mục thay thế cho desktop nav trên màn hình nhỏ. */}
+
       <nav
         className="flex gap-1 overflow-x-auto border-t border-border/70 px-3 py-2 md:hidden"
         aria-label="Danh mục truyện"

@@ -4,7 +4,7 @@ import { ImageOff, Coins } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ContentListItem } from '@/types/content'
 
-// Pick needed data from ContentListItem + optional extra fields
+
 type ContentCardData = Pick<
   ContentListItem,
   'id' | 'title' | 'type' | 'coverImageUrl' | 'uploader' | 'genres' | 'purchaseMode'
@@ -24,7 +24,7 @@ interface ContentCardProps {
 export function ContentCard({ content, className, priority }: ContentCardProps) {
   const [imgFailed, setImgFailed] = useState(false)
   const showImage = content.coverImageUrl && !imgFailed
-  
+
   const genreNames = content.genres.slice(0, 2).map((g) => g.genre.name)
   const isNovel = content.type === 'Novel'
 
@@ -36,7 +36,7 @@ export function ContentCard({ content, className, priority }: ContentCardProps) 
         className,
       )}
     >
-      {/* 1. COVER IMAGE CONTAINER */}
+
       <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-[#202d3d] group-hover:border-white/25">
         {showImage ? (
           <img
@@ -53,7 +53,7 @@ export function ContentCard({ content, className, priority }: ContentCardProps) 
           </div>
         )}
 
-        {/* Top Badges */}
+
         <div className="absolute left-2 top-2 flex flex-col gap-1 items-start z-10">
           <span
             className={cn(
@@ -72,7 +72,7 @@ export function ContentCard({ content, className, priority }: ContentCardProps) 
           )}
         </div>
 
-        {/* Coin / Free Badge (Top Right) */}
+
         {typeof content.priceCoins === 'number' && content.priceCoins > 0 && (
           <div className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md border border-amber-400/40 bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-amber-400 backdrop-blur-md">
             <Coins className="h-3 w-3" />
@@ -83,10 +83,10 @@ export function ContentCard({ content, className, priority }: ContentCardProps) 
           </div>
         )}
 
-        {/* Gradient shadow overlay on hover */}
+
       </div>
 
-      {/* 2. TEXT INFO */}
+
       <div className="min-w-0 px-0.5">
         <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
           {content.title}

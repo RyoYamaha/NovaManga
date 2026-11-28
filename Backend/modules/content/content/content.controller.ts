@@ -11,13 +11,13 @@ import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 export class ContentController {
   constructor(private readonly contentService: ContentService) {}
 
-  // Lấy danh sách thể loại (/content/genres)
+
   @Get('genres')
   getGenres() {
     return this.contentService.getGenres();
   }
 
-  // Lấy danh sách thẻ tag (/content/tags)
+
   @Get('tags')
   getTags(@Query() query: QueryCatalogSortDto) {
     return this.contentService.getTags(query.sort);
@@ -44,7 +44,7 @@ export class ContentController {
     return this.contentService.getSimilarContents(id);
   }
 
-  // Public — không cần login, ai cũng xem được danh sách/đọc truyện
+
   @Get()
   findAll(@Query() query: QueryContentDto) {
     return this.contentService.findAll(query);

@@ -81,14 +81,14 @@ export function ContentManagement() {
     if (confirmed) hideContent.mutate(contentId)
   }
 
-  // Thống kê nhanh
+
   const mangaCount = publishedContents.filter((c) => c.type === 'Manga').length
   const novelCount = publishedContents.filter((c) => c.type === 'Novel').length
   const licensedCount = publishedContents.filter((c) => c.ownershipTier === 'Licensed').length
 
   return (
     <div className="space-y-6 pb-12">
-      {/* 1. HEADER SECTION */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider mb-1">
@@ -113,7 +113,7 @@ export function ContentManagement() {
         </Button>
       </div>
 
-      {/* 2. STATS CARDS */}
+
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <div className="rounded-2xl border border-emerald-500/20 bg-linear-to-br from-emerald-500/10 via-[#161e29] to-transparent p-4.5 backdrop-blur-xl shadow-lg">
           <div className="flex items-center justify-between">
@@ -152,7 +152,7 @@ export function ContentManagement() {
         </div>
       </div>
 
-      {/* 3. TOOLBAR TÌM KIẾM & BỘ LỌC */}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -169,7 +169,7 @@ export function ContentManagement() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Lọc định dạng */}
+
           <select
             value={typeFilter}
             onChange={(e) => {
@@ -184,7 +184,7 @@ export function ContentManagement() {
             <option value="Novel">Novel</option>
           </select>
 
-          {/* Lọc bản quyền */}
+
           <select
             value={tierFilter}
             onChange={(e) => {
@@ -202,7 +202,7 @@ export function ContentManagement() {
         </div>
       </div>
 
-      {/* 4. TABLE VIEW */}
+
       {isLoading ? (
         <div className="rounded-2xl border border-white/10 bg-[#161e29]/60 p-12 text-center text-sm text-slate-400 backdrop-blur-xl">
           <Clock className="mx-auto h-8 w-8 animate-spin text-primary mb-2" />
@@ -242,7 +242,7 @@ export function ContentManagement() {
 
                   return (
                     <tr key={c.id} className="group transition-colors hover:bg-white/3">
-                      {/* 1. Cover & Title */}
+
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           <div className="relative aspect-2/3 w-11 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0b0f17] shadow-sm">
@@ -273,7 +273,7 @@ export function ContentManagement() {
                         </div>
                       </td>
 
-                      {/* 2. Uploader */}
+
                       <td className="p-4">
                         <div className="flex items-center gap-2">
                           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/5 text-[10px] font-bold text-slate-300 border border-white/10">
@@ -285,7 +285,7 @@ export function ContentManagement() {
                         </div>
                       </td>
 
-                      {/* 3. Type */}
+
                       <td className="p-4">
                         <span
                           className={`inline-block rounded-md px-2.5 py-0.5 text-[10px] font-bold uppercase ${
@@ -298,7 +298,7 @@ export function ContentManagement() {
                         </span>
                       </td>
 
-                      {/* 4. Pricing / Coin */}
+
                       <td className="p-4">
                         <div className="flex flex-col items-start gap-1">
                           {typeof c.priceCoins === 'number' && c.priceCoins > 0 ? (
@@ -320,7 +320,7 @@ export function ContentManagement() {
                         </div>
                       </td>
 
-                      {/* 5. Status Badge */}
+
                       <td className="p-4">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -328,7 +328,7 @@ export function ContentManagement() {
                         </span>
                       </td>
 
-                      {/* 6. Actions */}
+
                       <td className="p-4 text-right">
                         <div className="flex justify-end items-center gap-2">
                           <Button

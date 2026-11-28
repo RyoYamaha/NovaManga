@@ -98,11 +98,11 @@ export function Payments() {
     refetchInterval: 10_000,
   })
 
-  // Reconcile the current page if background refreshes remove its final records.
+
   useEffect(() => {
     const totalPages = ordersQuery.data?.totalPages
     if (totalPages !== undefined && ordersPage > totalPages) {
-      // oxlint-disable-next-line react/set-state-in-effect -- This synchronizes pagination with the server's refreshed page count.
+
       setOrdersPage(Math.max(1, totalPages))
     }
   }, [ordersPage, ordersQuery.data?.totalPages])
@@ -110,7 +110,7 @@ export function Payments() {
   useEffect(() => {
     const totalPages = transactionsQuery.data?.totalPages
     if (totalPages !== undefined && transactionPage > totalPages) {
-      // oxlint-disable-next-line react/set-state-in-effect -- This synchronizes pagination with the server's refreshed page count.
+
       setTransactionPage(Math.max(1, totalPages))
     }
   }, [transactionPage, transactionsQuery.data?.totalPages])

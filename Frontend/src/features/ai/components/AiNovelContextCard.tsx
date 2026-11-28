@@ -57,7 +57,7 @@ export function AiNovelContextCard({
 
   return (
     <div className="flex items-center gap-3.5 overflow-hidden rounded-xl border border-white/10 bg-[#202d3d] p-3.5">
-      {/* Cover / Icon */}
+
       <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#1a2533]">
         {coverImageUrl ? (
           <img
@@ -72,7 +72,7 @@ export function AiNovelContextCard({
         )}
       </div>
 
-      {/* Info */}
+
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center rounded-md bg-primary/20 px-1.5 py-0.5 text-[10px] font-semibold text-primary uppercase tracking-wide">
@@ -92,7 +92,7 @@ export function AiNovelContextCard({
         </p>
       </div>
 
-      {/* Actions */}
+
       <div className="flex shrink-0 items-center gap-1.5">
         {novelId && (
           <Button

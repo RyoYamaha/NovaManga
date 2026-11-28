@@ -86,7 +86,7 @@ export class TicketService {
   async replyTicket(userId: string, ticketId: string, dto: ReplyTicketDto, role: string) {
     const ticket = await this.prisma.supportTicket.findUnique({ where: { id: ticketId } });
     if (!ticket) throw new NotFoundException('Ticket not found');
-    
+
     if (ticket.userId !== userId && role !== 'Admin') {
       throw new ForbiddenException('Access denied');
     }
@@ -99,7 +99,7 @@ export class TicketService {
       },
     });
 
-    // Update ticket updatedAt and possibly status
+
     await this.prisma.supportTicket.update({
       where: { id: ticketId },
       data: {

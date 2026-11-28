@@ -185,7 +185,7 @@ export function Earnings() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-7 p-4 md:p-6 pb-20">
-      {/* 1. HERO HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
@@ -218,7 +218,7 @@ export function Earnings() {
         </Button>
       </div>
 
-      {/* SUCCESS NOTIFICATION BANNER */}
+
       {successMessage && (
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs font-semibold text-emerald-300 flex items-center justify-between shadow-sm animate-in fade-in" role="status">
           <div className="flex items-center gap-2.5">
@@ -244,7 +244,7 @@ export function Earnings() {
         onSelectMax={() => handleQuickSelectAmount(availableCoins)}
       />
 
-      {/* 3. MAIN WORKSPACE: PAYOUT ACCOUNT & WITHDRAWAL FORM */}
+
       <section className="grid gap-6 lg:grid-cols-2">
         <PayoutProfilePanel
           profile={profile}

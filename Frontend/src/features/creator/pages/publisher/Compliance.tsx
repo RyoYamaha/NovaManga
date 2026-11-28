@@ -48,7 +48,7 @@ export function Compliance() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* 1. HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
@@ -73,7 +73,7 @@ export function Compliance() {
         </Button>
       </div>
 
-      {/* 2. TABLE CONTAINER */}
+
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#131b26] shadow-sm">
         {contentsQuery.isLoading && (
           <p className="py-14 text-center text-sm text-muted-foreground">Đang tải dữ liệu bản quyền...</p>
@@ -121,7 +121,7 @@ export function Compliance() {
 
                   return (
                     <tr key={item.id} className="group transition-colors hover:bg-white/[0.03]">
-                      {/* Title & Cover */}
+
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           <div className="relative aspect-[2/3] w-10 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0b0f17] shadow-sm">
@@ -149,7 +149,7 @@ export function Compliance() {
                         </div>
                       </td>
 
-                      {/* Tier */}
+
                       <td className="p-4">
                         <span className="inline-flex items-center rounded-lg border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 text-xs font-semibold text-purple-300">
                           {item.ownershipTier === 'Licensed'
@@ -160,7 +160,7 @@ export function Compliance() {
                         </span>
                       </td>
 
-                      {/* Status */}
+
                       <td className="p-4">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${badge.bg} ${badge.text} ${badge.border}`}
@@ -170,7 +170,7 @@ export function Compliance() {
                         </span>
                       </td>
 
-                      {/* Verification Status */}
+
                       <td className="p-4 text-right">
                         {item.publicationStatus === 'Published' ? (
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-400">

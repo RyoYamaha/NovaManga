@@ -63,7 +63,7 @@ export function TagInput({
   );
 
   return (
-    <div 
+    <div
       className={cn(
         "min-h-12 w-full rounded-md border border-input bg-background/50 p-2 text-sm ring-offset-background flex flex-wrap gap-2 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 transition-all",
         error && "border-destructive focus-within:ring-destructive",
@@ -96,7 +96,7 @@ export function TagInput({
           </button>
         </span>
       ))}
-      
+
       <div className="relative">
         <button
           type="button"

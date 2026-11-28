@@ -1,12 +1,12 @@
-// ==========================================
-// 1. VAI TRÒ NGƯỜI DÙNG (ROLES)
-// ==========================================
+
+
+
 
 export type Role = 'Reader' | 'Author' | 'Publisher' | 'Admin'
 
-// ==========================================
-// 2. THÔNG TIN NGƯỜI DÙNG (USER & TOKEN)
-// ==========================================
+
+
+
 
 export interface User {
   id: string
@@ -30,9 +30,9 @@ export interface LoginResponse {
   refreshToken: string
 }
 
-// ==========================================
-// 3. DỮ LIỆU ĐĂNG NHẬP / ĐĂNG KÝ (DTO)
-// ==========================================
+
+
+
 
 export interface LoginDto {
   usernameOrEmail: string

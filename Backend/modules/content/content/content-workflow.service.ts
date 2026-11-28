@@ -18,31 +18,31 @@ export class ContentWorkflowService {
     private readonly aiContentModerationService: AiContentModerationService,
   ) {}
 
-////////////////////////////////HÀM TẠO CONTENT//////////////////////////////////////////
+
 
 
   async createContent( contentData: CreateContentDto, uploaderId: string, ownershipTier: OwnershipTier, publisherId?: string, parentContentId?: string) {
-    // Tham số	Ý nghĩa: 
-    // contentData	Dữ liệu truyện gửi lên: tên, mô tả, ảnh bìa, thể loại, tag, giá...
-    //uploaderId	ID người đang đăng truyện
-    // ownershipTier	Phân loại quyền sở hữu nội dung
-    // publisherId?	ID Publisher nếu có
-    // parentContentId?	ID truyện gốc nếu đây là bản dịch cộng đồng
 
-    // BƯỚC 1: Kiểm tra quy tắc theo loại truyện.
-    // Fan Translation cần truyện gốc hợp lệ và phải miễn phí; Original không gắn truyện gốc;
-    // chỉ Licensed (bản quyền) mới được bật dịch cộng đồng. Điều kiện cụ thể nằm trong ContentValidationService.
+
+
+
+
+
+
+
+
+
     this.contentValidationService.validateCreateContentInput( contentData, ownershipTier, parentContentId);
 
-    // BƯỚC 2: Chuẩn bị giá, số coin, chương miễn phí và quyền dịch cộng đồng theo ownershipTier.
-    // Fan Translation mặc định miễn phí, 0 coin và 0 chương đọc thử; truyện khác dùng giá trị mặc định
-    // hoặc giá trị người tạo gửi lên. Hàm này cũng kiểm tra tính hợp lệ của cấu hình giá.
-    const contentSettings = this.contentValidationService.prepareCreateContentSettings( contentData, ownershipTier );
-    
 
-    // BƯỚC 3: Chuẩn bị quan hệ nhiều-nhiều giữa truyện với Genre và Tag.
-    // Prisma sẽ tạo các bản ghi quan hệ cùng lúc với Content ở cuối transaction.
-    // Dùng create + connect để liên kết đến Genre/Tag đã có trong database.
+
+
+    const contentSettings = this.contentValidationService.prepareCreateContentSettings( contentData, ownershipTier );
+
+
+
+
+
     const genresData = this.buildCreateContentGenreRelations(contentData.genreIds);
     const tagsData = this.buildCreateContentTagRelations(contentData.tagIds);
     const aiModeration = await this.aiContentModerationService.reviewContentMetadata(
@@ -52,18 +52,18 @@ export class ContentWorkflowService {
     );
 
 
-    //BƯỚC 4: TẠO TRUYỆN TỪ NHỮNG THÔNG TIN NG ƯỜI DÙNG GỬI LÊN
+
     const createdContent = await this.prisma.$transaction( async (transactionClient) => {
 
 
-        // BƯỚC 4.1 Kiểm tra lại truyện gốc (Licensed, Published, miễn phí, cho phép dịch),
-        // Publisher (đúng chủ sở hữu và đã Approved) và payout nếu nội dung trả phí.
-        // Kiểm tra trong transaction để dữ liệu/quyền truy cập còn hợp lệ ngay tại thời điểm tạo.
+
+
+
 
         await this.contentValidationService.validateCreateContentTransactionRules( transactionClient, uploaderId, ownershipTier,
           publisherId,parentContentId, contentSettings.pricingType,);
 
-        // Tạo Content ở trạng thái PendingApproval cùng Genre/Tag trong cùng transaction.
+
         return transactionClient.content.create({
           data: {
             title: contentData.title,
@@ -102,25 +102,25 @@ export class ContentWorkflowService {
 
 
 
-  //chuẩn bị dữ liệu để liên kết Content với Genre và Tag đã tồn tại trong database.
+
 
   private buildCreateContentGenreRelations(genreIds?: string[]) {
-    //vì mối quan hệ giữa 2 bảng content và tag / genre là nhiều nhiều
-    //-> suy ra ta phải tạo bảng trung gian cho dễ truy vấn sau này, liên kết giữa 2 bảng tốt hơn
+
+
 
     if (!genreIds) {
       return undefined;
     }
 
-    //genre: chỉ ra quan hệ genre bản ghi quan hệ đang tạo 
-    //connect: yêu cầu prisma kết nối với một genre đã tồn tại 
-    //name: xác định genre cần liên kết thông qua trường name 
+
+
+
     return { create: genreIds.map((genreName) => ({ genre: { connect: { name: genreName } },})),
     } satisfies Prisma.ContentCreateInput['genres'];
-    //create: tạo bản ghi quan hệ Content Genre 
-    //connect: liên kết bản ghi quan hệ với genre đã tồn tại 
+    //create: tạo bản ghi quan hệ Content Genre
+    //connect: liên kết bản ghi quan hệ với genre đã tồn tại
 
-    //tóm lại : hãy duyệt từng genrename trong genreid, kết nối nó với genrename thật có sẵn trong database 
+    //tóm lại : hãy duyệt từng genrename trong genreid, kết nối nó với genrename thật có sẵn trong database
   }
 
 
@@ -137,29 +137,29 @@ export class ContentWorkflowService {
   }
 
 
-  // Chỉnh sửa truyện (Title, Synopsis, Cover, Status, Genres, Tags)
+
   async updateContent(contentId: string, uploaderId: string, updateData: UpdateContentDto) {
-    //contentId	ID của truyện cần cập nhật
-    //uploaderId	ID người đăng truyện
-    //updateData	Những thông tin người dùng muốn thay đổi
+
+
+
 
 
     const content = await this.prisma.content.findUnique({ where: { id: contentId } });
     if (!content) { throw new NotFoundException('Không tìm thấy Content');}
 
-    // BƯỚC 2: KIỂM TRA GIÁ TRỊ MỚI TRƯỚC KHI LƯU 
 
-    // 2.1 NẾU TRUYỆN LÀ FAN TRANSLATION THÌ PHẢI FREE, KHÔNG PHẢI THÌ UPDATE LOẠI TRẢ PHÍ
+
+
 
     let nextPricingType = content.pricingType;
     if (content.ownershipTier === OwnershipTier.FanTranslation) {
       nextPricingType = ContentPricingType.Free;
-    
+
     } else if (updateData.pricingType !== undefined) {
       nextPricingType = updateData.pricingType;
     }
 
-    // 2.2 NẾU TRUYỆN LÀ FANTRASLATION HOẶC LÀ LOẠI FREE THÌ ĐỂ GIÁ TIỀN =0 , CÒN KHÔNG THÌ TRẢ PHÍ 
+
     let nextPriceCoins = content.priceCoins;
     if (content.ownershipTier === OwnershipTier.FanTranslation) {
       nextPriceCoins = 0;
@@ -169,7 +169,7 @@ export class ContentWorkflowService {
       nextPriceCoins = updateData.priceCoins;
     }
 
-    // 2.3 NẾU TRUYỆN LÀ TRANSLATION THÌ KHÔNG SET CHAP ĐỌC FREE, CÒN KHÔNG THÌ PHẢI THÌ 
+
     let nextFreeChapters = content.freeChapters;
     if (content.ownershipTier === OwnershipTier.FanTranslation) {
       nextFreeChapters = 0;
@@ -187,7 +187,7 @@ export class ContentWorkflowService {
       nextPurchaseMode = updateData.purchaseMode;
     }
 
-    // BƯỚC 3 Kiểm tra quyền và các quy tắc giá, dịch cộng đồng trước khi cập nhật Content.
+
     await this.contentValidationService.validateUpdateContent(
       content,
       uploaderId,
@@ -206,34 +206,34 @@ export class ContentWorkflowService {
         )
       : null;
 
-    // BƯỚC 4 Cập nhật Content cùng các quan hệ Genre/Tag trong một transaction để tránh lưu dở dang.
+
     await this.prisma.$transaction(async (transactionClient) => {
 
-      //4.1 KIỂM TRA HỒ SƠ NHẬN TIỀN TRƯỚC KHI CHUYỂN SANG PAID
+
       if ( content.pricingType !== ContentPricingType.Paid && nextPricingType === ContentPricingType.Paid) {
-        //nếu truyện hiện tại không phải pay mà người dùng muốn update là pay 
+
 
         await this.contentValidationService.validateContentPayoutProfile(transactionClient, uploaderId);
       }
 
-      //4.2 CẬP NHẬT GENRE VÀ TAGS
+
 
       if (updateData.genreIds) {
-        //XÓA HẾT GENRE CŨ ĐI 
+
         await transactionClient.contentGenre.deleteMany({ where: { contentId } });
         if (updateData.genreIds.length > 0) {
           const genreRecords = await transactionClient.genre.findMany({
             where: { name: { in: updateData.genreIds } },
             select: { id: true },
           });
-          //TẠO CONTENT VỚI GENRE MỚI 
+
           await transactionClient.contentGenre.createMany({
             data: genreRecords.map((genreRecord) => ({ contentId, genreId: genreRecord.id })),
           });
         }
       }
-      
-      //4.3 CẬP NHẬT TAGS
+
+
       if (updateData.tagIds) {
         await transactionClient.contentTag.deleteMany({ where: { contentId } });
         if (updateData.tagIds.length > 0) {
@@ -247,7 +247,7 @@ export class ContentWorkflowService {
         }
       }
 
-      //BƯỚC 5: CHUẨN BỊ DỮ LIỆU TRƯỚC KHI CẬP NHẬT CONTENT 
+
       const contentUpdateData: Prisma.ContentUpdateInput = { publicationStatus: PublicationStatus.PendingApproval,reviewFeedback: null,};
       if (aiModeration) {
         contentUpdateData.aiModerationStatus = aiModeration.status;
@@ -372,7 +372,7 @@ export class ContentWorkflowService {
   }
 
 
-  /** Chỉ Admin gọi — duyệt Content từ PendingApproval -> Published */
+
   async approve(contentId: string) {
     const content = await this.updateStatusGuarded( contentId, PublicationStatus.PendingApproval,PublicationStatus.Published,);
     await this.createNotificationSafely( content.uploaderId, NotificationType.ContentApproved,
@@ -381,9 +381,9 @@ export class ContentWorkflowService {
   }
 
 
-  /** Chỉ Admin gọi */
+
   async reject(contentId: string, rejectionReason?: string) {
-    // Kiểm tra và chuẩn hóa lý do từ chối trước khi chuyển trạng thái.
+
     const normalizedRejectionReason = this.contentValidationService.validateRejectContentReason(rejectionReason);
 
     const content = await this.updateStatusGuarded( contentId, PublicationStatus.PendingApproval, PublicationStatus.Rejected,
@@ -409,14 +409,14 @@ export class ContentWorkflowService {
   }
 
 
-  /** Author/Publisher resubmit sau khi bị Reject */
+
   async resubmit(contentId: string, uploaderId: string) {
     const content = await this.prisma.content.findUnique({ where: { id: contentId } });
     if (!content) {
       throw new NotFoundException('Không tìm thấy Content');
     }
 
-    // Chỉ người tạo nội dung được gửi lại truyện đang bị từ chối.
+
     this.contentValidationService.validateResubmitContent(content, uploaderId);
 
     return this.prisma.content.update({ where: { id: contentId }, data: { publicationStatus: PublicationStatus.PendingApproval, reviewFeedback: null },});
@@ -430,7 +430,7 @@ export class ContentWorkflowService {
       throw new NotFoundException('Không tìm thấy Content');
     }
 
-    // Kiểm tra trạng thái hiện tại trước khi chuyển sang trạng thái tiếp theo.
+
     this.contentValidationService.validateContentStatusTransition(
       content.publicationStatus,
       expectedPublicationStatus,

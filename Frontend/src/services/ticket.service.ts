@@ -31,18 +31,18 @@ export interface SupportTicket {
 }
 
 export const ticketService = {
-  createTicket: (data: { subject: string; body: string }) => 
+  createTicket: (data: { subject: string; body: string }) =>
     api.post<SupportTicket>('/tickets', data),
 
-  getMyTickets: () => 
+  getMyTickets: () =>
     api.get<SupportTicket[]>('/tickets/me'),
 
   getAllTickets: () =>
     api.get<SupportTicket[]>('/tickets'),
 
-  getTicketDetails: (id: string) => 
+  getTicketDetails: (id: string) =>
     api.get<SupportTicket>(`/tickets/${id}`),
 
-  replyTicket: (id: string, data: { body: string }) => 
+  replyTicket: (id: string, data: { body: string }) =>
     api.post<TicketMessage>(`/tickets/${id}/messages`, data),
 }

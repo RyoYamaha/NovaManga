@@ -8,7 +8,7 @@ export function CreateStory() {
 
   return (
     <section className="mx-auto max-w-4xl space-y-6 py-4">
-      {/* 1. HEADER */}
+
       <div className="space-y-1">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
           <Sparkles className="h-4 w-4" />
@@ -20,9 +20,9 @@ export function CreateStory() {
         </p>
       </div>
 
-      {/* 2. FORMAT CHOICE CARDS */}
+
       <div className="grid gap-5 sm:grid-cols-2">
-        {/* Manga Card */}
+
         <Link
           to={`${uploadPath}/manga`}
           className="group flex min-h-60 flex-col justify-between rounded-2xl border border-white/10 bg-[#131b26] p-7 shadow-sm transition-all duration-300 hover:border-primary/50 hover:bg-[#182333] hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -52,7 +52,7 @@ export function CreateStory() {
           </div>
         </Link>
 
-        {/* Novel Card */}
+
         <Link
           to={`${uploadPath}/novel`}
           className="group flex min-h-60 flex-col justify-between rounded-2xl border border-white/10 bg-[#131b26] p-7 shadow-sm transition-all duration-300 hover:border-emerald-500/50 hover:bg-[#182333] hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"

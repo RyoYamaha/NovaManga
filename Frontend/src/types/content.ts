@@ -1,8 +1,8 @@
 import type { Chapter } from "./chapter";
 
-// ==========================================
-// 1. CÁC HẰNG SỐ (ENUM / UNION TYPE)
-// ==========================================
+
+
+
 
 export type ContentType = "Manga" | "Novel";
 
@@ -17,9 +17,9 @@ export type PublicationStatus =
 
 export type StoryStatus = "Ongoing" | "Completed" | "Hiatus";
 
-// ==========================================
-// 2. THỂ LOẠI VÀ THẺ (GENRE & TAG)
-// ==========================================
+
+
+
 
 export interface Genre {
   id: string;
@@ -31,11 +31,11 @@ export interface Tag {
   name: string;
 }
 
-// ==========================================
-// 3. TRUYỆN (CONTENT)
-// ==========================================
 
-// Dạng cơ bản hiển thị ở danh sách ngoài trang chủ / tìm kiếm
+
+
+
+
 export interface ContentListItem {
   id: string;
   title: string;
@@ -67,7 +67,7 @@ export interface ContentListItem {
   };
 }
 
-// Dạng chi tiết khi người dùng bấm vào trang xem thông tin truyện
+
 export interface ContentDetailData extends ContentListItem {
   chapters: Chapter[];
   parentContent?: {
@@ -80,9 +80,9 @@ export interface ContentDetailData extends ContentListItem {
   } | null;
 }
 
-// ==========================================
-// 4. QUERY LỌC VÀ KẾT QUẢ PHÂN TRANG (API)
-// ==========================================
+
+
+
 
 export interface QueryContentParams {
   page?: number;
@@ -152,9 +152,9 @@ export interface ContentPaginationResponse {
   };
 }
 
-// ==========================================
-// 5. CÁC DTO TẠO & SỬA TRUYỆN DÀNH CHO AUTHOR
-// ==========================================
+
+
+
 
 export interface CreateOriginalContentDto {
   title: string;

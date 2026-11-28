@@ -73,7 +73,7 @@ export function ReadNovel() {
     )
   }, [chapterId])
 
-  // Text content query
+
   const body = useQuery({
     queryKey: ['novel-content', chapterId],
     enabled: !!chapterId,
@@ -274,7 +274,7 @@ export function ReadNovel() {
   return (
     <div className="mx-auto grid min-h-[calc(100vh-7rem)] max-w-[1680px] grid-cols-1 items-start gap-6 px-3 py-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-5">
       <main className="flex min-w-0 flex-col gap-4">
-        {/* Top Control Header */}
+
         <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#131b26] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <div className="h-14 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-muted">
@@ -452,7 +452,7 @@ export function ReadNovel() {
         </section>
       </main>
 
-      {/* RIGHT: COMMENT DISCUSSION SECTION */}
+
       {id && <CommentSection contentId={id} variant="sidebar" />}
 
       <ReportModal

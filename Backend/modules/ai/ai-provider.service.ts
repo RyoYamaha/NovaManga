@@ -20,21 +20,21 @@ export interface AiGenerationResult {
   promptTokens: number | null;
   completionTokens: number | null;
 }
-//danh sách mô tả công cụ deepseek được sử dụng 
-//generate answer sẽ gửi deepseek cùng promt ở AiProviderService
-//deepseek đọc danh sách này và có thiêu yêu cầu công cụ 
+
+
+
 const FUNCTION_DECLARATIONS: DeepSeekTool[] = [
   {
     type: 'function',
     function: {
       name: 'getNovelInfo',
-      description: 'Lấy metadata công khai của một Novel khả dụng theo ID.',
+      description:
+        'Lấy thông tin công khai của Novel hiện tại; không cần cung cấp ID khi đang trò chuyện từ trang Novel.',
       parameters: {
         type: 'object',
         properties: {
-          novelId: { type: 'string', description: 'ID của Novel.' },
+          novelId: { type: 'string', description: 'Chỉ dùng khi không có Novel hiện tại.' },
         },
-        required: ['novelId'],
       },
     },
   },
@@ -84,11 +84,11 @@ const FUNCTION_DECLARATIONS: DeepSeekTool[] = [
 ];
 
 
-//Kiểm tra API Key DeepSeek.
-// Kiểm tra chế độ hoạt động của AI.
-// Xây dựng danh sách tin nhắn gửi đến DeepSeek.
-// Gửi request đến API.
-// Xử lý các lỗi nếu DeepSeek trả về.
+
+
+
+
+
 @Injectable()
 export class AiProviderService {
   private readonly logger = new Logger(AiProviderService.name);
@@ -162,10 +162,10 @@ export class AiProviderService {
   }
 
   async generateAnswer( message: string, history: AiHistoryMessage[], settings: AiSettings, currentNovelId?: string | null,): Promise<AiGenerationResult> {
-    //BƯỚC 1: Lấy API Key và kiểm tra chế độ hoạt động
+
     const apiKey = process.env.DEEPSEEK_API_KEY;
-    //kiểm tra chế độ hoạt động
-    const isolatedMode = process.env.AI_ASSISTANT_ISOLATED_MODE?.trim().toLowerCase() === 'true'; 
+
+    const isolatedMode = process.env.AI_ASSISTANT_ISOLATED_MODE?.trim().toLowerCase() === 'true';
     const recommendationToolName = getRecommendationToolName(message, currentNovelId);
 
     if (!apiKey) {
@@ -179,23 +179,23 @@ export class AiProviderService {
 
     const modelName = process.env.DEEPSEEK_MODEL_ASSISTANT || 'deepseek-flash';
 
-    //BƯỚC 2: DỰNG MESSAGE ĐỂ GỬI ĐẾN CHO DEEPSEEK
-    
-    //tác dụng: chỉ dẫn hệ thống cách trả lời quy tắc nội dung và truyện hiện tại (nếu có)
-    //lịch sử chat gần đây
-    //câu hỏi hiện tịa với vai trò user 
-    
-    //Nếu isolatedMode = true: Sử dụng nội dung system dành cho kiểm tra kết nối.
-    // Nếu isolatedMode = false: Sử dụng systemPrompt và các hướng dẫn liên quan đến Novel.
 
-    const messages: DeepSeekMessage[] = [ //khai bán biến messgaes có kiểu dữ liệu là mảng 
-      //mảng này có kiểu dữ liệu là deepseekmeessage 
-      // (vd: interface DeepSeekMessage {
-      // role: 'system' | 'user' | 'assistant';
-      //content: string;
-      //  })
-      //mảng sẽ lưu các object, obejt đầu tiên là {role: system , stsstemprompt: trả lời vv}
-      //object tiếp theo trong mảng {role: user, content: xin chào} lấy từ lịch sử
+
+
+
+
+
+
+
+
+    const messages: DeepSeekMessage[] = [
+
+
+
+
+
+
+
       {
         role: 'system',
         content: isolatedMode
@@ -203,30 +203,34 @@ export class AiProviderService {
           : [
               settings.systemPrompt,
               'Chỉ metadata Novel do các công cụ backend trả về mới được xem là sự thật.',
+              'Không tiết lộ ID, UUID, tên trường kỹ thuật, tên người tải lên hoặc trạng thái ownership/edition nội bộ của Novel. Không suy luận hay nêu Novel là bản chính thức, Original hoặc bản dịch cộng đồng.',
+              'Không nhầm người tải lên với tác giả. Chỉ cung cấp thông tin công khai có giá trị; bỏ qua trường trống hoặc không được cung cấp.',
               'Không tự tạo tên truyện hoặc khẳng định truyện tồn tại nếu tên đó không xuất hiện trong kết quả tra cứu.',
               'Khi người dùng xin gợi ý truyện, chỉ nêu các tựa đề có trong kết quả công cụ; nếu không có kết quả, hãy nói rõ hiện chưa có truyện phù hợp.',
               'purchaseCostCoins là giá toàn bộ truyện khi purchaseMode="whole", hoặc giá mỗi gói 10 chương khi purchaseMode="chapter_pack"; không gọi giá gói là tổng giá toàn truyện.',
               'Không tóm tắt toàn bộ Novel. Chỉ tóm tắt chapter cụ thể khi người dùng yêu cầu bằng số chapter; nếu chưa có số chapter, hãy hỏi lại.',
               'Nếu người dùng hỏi bộ truyện nói về gì hoặc yêu cầu tóm tắt toàn bộ Novel, hãy giải thích rằng Trợ lý chỉ hỗ trợ tóm tắt từng chapter khi người dùng chỉ định số chapter.',
-              currentNovelId ? `Novel hiện tại có ID: ${currentNovelId}.` : '',
-            ].filter(Boolean).join('\n'), //loại bỏ các giá trị falsy trong mảng 
+              currentNovelId
+                ? 'Khi cần thông tin Novel đang mở, hãy gọi getNovelInfo; Backend sẽ tự xác định Novel hiện tại.'
+                : '',
+            ].filter(Boolean).join('\n'),
       },
-      //thêm lịch sủ hội thoại  (sử dụng toán tử 3 ngôi)
-      //nếu isolatemode true thì bằng rỗng
-      //false thì bằng lịch sử hội thoại 
-      //dấu ... đưa phần tử của mảng vào mảng messages bên ngoài 
+
+
+
+
       ...(isolatedMode ? [] : this.toChatHistory(history)),
       { role: 'user', content: message },
     ];
 
-    //hàm nội bổ gửi http request đến deepseek, xử lý lỗi mạng 
-    // , api và một số lỗi khác
+
+
 
     let requestNumber = 0;
-    //BƯỚC 3: GỬI REQUEST ĐẾN CHO DEEPSEEK
-    //Hàm con sendGenerationRequest() đóng gói model, messages và các 
-    // công cụ được phép dùng, rồi gọi DeepSeek qua requestDeepSeekChatCompletion() 
-    // trong deepseek-api.ts
+
+
+
+
     const sendGenerationRequest = async () => {
       requestNumber += 1;
       this.logger.log(
@@ -254,35 +258,42 @@ export class AiProviderService {
         this.throwProviderError(error, modelName);
       }
     };
-    //BƯỚC 5 KIỂM TRA PHẢN HỒI CỦA DEEPSEEK
-    //Trong vòng lặp, provider kiểm tra phản hồi:
-    //Có câu trả lời cuối: lấy nội dung, cộng dồn số token rồi trả kết quả.
-    // Có yêu cầu gọi tool: phân tích tham số, chạy executeTool(), thêm kết quả tra cứu vào messages, rồi gọi lại sendGenerationRequest() để DeepSeek viết câu trả lời dựa trên dữ liệu đó.
-    // Ví dụ: DeepSeek có thể yêu cầu searchNovels; backend chạy tool tra cứu truyện, đưa kết quả về lại cho DeepSeek, rồi nhận câu trả lời dạng dễ đọc.
+
+
+
+
+
     let result = await sendGenerationRequest();
     let promptTokens = 0;
     let completionTokens = 0;
 
     let executedToolCalls = 0;
     while (true) {
-      const completion = result.choices[0]; //lấy phần tử đầu tiên trong mảng choices
-      //của object result, Ai nó trả nhiều phương án trả lời, mình lấy cái đầu thôi 
+      const completion = result.choices[0];
+
       promptTokens += result.usage?.prompt_tokens ?? 0;
       completionTokens += result.usage?.completion_tokens ?? 0;
 
-      const calls = completion.message.tool_calls ?? []; 
-      //Lấy danh sách các tool mà AI muốn gọi từ completion.message.tool_calls
-      //không thì bằng rỗng 
+      const calls = completion.message.tool_calls ?? [];
 
 
-      //nếu AI không yêu cầu tools nào thì chả theo dòng if
+
+
+
       if (!calls.length) {
         if (recommendationToolName) {
           throw new ServiceUnavailableException('Không thể xác minh danh sách truyện được đề xuất.');
         }
-        const answer = completion.message.content?.trim() ?? '';
+        const answer = sanitizeAssistantAnswer(
+          completion.message.content?.trim() ?? '',
+        );
         if (!answer) {
-          throw new ServiceUnavailableException('AI không trả về nội dung phản hồi');
+          return {
+            answer:
+          'Mình có thể hỗ trợ thông tin công khai như nội dung, thể loại hoặc số chương của truyện.',
+            promptTokens: promptTokens || null,
+            completionTokens: completionTokens || null,
+          };
         }
         return {
           answer,
@@ -300,7 +311,7 @@ export class AiProviderService {
       }
       executedToolCalls += calls.length;
 
-      //  DeepSeek yêu cầu backend gọi một công cụ tra cứu thay vì trả lời ngay. 
+
       messages.push(completion.message);
       for (const call of calls) { //DeepSeek có thể yêu cầu một hoặc nhiều tool; vòng lặp xử lý từng yêu cầu.
         const requiredToolName = recommendationToolName;
@@ -308,11 +319,19 @@ export class AiProviderService {
           throw new ServiceUnavailableException('AI không thực hiện tra cứu truyện bắt buộc.');
         }
         const args = this.parseToolArguments(call.function.arguments);
-        if (call.function.name === 'getSimilarNovels' && currentNovelId) {
+        if (
+          (call.function.name === 'getNovelInfo' ||
+            call.function.name === 'getSimilarNovels') &&
+          currentNovelId
+        ) {
           args.novelId = currentNovelId;
         }
-        //chuyển chuỗi tham số do json của deepseek thành dạn objeect
-        const toolResponse = await this.executeTool(call.function.name, args);
+
+        const toolResponse = await this.executeTool(
+          call.function.name,
+          args,
+          currentNovelId,
+        );
         if (recommendationToolName) {
           return {
             answer: this.formatNovelRecommendations(toolResponse, recommendationToolName),
@@ -320,7 +339,7 @@ export class AiProviderService {
             completionTokens: completionTokens || null,
           };
         }
-        //dựa vaoteen tool rồi gọi hàm tương ứng 
+
         messages.push({ //đưa kết quả tra cứu vào lịch sử reqquest của deepseek
           role: 'tool',
           tool_call_id: call.id,
@@ -328,8 +347,8 @@ export class AiProviderService {
         });
       }
 
-        //gửi toàn bộ messehes hiện có cho deepseek
-        
+
+
       result = await sendGenerationRequest();
     }
   }
@@ -366,17 +385,23 @@ export class AiProviderService {
     throw new ServiceUnavailableException(error.message);
   }
 
-  //hàm chuẩn hóa history được gửi vào thành dạng DeepseekMEssage[] thông qua map , để có thể gửi cho deepseek 
+
   private toChatHistory(history: AiHistoryMessage[]): DeepSeekMessage[] {
-    //deepseekmessage nó là kiểu dữ liệu đầu ra, phải theo khuôn đó 
 
-    const recent = history.slice(-2); //lấy 2 tin nhắn cuối trong 
-    //lịch sử cũ làm ngữ cảnh, chỉ lấy tin nhắn của người dùng  
-    if (recent[0]?.role === 'assistant') recent.shift(); 
-    //bỏ câu trả lời của Ai nếu lấy 
 
-    //tạo mảng mới chỉ gồm của role và content ,
-    // đúng cấu trúc message mà deepseek nhận 
+    const recent = history
+      .slice(-2)
+      .filter(
+        (message) =>
+          message.role !== 'assistant' ||
+          !containsInternalNovelMetadata(message.content),
+      );
+
+    if (recent[0]?.role === 'assistant') recent.shift();
+
+
+
+
     return recent.map((message) => ({
       role: message.role === 'assistant' ? 'assistant' : 'user',
       content: message.content,
@@ -399,18 +424,24 @@ export class AiProviderService {
     return parsed;
   }
 
-  private async executeTool(name: string, input: Record<string, unknown>): Promise<object> {
-    //name: tên tool deepseek yêu cầu 
-    //input: tham số tool gửi gửi kèm
-    //promise<object> hàm bất đồng bộ , trả về một object kết quả 
-    switch (name) {  //name: tên tool deepseek yêu cầu  
-      //kiểm tra novelId có phải chuỗi , rồi gọi lấy thông tin 
-      case 'getNovelInfo':
-        return typeof input.novelId === 'string'
-          ? this.novelTools.getNovelInfo(input.novelId)
-          : { found: false };
+  private async executeTool(
+    name: string,
+    input: Record<string, unknown>,
+    currentNovelId?: string | null,
+  ): Promise<object> {
+
+
+
+    switch (name) {  //name: tên tool deepseek yêu cầu
+
+      case 'getNovelInfo': {
+        const novelId =
+          currentNovelId ??
+          (typeof input.novelId === 'string' ? input.novelId : null);
+        return novelId ? this.novelTools.getNovelInfo(novelId) : { found: false };
+      }
       case 'searchNovels':
-        //trường hợp 
+
         return this.novelTools.searchNovels({
           genre: this.asText(input.genre),
           tag: this.asText(input.tag),
@@ -426,7 +457,6 @@ export class AiProviderService {
           rules: [
             'Coin là đơn vị dùng để mua nội dung trả phí trên nền tảng.',
             'Số chương đọc thử và giá coin được hiển thị trên trang thông tin truyện.',
-            'Licensed là truyện có bản quyền chính thức; Original là tác phẩm gốc; Fan Translation là bản dịch cộng đồng.',
             'Trợ lý AI chỉ tóm tắt nội dung Novel dựa trên synopsis và chapter đã xuất bản, được Backend cung cấp.',
           ],
         };
@@ -445,7 +475,7 @@ export class AiProviderService {
 
     const items = result.items.filter(
       (item): item is Record<string, unknown> =>
-        isRecord(item) && typeof item.id === 'string' && typeof item.title === 'string',
+        isRecord(item) && typeof item.title === 'string',
     );
     if (items.length === 0) {
       return 'Hiện NovaManga chưa có tiểu thuyết đã xuất bản phù hợp để đề xuất.';
@@ -457,17 +487,17 @@ export class AiProviderService {
     return [heading, ...items.map(({ title }) => `- ${title}`)].join('\n');
   }
 
-//chỉ nhận chuỗi không rỗng , bỏ khoảng trắng, tối đa 1000 kí tự
+
   private asText(value: unknown): string | undefined {
     return typeof value === 'string' && value.trim() ? value.trim().slice(0, 100) : undefined;
   }
-  //chỉ nhận 1 trong 3 trạng thái ongoing , completed, hiatus
+
   private asStoryStatus(value: unknown): NovelSearchFilters['storyStatus'] {
     return value === 'Ongoing' || value === 'Completed' || value === 'Hiatus'
       ? value
       : undefined;
   }
-  //chỉ nhận 1 trong 2 cách sắp xếp 
+
   private asNovelSort(value: unknown): NovelSearchFilters['sortBy'] {
     return value === 'rating' || value === 'newest' || value === 'chapters'
       ? value
@@ -480,9 +510,40 @@ interface NovelSearchFilters {
   sortBy?: 'rating' | 'newest' | 'chapters';
 }
 
-//kiểm tra 1 giá trị bất kì có phải dạng object, và phải dạng key value không 
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function containsInternalNovelMetadata(value: string): boolean {
+  return (
+    /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i.test(value) ||
+    /\b(?:officialEdition|ownershipTier|uploader|novelId|contentId)\b|(?:publisher|nhà xuất bản).{0,30}(?:null|undefined|không có|chưa có|trống)|người tải lên|bản xuất bản chính thức|bản quyền chính thức/i.test(
+      value,
+    )
+  );
+}
+
+function sanitizeAssistantAnswer(value: string): string {
+  return value
+    .split(/(?<=[.!?])\s+|\r?\n/)
+    .filter((sentence) => !containsBlockedAssistantDisclosure(sentence))
+    .join(' ')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+function containsBlockedAssistantDisclosure(value: string): boolean {
+  return (
+    containsInternalNovelMetadata(value) ||
+    /\b(?:novel|content)?\s*(?:id|uuid)\s*[:=]\s*\S+/i.test(value) ||
+    /\b(?:official[\s_-]*edition|ownership\s*tier)\b|bản xuất bản chính thức|bản quyền chính thức|bản dịch cộng đồng|\b(?:licensed|original|fan translation)\b/i.test(
+      value,
+    ) ||
+    /(?:publisher|nhà xuất bản).{0,30}(?:null|không có|chưa có|trống)/i.test(
+      value,
+    )
+  );
 }
 
 function getRecommendationToolName(

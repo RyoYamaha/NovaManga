@@ -58,7 +58,7 @@ export function AdminTickets() {
 
   return (
     <div className="space-y-6">
-      {/* 1. HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -83,9 +83,9 @@ export function AdminTickets() {
         </Button>
       </div>
 
-      {/* 2. CHAT CONTAINER */}
+
       <div className="flex h-[calc(100vh-10rem)] min-h-[550px] overflow-hidden rounded-2xl border border-white/10 bg-[#131b26] shadow-xl">
-        {/* Left List */}
+
         <aside className="flex w-72 shrink-0 flex-col border-r border-white/10 bg-[#0b0f17]/40 sm:w-80">
           <div className="border-b border-white/10 bg-white/[0.02] px-4 py-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -155,11 +155,11 @@ export function AdminTickets() {
           </div>
         </aside>
 
-        {/* Right Chat Area */}
+
         <section className="flex min-w-0 flex-1 flex-col">
           {selectedTicket ? (
             <>
-              {/* Chat Header */}
+
               <header className="flex items-center justify-between border-b border-white/10 bg-[#0b0f17]/40 px-6 py-3.5">
                 <div className="min-w-0">
                   <h2 className="truncate text-sm font-bold text-white sm:text-base">
@@ -182,7 +182,7 @@ export function AdminTickets() {
                 </span>
               </header>
 
-              {/* Chat Messages */}
+
               {conversationQuery.isLoading ? (
                 <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
                   Đang tải nội dung hội thoại...
@@ -247,7 +247,7 @@ export function AdminTickets() {
                     <div ref={messagesEndRef} />
                   </div>
 
-                  {/* Input Form */}
+
                   <form
                     onSubmit={handleReply}
                     className="border-t border-white/10 bg-[#0b0f17]/40 p-4"

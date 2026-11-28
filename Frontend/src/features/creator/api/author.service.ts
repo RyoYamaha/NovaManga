@@ -18,7 +18,7 @@ export const authorService = {
   },
 
   getMyTranslations: async () => (await api.get<ContentListItem[]>('/author/translations')).data,
-  
+
   getMyContents: async () => (await api.get<ContentListItem[]>('/author/content')).data,
 
   browseLicensed: async (search?: string) =>

@@ -52,7 +52,7 @@ export function UploadTranslation() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      {/* 1. HEADER */}
+
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Languages className="h-5 w-5" />
@@ -65,7 +65,7 @@ export function UploadTranslation() {
         </div>
       </div>
 
-      {/* 2. SEARCH TOOLBAR */}
+
       <div className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -77,7 +77,7 @@ export function UploadTranslation() {
         />
       </div>
 
-      {/* 3. LIST */}
+
       {list.isLoading && (
         <p className="py-16 text-center text-sm text-muted-foreground animate-pulse">
           Đang tải danh sách tác phẩm được cấp quyền...

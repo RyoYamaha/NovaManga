@@ -19,7 +19,7 @@ export class WalletService {
   }
 
   async getTransactions( userId: string, query: QueryWalletTransactionsDto) {
-    const page = query.page ?? 1; //nếu giá trị bên trái bằng null hoặc undefine thì bằng giá trị bên phải 
+    const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
     const [transactions, total] = await Promise.all([

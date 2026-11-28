@@ -27,7 +27,7 @@ export function Onboarding() {
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Lấy dữ liệu tác phẩm THẬT từ backend (ComicK / Netflix style showcase)
+
   const contentsQuery = useQuery({
     queryKey: ['onboarding-contents'],
     queryFn: async () => {
@@ -39,7 +39,7 @@ export function Onboarding() {
     },
   })
 
-  // Lấy danh sách thể loại THẬT từ backend
+
   const genresQuery = useQuery({
     queryKey: ['genres'],
     queryFn: async () => (await contentService.getGenres()).data,
@@ -96,15 +96,15 @@ export function Onboarding() {
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#0b111d] text-foreground selection:bg-primary/30 selection:text-white">
       <div className="pointer-events-none absolute inset-x-0 top-24 h-72 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.08),transparent_58%)]" />
-      {/* TOP HEADER */}
+
       <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-white/10 bg-[#1a2533] px-4 sm:px-8">
-        {/* Brand Logo */}
+
         <div className="flex items-center gap-2.5">
           <BookOpen className="h-5 w-5 text-primary" />
           <span className="text-base font-black tracking-tight text-white">NovaManga</span>
         </div>
 
-        {/* ComicK / Netflix Style Stepper Tabs */}
+
         <div className="hidden sm:flex items-center gap-2">
           {stepLabels.map((label, idx) => (
             <button
@@ -139,7 +139,7 @@ export function Onboarding() {
           {step + 1}/4
         </div>
 
-        {/* Skip action */}
+
         <Button
           variant="ghost"
           size="sm"
@@ -151,7 +151,7 @@ export function Onboarding() {
         </Button>
       </header>
 
-      {/* Progress line */}
+
       <div className="w-full bg-white/5 h-0.5">
         <div
           className="h-full bg-primary transition-all duration-300"
@@ -159,14 +159,14 @@ export function Onboarding() {
         />
       </div>
 
-      {/* MAIN CONTENT AREA */}
+
       <main className="flex-1 flex flex-col justify-center px-4 py-8 sm:px-8 lg:px-12 max-w-6xl mx-auto w-full">
-        {/* ========================================================================= */}
-        {/* STEP 1: GIỚI THIỆU WEB & KHO NỘI DUNG (Netflix / ComicK Billboard Showcase) */}
-        {/* ========================================================================= */}
+
+
+
         {step === 0 && (
           <div className="space-y-8">
-            {/* Header statement */}
+
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
                 <Sparkles className="h-3.5 w-3.5" /> Nền tảng đọc Manga & Novel trực tuyến
@@ -180,7 +180,7 @@ export function Onboarding() {
               </p>
             </div>
 
-            {/* Real Content Poster Rail (ComicK / Netflix Style) */}
+
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
                 <span className="font-semibold text-white uppercase tracking-wider text-[11px]">
@@ -209,7 +209,7 @@ export function Onboarding() {
                         </div>
                       )}
 
-                      {/* Card Overlay info */}
+
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent p-3 flex flex-col justify-end">
                         <span className="text-[10px] font-bold uppercase text-primary tracking-wider">
                           {item.type}
@@ -231,7 +231,7 @@ export function Onboarding() {
               )}
             </div>
 
-            {/* 3 Core pillars - ComicK style */}
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/5">
               <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -276,9 +276,9 @@ export function Onboarding() {
 
         {step === 2 && <OnboardingReaderStep />}
 
-        {/* ========================================================================= */}
-        {/* STEP 4: CÁ NHÂN HÓA NGUỒN CẤP THEO THỂ LOẠI (Dữ liệu thật từ Backend API) */}
-        {/* ========================================================================= */}
+
+
+
         {step === 3 && (
           <GenreSelectionStep
             genres={genresQuery.data}
@@ -292,7 +292,7 @@ export function Onboarding() {
         )}
       </main>
 
-      {/* FOOTER ACTION BAR */}
+
       <footer className="sticky bottom-0 z-30 flex h-16 w-full items-center justify-between border-t border-white/10 bg-[#1a2533] px-4 sm:px-8">
         <div>
           {step > 0 ? (

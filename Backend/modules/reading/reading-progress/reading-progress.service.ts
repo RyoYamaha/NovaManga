@@ -71,7 +71,7 @@ export class ReadingProgressService{
             orderBy: {lastReadAt: 'desc'}
         });
     }
-    
+
     async removeProgress (userId: string, contentId: string){
         const progress = await this.prisma.readingProgress.findUnique({
             where: {userId_contentId: {userId, contentId}}

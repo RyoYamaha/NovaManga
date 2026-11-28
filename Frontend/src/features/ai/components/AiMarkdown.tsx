@@ -5,11 +5,11 @@ interface Props {
   className?: string
 }
 
-/**
- * Format inline markdown tokens: **bold**, *italic*, `code`, and plain text.
- */
+
+
+
 function renderInline(text: string): ReactNode[] {
-  // Regex to split by bold (**text**), italic (*text*), inline code (`code`)
+
   const regex = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g
   const parts = text.split(regex)
 
@@ -42,10 +42,10 @@ function renderInline(text: string): ReactNode[] {
   })
 }
 
-/**
- * Lightweight, safe Markdown renderer for AI assistant responses.
- * Formats headers, lists, blockquotes, paragraphs, and inline styles without heavy external dependencies.
- */
+
+
+
+
 export function AiMarkdown({ content, className = '' }: Props) {
   const lines = content.split('\n')
   const blocks: ReactNode[] = []
@@ -78,13 +78,13 @@ export function AiMarkdown({ content, className = '' }: Props) {
     const rawLine = lines[i]
     const trimmed = rawLine.trim()
 
-    // Empty line
+
     if (!trimmed) {
       flushList()
       continue
     }
 
-    // Unordered list item: - item or * item
+
     const ulMatch = trimmed.match(/^[-*]\s+(.*)$/)
     if (ulMatch) {
       if (currentList && currentList.type !== 'ul') flushList()
@@ -93,7 +93,7 @@ export function AiMarkdown({ content, className = '' }: Props) {
       continue
     }
 
-    // Ordered list item: 1. item
+
     const olMatch = trimmed.match(/^\d+\.\s+(.*)$/)
     if (olMatch) {
       if (currentList && currentList.type !== 'ol') flushList()
@@ -102,10 +102,10 @@ export function AiMarkdown({ content, className = '' }: Props) {
       continue
     }
 
-    // If we were inside a list, flush it
+
     flushList()
 
-    // Headers: ###, ##, #
+
     if (trimmed.startsWith('### ')) {
       blocks.push(
         <h4 key={`h4-${blocks.length}`} className="mt-3.5 mb-1.5 text-sm font-bold text-primary">
@@ -131,7 +131,7 @@ export function AiMarkdown({ content, className = '' }: Props) {
       continue
     }
 
-    // Blockquote: > text
+
     if (trimmed.startsWith('>')) {
       blocks.push(
         <blockquote
@@ -144,7 +144,7 @@ export function AiMarkdown({ content, className = '' }: Props) {
       continue
     }
 
-    // Regular paragraph
+
     blocks.push(
       <p key={`p-${blocks.length}`} className="my-1.5 text-sm leading-relaxed text-slate-200">
         {renderInline(trimmed)}

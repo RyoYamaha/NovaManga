@@ -76,7 +76,7 @@ export function ContentDetail() {
 
   return (
     <div className="space-y-6 max-w-[1200px] mx-auto pb-16">
-      {/* Back button */}
+
       <div>
         <Link to={returnTo}>
           <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
@@ -85,7 +85,7 @@ export function ContentDetail() {
         </Link>
       </div>
 
-      {/* Hero Header Card */}
+
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#131b26] p-6 shadow-sm md:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center">
           <div className="relative h-48 w-36 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0b0f17] shadow-md">
@@ -136,9 +136,9 @@ export function ContentDetail() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left Column (Details + Moderation Decision) */}
+
         <div className="space-y-6 lg:col-span-2">
-          {/* Moderation Actions Box (If Pending) */}
+
           {isPending && (
             <div className="overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-b from-[#182332] to-[#131b26] p-6 shadow-md md:p-7">
               <div className="flex items-center gap-2.5 text-amber-400 mb-3">
@@ -205,7 +205,7 @@ export function ContentDetail() {
             </div>
           )}
 
-          {/* Basic Story Information */}
+
           <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 md:p-7 space-y-6">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
               <FileText className="w-4 h-4 text-primary" /> Thông tin cơ bản
@@ -262,7 +262,7 @@ export function ContentDetail() {
             </div>
           </div>
 
-          {/* Legal / Copyright Information */}
+
           <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 md:p-7 space-y-6">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-primary" /> Bản quyền & Quyền phát hành
@@ -300,7 +300,7 @@ export function ContentDetail() {
           </div>
         </div>
 
-        {/* Right Column (Chapters list) */}
+
         <div className="space-y-6">
           <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 space-y-4">
             <div className="flex items-center justify-between">

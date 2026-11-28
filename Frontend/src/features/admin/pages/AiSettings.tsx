@@ -123,7 +123,7 @@ export function AiSettings() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
-      {/* Header */}
+
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
@@ -144,7 +144,7 @@ export function AiSettings() {
         </Button>
       </header>
 
-      {/* Success Notification */}
+
       {successMessage && (
         <div
           role="status"
@@ -155,7 +155,7 @@ export function AiSettings() {
         </div>
       )}
 
-      {/* Error Notification */}
+
       {(settingsQuery.isError ||
         statsQuery.isError ||
         usersQuery.isError ||
@@ -180,7 +180,7 @@ export function AiSettings() {
 
       <AiUsageSummary enabled={settingsQuery.data?.enabled} stats={statsQuery.data} />
 
-      {/* 2. Cấu hình vận hành */}
+
       <form
         onSubmit={submitSettings}
         className="space-y-6 rounded-3xl border border-white/10 bg-[#121924]/80 p-6 shadow-xl backdrop-blur-xl"
@@ -196,7 +196,7 @@ export function AiSettings() {
           <p className="text-sm text-muted-foreground">Đang tải cấu hình hiện tại...</p>
         ) : (
           <>
-            {/* Toggle Switch */}
+
             <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
               <div>
                 <span className="block font-semibold text-white">
@@ -219,7 +219,7 @@ export function AiSettings() {
               </label>
             </div>
 
-            {/* Daily limit & presets */}
+
             <div className="space-y-2">
               <label className="block text-sm font-medium text-white">
                 Hạn mức câu hỏi mỗi người dùng / ngày
@@ -241,7 +241,7 @@ export function AiSettings() {
                 />
                 <span className="text-xs text-muted-foreground">câu hỏi/ngày</span>
 
-                {/* Quick Presets */}
+
                 <div className="flex items-center gap-1.5 ml-2">
                   <span className="text-xs text-muted-foreground mr-1">Gợi ý nhanh:</span>
                   {LIMIT_PRESETS.map((limit) => (

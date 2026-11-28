@@ -103,7 +103,7 @@ export function GenrePreferences() {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-5 px-3 py-5 sm:px-6">
-      {/* 0. BREADCRUMB */}
+
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-400">
         <Link to="/" className="flex items-center gap-1 transition-colors hover:text-white">
           <Home className="h-3.5 w-3.5" />
@@ -115,7 +115,7 @@ export function GenrePreferences() {
         <span className="font-semibold text-primary">Sở thích thể loại</span>
       </nav>
 
-      {/* 1. HERO HEADER CARD */}
+
       <section className="rounded-xl border border-white/10 bg-[#202d3d] p-5 sm:p-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2 max-w-xl">
@@ -131,7 +131,7 @@ export function GenrePreferences() {
             </p>
           </div>
 
-          {/* Hộp đếm & Thanh tiến trình 5 nấc */}
+
           <div className="flex min-w-[220px] flex-col gap-2 rounded-lg border border-white/10 bg-[#1a2533] p-4">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-400 font-medium">Tiến độ lựa chọn</span>
@@ -140,7 +140,7 @@ export function GenrePreferences() {
               </span>
             </div>
 
-            {/* Thanh tiến trình 5 đoạn trực quan */}
+
             <div className="flex items-center gap-1.5 py-1">
               {[1, 2, 3, 4, 5].map((index) => {
                 const isFilled = index <= count
@@ -160,7 +160,7 @@ export function GenrePreferences() {
               })}
             </div>
 
-            {/* Chỉ báo trạng thái ngắn gọn */}
+
             <div className="text-[11px] text-slate-400 flex items-center justify-between">
               <span>Tối thiểu 3</span>
               <span>Tối đa 5</span>
@@ -169,7 +169,7 @@ export function GenrePreferences() {
         </div>
       </section>
 
-      {/* 2. LOADING / ERROR STATES */}
+
       {(genresQuery.isLoading || preferencesQuery.isLoading) && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-[#202d3d] p-12 text-slate-400">
           <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
@@ -197,7 +197,7 @@ export function GenrePreferences() {
         </div>
       )}
 
-      {/* 3. LƯỚI THỂ LOẠI TRỰC QUAN */}
+
       {genresQuery.data && preferencesQuery.data && (
         <>
           <GenrePreferenceGrid
@@ -207,10 +207,10 @@ export function GenrePreferences() {
             onToggleGenre={toggleGenre}
           />
 
-          {/* 4. THANH ĐIỀU KHIỂN & LƯU (ACTION FOOTER) */}
+
           <div className="sticky bottom-3 z-20 rounded-xl border border-white/15 bg-[#202d3d] p-4 sm:p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              {/* Bên trái: Thông điệp trạng thái */}
+
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   {isSatisfied ? (
@@ -256,7 +256,7 @@ export function GenrePreferences() {
                 )}
               </div>
 
-              {/* Bên phải: Nút Lưu sở thích */}
+
               <div className="flex items-center gap-3 shrink-0">
                 <Button
                   onClick={() => void savePreferences()}

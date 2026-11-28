@@ -31,7 +31,7 @@ export function ContentDetail() {
   const user = useAuthStore((state) => state.user)
   const { id } = useParams<{ id: string }>()
 
-  // 1. Tải chi tiết tác phẩm
+
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['content', id],
     enabled: !!id,
@@ -39,7 +39,7 @@ export function ContentDetail() {
     queryFn: async () => (await contentService.getDetail(id!)).data,
   })
 
-  // 2. Lấy tiến độ đọc (Lịch sử đọc)
+
   const progressQuery = useQuery({
     queryKey: ['reading-progress', id],
     enabled: !!user && !!id,
@@ -52,17 +52,17 @@ export function ContentDetail() {
     queryFn: async () => (await contentService.getSimilar(id!)).data,
   })
 
-  // 4. Lọc & sắp xếp chương
+
   const publishedChapters = useMemo(() => {
     return (data?.chapters || []).filter((c) => c.moderationStatus === 'Published')
   }, [data?.chapters])
 
-  // Chương đầu tiên và chương mới nhất
+
   const firstChapter = useMemo(() => {
     return publishedChapters.slice().sort((a, b) => a.number - b.number)[0]
   }, [publishedChapters])
 
-  // Tiến độ đọc
+
   const completedChapterIds = useMemo(() => {
     return new Set(progressQuery.data?.completedChapterIds ?? [])
   }, [progressQuery.data?.completedChapterIds])
@@ -95,10 +95,10 @@ export function ContentDetail() {
     <div className="mx-auto max-w-6xl space-y-8 px-3 pb-16 pt-2 sm:px-6">
       <ContentDetailBreadcrumb contentType={data.type} title={data.title} />
 
-      {/* 1. CONTENT OVERVIEW */}
+
       <section className="overflow-hidden rounded-xl border border-white/10 bg-[#202d3d]">
         <div className="flex flex-col gap-6 p-4 sm:p-6 md:flex-row md:items-start md:gap-7">
-          {/* Cover Image Frame */}
+
           <div className="relative mx-auto aspect-[2/3] w-44 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#1a2533] sm:w-52 md:mx-0">
             {data.coverImageUrl ? (
               <img
@@ -113,7 +113,7 @@ export function ContentDetail() {
               </div>
             )}
 
-            {/* Badges on Cover Image */}
+
             <div className="absolute left-2.5 top-2.5 z-10 flex flex-col gap-1.5 items-start">
               <span
                 className={`rounded-lg px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider shadow-lg backdrop-blur-md ${
@@ -126,7 +126,7 @@ export function ContentDetail() {
               </span>
             </div>
 
-            {/* Status dot on Cover bottom */}
+
             <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-full border border-black/40 bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-slate-200 backdrop-blur-md">
               <span
                 className={`h-2 w-2 rounded-full ${
@@ -139,9 +139,9 @@ export function ContentDetail() {
             </div>
           </div>
 
-          {/* Details & Actions */}
+
           <div className="min-w-0 flex-1 space-y-4">
-            {/* Top Badges Row */}
+
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold ${
@@ -189,12 +189,12 @@ export function ContentDetail() {
 
             </div>
 
-            {/* Work Title */}
+
             <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl lg:text-5xl drop-shadow-sm leading-tight">
               {data.title}
             </h1>
 
-            {/* Author / Publisher / Date Meta Bar */}
+
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-300">
               <div className="flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 border border-white/5">
                 <User className="h-3.5 w-3.5 text-primary" />
@@ -222,7 +222,7 @@ export function ContentDetail() {
               )}
             </div>
 
-            {/* Community Translation Backlink */}
+
             {data.parentContent && (
               <div className="flex items-center gap-2 rounded-xl border border-sky-500/20 bg-sky-950/30 p-3 text-xs text-sky-200 backdrop-blur-sm">
                 <ExternalLink className="h-4 w-4 shrink-0 text-sky-400" />
@@ -238,7 +238,7 @@ export function ContentDetail() {
               </div>
             )}
 
-            {/* Genres & Tags */}
+
             <div className="flex flex-wrap gap-1.5 pt-1">
               {(data.genres || []).map(({ genre }) => (
                 <span
@@ -259,7 +259,7 @@ export function ContentDetail() {
               ))}
             </div>
 
-            {/* Rating Stars & Social Actions */}
+
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <RatingStars contentId={data.id} />
               <ContentActions contentId={data.id} />
@@ -275,7 +275,7 @@ export function ContentDetail() {
         </div>
       </section>
 
-      {/* MODAL BÁO CÁO VI PHẠM */}
+
       <ReportModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
@@ -283,9 +283,9 @@ export function ContentDetail() {
         targetId={data.id}
       />
 
-      {/* 2. BODY CONTENT (2-COLUMN MODERN LAYOUT) */}
+
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* === MAIN COLUMN (8 COLS) === */}
+
         <ContentDetailMainColumn
           content={data}
           isReader={user?.role === 'Reader'}
@@ -294,7 +294,7 @@ export function ContentDetail() {
           lastChapterId={lastChapterId}
         />
 
-        {/* === SIDEBAR COLUMN (4 COLS) === */}
+
         <ContentInformationSidebar
           content={data}
         />

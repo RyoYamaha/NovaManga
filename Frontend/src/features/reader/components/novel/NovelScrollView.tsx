@@ -43,13 +43,13 @@ export function NovelScrollView({
   const lineHeight = LINE_SPACING_VALUES[lineSpacing]
   const widthClass = CONTENT_WIDTH_CLASSES[contentWidth]
 
-  // Calculate reading stats
+
   const { wordCount, readingMinutes, paragraphs } = useMemo(() => {
     const normalizedText = text.normalize('NFC')
     const rawParagraphs = normalizedText.split(/\r?\n/).filter((p) => p.trim().length > 0)
     const words = normalizedText.trim().split(/\s+/).filter(Boolean)
     const count = words.length
-    const minutes = Math.max(1, Math.ceil(count / 220)) // 220 words per minute average
+    const minutes = Math.max(1, Math.ceil(count / 220))
     return {
       wordCount: count,
       readingMinutes: minutes,
@@ -57,7 +57,7 @@ export function NovelScrollView({
     }
   }, [text])
 
-  // Trigger completion when scrolling near bottom
+
   useEffect(() => {
     const endEl = endRef.current
     if (!endEl || !onReachEnd) return
@@ -85,7 +85,7 @@ export function NovelScrollView({
       }}
     >
       <div className={`mx-auto ${widthClass}`}>
-        {/* Novel & Chapter Header Info */}
+
         <header className="mb-10 pb-6 border-b" style={{ borderColor: currentTheme.border }}>
           {bookTitle && (
             <div className="text-xs font-semibold uppercase tracking-wider mb-2 opacity-60">
@@ -110,7 +110,7 @@ export function NovelScrollView({
           </div>
         </header>
 
-        {/* Novel Text Body */}
+
         <article
           className="novel-scroll-article space-y-5 text-left"
           style={{
@@ -136,10 +136,10 @@ export function NovelScrollView({
           )}
         </article>
 
-        {/* Chapter End Sentinel */}
+
         <div ref={endRef} className="h-6 w-full" />
 
-        {/* Bottom Navigation */}
+
         <footer
           className="mt-14 pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4"
           style={{ borderColor: currentTheme.border }}

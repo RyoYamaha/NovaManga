@@ -33,7 +33,7 @@ export const chapterService = {
   getMangaPages: async (chapterId: string) =>
     (await api.get(`/manga/chapters/${chapterId}/pages`)).data,
 
-  // Dùng khi tác giả đang edit — không bị chặn khi chapter đang PendingReview
+
   getMangaPagesForAuthor: async (chapterId: string) =>
     (await api.get(`/manga/chapters/${chapterId}/pages/author`)).data,
 

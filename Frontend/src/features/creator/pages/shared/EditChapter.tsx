@@ -25,10 +25,10 @@ interface Props {
   role?: 'author' | 'publisher'
 }
 
-/**
- * Unified EditChapter Component for Authors and Publishers.
- * Handles page reordering, deleting pages, adding new pages, and editing novel chapter text.
- */
+
+
+
+
 export function SharedEditChapter({ role }: Props) {
   const { id, chapterId } = useParams<{ id: string; chapterId: string }>()
   const navigate = useNavigate()
@@ -43,11 +43,11 @@ export function SharedEditChapter({ role }: Props) {
   const [deletedPageIds, setDeletedPageIds] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [saveSuccess, setSaveSuccess] = useState(false)
-  
+
   const [draggedItemIndex, setDraggedItemIndex] = useState<number | null>(null)
   const [dragOverItemIndex, setDragOverItemIndex] = useState<number | null>(null)
 
-  // Fetch content info
+
   const content = useQuery({
     queryKey: ['content', id],
     queryFn: async () =>
@@ -57,14 +57,14 @@ export function SharedEditChapter({ role }: Props) {
     enabled: !!id,
   })
 
-  // Fetch existing chapter pages (works even when PendingReview)
+
   const chapterPagesQuery = useQuery({
     queryKey: ['chapter-pages-author', chapterId],
     queryFn: async () => await chapterService.getMangaPagesForAuthor(chapterId!),
     enabled: !!chapterId && content.data?.type === 'Manga',
   })
 
-  // Fetch novel text (works even when PendingReview)
+
   const novelChapterQuery = useQuery({
     queryKey: ['novel-chapter-text-author', chapterId],
     queryFn: async () => await chapterService.getNovelChapterTextForAuthor(chapterId!),
@@ -85,7 +85,7 @@ export function SharedEditChapter({ role }: Props) {
     register,
     handleSubmit,
     formState: { isSubmitting },
-  } = useForm<FormValues>({ 
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     values: {
       title: currentChapter?.title || '',
@@ -111,7 +111,7 @@ export function SharedEditChapter({ role }: Props) {
       file,
       url: URL.createObjectURL(file),
     }))
-    
+
     setItems((prev) => [...(prev ?? existingItems), ...newItems])
   }
 
@@ -174,18 +174,18 @@ export function SharedEditChapter({ role }: Props) {
       })
       if (!confirmed) return
     }
-    
+
     try {
-      // 1. Update chapter metadata (sets PendingApproval)
+
       await chapterService.update(type, chapterId, { title: v.title })
 
       if (type === 'Manga') {
-        // 2. Remove deleted pages
+
         if (deletedPageIds.length > 0) {
           await Promise.all(deletedPageIds.map(pageId => chapterService.deleteMangaPage(chapterId, pageId)))
         }
 
-        // 3. Upload new pages
+
         const newItems = items.filter((item): item is Extract<MangaPageItem, { type: 'new' }> => item.type === 'new')
         let createdPages: any[] = []
         if (newItems.length > 0) {
@@ -193,14 +193,14 @@ export function SharedEditChapter({ role }: Props) {
           createdPages = await chapterService.uploadMangaPages(chapterId, files)
         }
 
-        // 4. Map final IDs for reordering
+
         const finalPageIds = items.map(item => {
           if (item.type === 'existing') return item.id
           const newIndex = newItems.findIndex(ni => ni.id === item.id)
           return createdPages[newIndex].id
         })
 
-        // 5. Call Reorder
+
         await chapterService.reorderMangaPages(chapterId, finalPageIds)
       } else {
         if (v.textBody !== novelChapterQuery.data?.textBody) {
@@ -222,7 +222,7 @@ export function SharedEditChapter({ role }: Props) {
     }
   }
 
-  // Success view
+
   if (saveSuccess) {
     return (
       <div className="mx-auto max-w-lg py-20 flex flex-col items-center gap-6 text-center">
@@ -264,7 +264,7 @@ export function SharedEditChapter({ role }: Props) {
 
       <div className="bg-card rounded-xl border border-border shadow-sm p-8">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-10" noValidate>
-          
+
           <div className="space-y-4">
             <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Chapter Information</h2>
             <div className="flex gap-6">
@@ -275,11 +275,11 @@ export function SharedEditChapter({ role }: Props) {
 
               <div className="space-y-2 flex-1">
                 <Label htmlFor="title" className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Chapter Title</Label>
-                <Input 
-                  id="title" 
-                  placeholder="Enter chapter name" 
+                <Input
+                  id="title"
+                  placeholder="Enter chapter name"
                   className="bg-transparent border-border"
-                  {...register('title')} 
+                  {...register('title')}
                 />
               </div>
             </div>

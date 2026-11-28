@@ -186,7 +186,7 @@ export function Users() {
 
   const isSaving = updateUserMutation.isPending
 
-  // Thống kê nhanh
+
   const readerCount = users.filter((u) => u.role === 'Reader').length
   const authorCount = users.filter((u) => u.role === 'Author').length
   const publisherCount = users.filter((u) => u.role === 'Publisher').length
@@ -194,7 +194,7 @@ export function Users() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* 1. HEADER SECTION */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
@@ -219,7 +219,7 @@ export function Users() {
         </Button>
       </div>
 
-      {/* 2. STATS CARDS */}
+
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
         <div className="rounded-2xl border border-white/10 bg-[#161e29]/90 p-4 backdrop-blur-xl shadow-lg">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
@@ -260,7 +260,7 @@ export function Users() {
         </div>
       </div>
 
-      {/* 3. MODAL / KHUNG CHỈNH SỬA NGƯỜI DÙNG */}
+
       {editingUserId && (
         <UserEditForm
           form={form}
@@ -272,7 +272,7 @@ export function Users() {
         />
       )}
 
-      {/* 4. TOOLBAR TÌM KIẾM & BỘ LỌC */}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -289,7 +289,7 @@ export function Users() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Lọc Vai trò */}
+
           <select
             value={roleFilter}
             onChange={(e) => {
@@ -306,7 +306,7 @@ export function Users() {
             <option value="Admin">Quản trị viên (Admin)</option>
           </select>
 
-          {/* Lọc Trạng thái */}
+
           <select
             value={statusFilter}
             onChange={(e) => {

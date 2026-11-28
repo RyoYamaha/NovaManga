@@ -89,7 +89,7 @@ export function ReportModal({ targetType, targetId, isOpen, onClose }: ReportMod
             >
               {reportMutation.isPending ? 'Đang gửi...' : 'Gửi báo cáo'}
             </Button>
-            
+
             {reportMutation.isError && (
               <p className="text-sm text-destructive text-center mt-2">
                 Có lỗi xảy ra, vui lòng thử lại!

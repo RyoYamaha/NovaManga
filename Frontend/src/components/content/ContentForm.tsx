@@ -37,7 +37,7 @@ type FormValues = z.infer<typeof schema>
 
 interface Props {
   type: ContentType
-  parentContentId?: string // có giá trị => tạo bản dịch
+  parentContentId?: string
   targetRole?: 'author' | 'publisher'
 }
 
@@ -64,7 +64,7 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
     handleSubmit,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ 
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       pricingType: 'free',
@@ -111,11 +111,11 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
       )
       return
     }
-    
+
     let coverUrl: string | undefined = undefined
     if (coverFile) {
       try {
-        const res = isPublisher 
+        const res = isPublisher
           ? await publisherService.uploadCover(coverFile)
           : await authorService.uploadCover(coverFile)
         coverUrl = res.url
@@ -124,7 +124,7 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
         return
       }
     }
-    
+
     const dto = {
       title: v.title,
       type,
@@ -134,7 +134,7 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
         parentContentId || v.pricingType === 'free' ? 'whole' : v.purchaseMode,
       priceCoins: parentContentId || v.pricingType === 'free' ? 0 : v.priceCoins,
       freeChapters: parentContentId ? 0 : v.freeChapters,
-      allowCommunityTranslation: isPublisher 
+      allowCommunityTranslation: isPublisher
         ? (v.pricingType === 'free' && v.allowCommunityTranslation)
         : false,
       coverImageUrl: coverUrl,
@@ -230,7 +230,7 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
 
       <div className="space-y-6 pt-4 border-t border-border/50">
         <h3 className="text-sm font-bold tracking-wider text-muted-foreground uppercase">Genre & Tags</h3>
-        
+
         <div className="space-y-1.5">
           <Label>Genre <span className="text-destructive">*</span></Label>
           <Controller
@@ -268,11 +268,11 @@ export function ContentForm({ type, parentContentId, targetRole }: Props) {
 
       <div className="space-y-1.5">
         <Label htmlFor="coverImage">Ảnh bìa (tuỳ chọn)</Label>
-        <Input 
-          id="coverImage" 
-          type="file" 
-          accept="image/*" 
-          onChange={(e) => setCoverFile(e.target.files?.[0] || null)} 
+        <Input
+          id="coverImage"
+          type="file"
+          accept="image/*"
+          onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
         />
         {coverFile && <p className="text-xs text-muted-foreground">Đã chọn: {coverFile.name}</p>}
       </div>

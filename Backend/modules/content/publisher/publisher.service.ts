@@ -19,7 +19,7 @@ export class PublisherService {
     private readonly cloudinary: CloudinaryService,
   ) { }
 
-  //Đăng ký publisher 
+
 
   async register(userId: string, dto: RegisterPublisherDto, file: Express.Multer.File) {
     const existing = await this.prisma.publisher.findUnique({ where: { userId } });
@@ -74,7 +74,7 @@ export class PublisherService {
     return Boolean(validateSignature && validateSignature(file.buffer));
   }
 
-  //tìm profile publisher 
+
 
   async getMyPublisherProfile(userId: string) {
     const publisher = await this.prisma.publisher.findUnique({ where: { userId } });
@@ -82,11 +82,11 @@ export class PublisherService {
     return publisher;
   }
 
-  //tạo content cho publisher 
+
 
   async createContent(userId: string, dto: CreatePublisherContentDto) {
     const publisher = await this.getVerifiedPublisher(userId);
-    return this.contentService.createContent( // đẩy content của id publisher đó 
+    return this.contentService.createContent( // đẩy content của id publisher đó
       dto,
       userId,
       OwnershipTier.Licensed,
@@ -94,10 +94,10 @@ export class PublisherService {
     );
   }
 
-  //dựa vào userid của publisher, lấu ra những content tương ứng với publisher đó 
+
   async getMyContents(userId: string) {
     const publisher = await this.getVerifiedPublisher(userId);
-    return this.prisma.content.findMany({ //tìm content với điều kiện gắn với id của publisher và sắp xếp theo thứ tự giảm dần 
+    return this.prisma.content.findMany({ //tìm content với điều kiện gắn với id của publisher và sắp xếp theo thứ tự giảm dần
       where: { publisherId: publisher.id },
       include: {
         genres: { include: { genre: true } },
@@ -193,7 +193,7 @@ export class PublisherService {
     });
   }
 
-  // Xem chi tiết truyện của publisher (kèm tất cả các chương kể cả PendingReview)
+
   async getPublisherContentDetail(userId: string, contentId: string) {
     const publisher = await this.getVerifiedPublisher(userId);
     const content = await this.prisma.content.findUnique({
@@ -344,9 +344,9 @@ export class PublisherService {
     });
   }
 
-  // Chỉnh sửa truyện của Publisher
+
   async updateContent(userId: string, contentId: string, dto: UpdateContentDto) {
-    // Tạm thời xác thực quyền sở hữu
+
     await this.getPublisherContentDetail(userId, contentId);
     return this.contentService.updateContent(contentId, userId, dto);
   }
@@ -361,30 +361,30 @@ export class PublisherService {
     return this.contentService.deleteOwnedContent(contentId, userId);
   }
 
-  // Upload ảnh bìa cho truyện
+
   async uploadCoverImage(file: Express.Multer.File) {
     const result = await this.cloudinary.uploadImage(file.buffer, 'covers');
     return { url: result };
   }
 
-  //gửi lại content cho bên admin khi bị từ chối 
+
 
   async resubmitContent(userId: string, contentId: string) {
     return this.contentService.resubmit(contentId, userId);
   }
 
-  //xác nhận publisher có tồn tại không 
+
   private async getVerifiedPublisher(userId: string) {
     const publisher = await this.prisma.publisher.findUnique({ where: { userId } });
-    //tìm publisher xem có không
+
     if (!publisher) throw new NotFoundException('Chưa đăng ký Publisher');
     if (publisher.verificationStatus !== 'Approved') {
       throw new ForbiddenException('Publisher chưa được Admin xác minh, chưa thể đăng Content');
     }
-    return publisher; //trả lại publisher để các function có thể sử dụng 
+    return publisher;
   }
 
-  //hàm (method) dùng để admin update vertification của publisher 
+
   async approveVerification(publisherId: string) {
     const publisher = await this.prisma.publisher.update({
       where: { id: publisherId },
@@ -397,7 +397,7 @@ export class PublisherService {
     );
     return publisher;
   }
-  // tương tự 
+
   async rejectVerification(publisherId: string) {
     const publisher = await this.prisma.publisher.update({
       where: { id: publisherId },

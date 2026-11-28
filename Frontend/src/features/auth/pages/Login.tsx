@@ -15,11 +15,11 @@ import { Label } from '@/components/ui/label'
 
 import type { LoginDto, User } from '@/features/auth/types/auth'
 
-// ==========================================
-// 1. ĐỊNH NGHĨA KHUÔN KIỂM TRA DỮ LIỆU (VALIDATION)
-// ==========================================
-// Sử dụng Zod để bắt buộc user phải nhập đúng định dạng.
-// Nếu user để trống, thư viện sẽ tự động hiện thông báo lỗi tương ứng.
+
+
+
+
+
 const schema = z.object({
   usernameOrEmail: z.string().trim().min(1, 'Nhập tên đăng nhập hoặc email'),
   password: z.string().min(1, 'Nhập mật khẩu'),
@@ -27,37 +27,37 @@ const schema = z.object({
 
 export function Login() {
   const navigate = useNavigate()
-  
-  // ==========================================
-  // 2. KẾT NỐI VỚI STATE GLOBAL (ZUSTAND STORE)
-  // ==========================================
-  // Lấy hàm setAuth để lưu token sau khi đăng nhập thành công
-  // Lấy user để biết hiện tại đã đăng nhập chưa
+
+
+
+
+
+
   const setAuth = useAuthStore((s) => s.setAuth)
   const setAccessToken = useAuthStore((s) => s.setAccessToken)
   const clearAuth = useAuthStore((s) => s.clearAuth)
   const user = useAuthStore((s) => s.user)
   const [serverError, setServerError] = useState<string | null>(null)
 
-  // Khởi tạo thư viện quản lý form (react-hook-form) tích hợp chung với Zod
+
   const { register, handleSubmit,formState: { errors, isSubmitting }} = useForm<LoginDto>({ resolver: zodResolver(schema) })
 
   if (user) return <Navigate to={getRoleHomePath(user)} replace />
 
-  // ==========================================
-  // 4. XỬ LÝ KHI USER BẤM "ĐĂNG NHẬP"
-  // ==========================================
+
+
+
   const onSubmit = async (values: LoginDto) => {
     setServerError(null)
     try {
-      // 4.1. Gửi dữ liệu (username, password) lên Backend
+
       const { data } = await authService.login(values)
-      
-      // 4.2. Giải mã trực tiếp accessToken lấy từ Backend trả về
-      // Mục đích: Ép ra được `username`, `role`, `sub` (tức là id) mà không cần gọi API lần 2
+
+
+
       const payload = decodeJwtPayload(data.accessToken)
-      
-      // 4.3. Lưu vào Global State (Zustand sẽ tự động lưu vào LocalStorage luôn)
+
+
       setAccessToken(data.accessToken)
       let profile: User
       try {
@@ -75,7 +75,7 @@ export function Login() {
       setAuth(data.accessToken, data.refreshToken, authenticatedUser)
       navigate(getRoleHomePath(authenticatedUser), { replace: true })
     } catch (err) {
-      // Bắt lỗi từ Backend (Sai pass, khóa tài khoản...)
+
       const status = isAxiosError(err) ? err.response?.status : undefined
       const responseData = isAxiosError(err) ? err.response?.data : undefined
       const errorCode =
@@ -92,9 +92,9 @@ export function Login() {
     }
   }
 
-  // ==========================================
-  // 5. HIỂN THỊ GIAO DIỆN (UI)
-  // ==========================================
+
+
+
   return (
     <div className="mx-auto w-full max-w-md space-y-6 rounded-2xl border border-border/70 bg-card p-6 shadow-lg shadow-black/[0.04] sm:p-8">
       <div className="space-y-2 text-center">
@@ -105,7 +105,7 @@ export function Login() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
 
 
-        {/* Trường nhập Username / Email */}
+
         <div className="space-y-2">
           <Label htmlFor="usernameOrEmail" className="text-sm font-medium">Tên đăng nhập hoặc email</Label>
           <div className="relative">
@@ -122,8 +122,8 @@ export function Login() {
             <p className="text-xs text-destructive">{errors.usernameOrEmail.message}</p>
           )}
         </div>
-        
-        {/* Trường nhập Mật khẩu */}
+
+
         <div className="space-y-2">
           <Label htmlFor="password" className="text-sm font-medium">Mật khẩu</Label>
           <div className="relative">
@@ -139,21 +139,21 @@ export function Login() {
           </div>
           {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
         </div>
-        
-        {/* Hiển thị lỗi từ Backend */}
+
+
         {serverError && (
           <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
             {serverError}
           </p>
         )}
-        
-        {/* Nút Submit (Tự động mờ đi khi đang tải) */}
+
+
         <Button type="submit" className="h-11 w-full rounded-lg text-base font-semibold" disabled={isSubmitting}>
           {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </Button>
       </form>
-      
-      {/* Nút Đăng ký nếu chưa có tài khoản */}
+
+
       <p className="text-center text-sm text-muted-foreground">
         Chưa có tài khoản?{' '}
         <Link to="/register" className="font-semibold text-primary underline-offset-4 hover:underline">

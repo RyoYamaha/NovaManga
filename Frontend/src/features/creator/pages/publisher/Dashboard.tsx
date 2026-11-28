@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
   Plus,
+  BookOpen,
   ChartNoAxesCombined,
   Library,
   CheckCircle2,
@@ -24,7 +25,7 @@ export function PublisherDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      {/* 1. HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -51,6 +52,18 @@ export function PublisherDashboard() {
             </Link>
           </Button>
 
+          <Button asChild size="sm" variant="outline" className="rounded-xl border-white/10">
+            <Link to="/publisher/upload/manga">
+              <BookOpen className="mr-1.5 h-4 w-4 text-primary" /> Đăng Manga
+            </Link>
+          </Button>
+
+          <Button asChild size="sm" variant="outline" className="rounded-xl border-white/10">
+            <Link to="/publisher/upload/novel">
+              <BookOpen className="mr-1.5 h-4 w-4 text-primary" /> Đăng Novel
+            </Link>
+          </Button>
+
           <Button asChild size="sm" className="rounded-xl font-semibold shadow-md shadow-primary/20">
             <Link to="/publisher/create">
               <Plus className="mr-1.5 h-4 w-4" /> Xuất bản truyện mới
@@ -59,7 +72,7 @@ export function PublisherDashboard() {
         </div>
       </div>
 
-      {/* 2. STATS CARDS */}
+
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <div className="rounded-2xl border border-white/10 bg-[#131b26] p-5 shadow-sm">
           <p className="text-xs font-semibold text-muted-foreground">Tổng số tác phẩm</p>

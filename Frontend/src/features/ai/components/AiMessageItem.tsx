@@ -34,7 +34,7 @@ export function AiMessageItem({ message }: Props) {
 
   return (
     <div className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
-      {/* Avatar */}
+
       <div
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
           isUser
@@ -45,7 +45,7 @@ export function AiMessageItem({ message }: Props) {
         {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
       </div>
 
-      {/* Bubble */}
+
       <div
         className={`group relative max-w-[85%] rounded-xl px-4 py-3 sm:max-w-[75%] ${
           isUser
@@ -59,7 +59,7 @@ export function AiMessageItem({ message }: Props) {
           <AiMarkdown content={message.content} />
         )}
 
-        {/* Footer info: time & copy */}
+
         <div className="mt-2 flex items-center justify-between gap-3 text-[10px] text-muted-foreground/75">
           <span>{formatTime(message.createdAt)}</span>
           {!isUser && (

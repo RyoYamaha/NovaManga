@@ -3,4 +3,4 @@ export enum Role {
   Author = 'Author',
   Publisher = 'Publisher',
   Admin = 'Admin',
-}   
+}

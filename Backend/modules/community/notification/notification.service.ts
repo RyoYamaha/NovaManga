@@ -5,7 +5,7 @@ import { NotificationType } from '../../../common/constants/notification.enum';
 @Injectable()
 export class NotificationService {
     constructor(private readonly prisma: PrismaService) {}
-    //BƯỚC 1: hàm tạo notification , cần có userId , type và dạng message
+
     async create(userId: string, type: NotificationType, message: string) {
         return this.prisma.notification.create({
             data: { userId, type, message },
@@ -18,18 +18,18 @@ export class NotificationService {
             const favorites = await this.prisma.favorite.findMany({ where: { contentId }, select: { userId: true }});
 
             const recipientUserIds = new Set<string>();
-            //BƯỚC 1: duyệt từng bookmark rôi add vào biến recipepientuserid để tránh trùng lặp user
+
             for (const bookmark of bookmarks) {
                 recipientUserIds.add(bookmark.userId);
             }
             for (const favorite of favorites) {
                 recipientUserIds.add(favorite.userId);
             }
-            
+
             for (const recipientUserId of recipientUserIds) {
-                //duyệt từng người dùng trong danh sách người dùng 
+
                 try {
-                    await this.create(recipientUserId, type, message); //tạo thống báo cho từng người dùng 
+                    await this.create(recipientUserId, type, message);
                 } catch (error) {
                     console.error('Failed to create content notification', error);
                 }

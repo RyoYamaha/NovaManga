@@ -17,7 +17,7 @@ export class QueryContentDto {
 
   @IsOptional()
   @IsString()
-  search?: string; // tìm theo title
+  search?: string;
 
   @IsOptional()
   @IsString()

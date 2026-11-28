@@ -5,7 +5,7 @@ import {NotificationType} from '../../../common/constants/notification.enum'
 
 
 @Injectable()
-export class CommentService{ 
+export class CommentService{
     constructor( private readonly prisma: PrismaService, private readonly notificationservice: NotificationService){}
     async CreateComment(userId: string, contentId: string, body: string, parentCommentId?: string,) {
         const content = await this.prisma.content.findUnique({
@@ -33,14 +33,14 @@ export class CommentService{
                 throw new NotFoundException('The parent comment does not exist');
             }
         }
-        
+
 
         return this.prisma.comment.create({
             data: { userId, contentId, parentCommentId, body, moderationStatus: 'Published' },
         });
-        
+
     }
-       
+
     async GetComment(contentId: string ){
         const comments = await this.prisma.comment.findMany({
             where: { contentId, parentCommentId: null, moderationStatus: 'Published' },

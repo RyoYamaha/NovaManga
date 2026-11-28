@@ -128,8 +128,6 @@ textarea {
 ::-webkit-scrollbar-thumb:hover {
   background: #4b8cff;
 }
-
-/* Glassmorphism & Premium UI surfaces */
 .glass-panel {
   background: rgba(19, 27, 38, 0.78);
   backdrop-filter: blur(16px);
@@ -143,8 +141,6 @@ textarea {
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
-
-/* Novel Reader Themes */
 .reader-theme-dark {
   background-color: #0b0f17;
   color: #f8fafc;
@@ -159,8 +155,6 @@ textarea {
   background-color: #000000;
   color: #e2e8f0;
 }
-
-/* Gradient Text & Badges */
 .gradient-text-gold {
   background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0284c7 100%);
   -webkit-background-clip: text;

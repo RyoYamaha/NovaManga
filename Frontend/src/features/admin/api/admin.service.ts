@@ -19,9 +19,21 @@ export interface AdminUserInput {
   bio?: string
 }
 
+export interface AdminComment {
+  id: string
+  body: string
+  parentCommentId: string | null
+  createdAt: string
+  pendingReportCount: number
+  user: { id: string; username: string }
+  content: { id: string; title: string }
+}
+
 export const adminService = {
   getReviewQueue: async () => (await api.get<ReviewQueue>('/admin/review-queue')).data,
   getAllContents: async () => (await api.get<ContentListItem[]>('/admin/content')).data,
+  getComments: async () => (await api.get<AdminComment[]>('/admin/comments')).data,
+  hideComment: (id: string) => api.delete(`/admin/comments/${id}`),
   getPendingChapters: async () =>
     (await api.get<AdminPendingChapter[]>('/admin/chapters/pending')).data,
   getChapterDetail: async (id: string) => (await api.get<AdminChapterDetail>(`/admin/chapters/${id}`)).data,

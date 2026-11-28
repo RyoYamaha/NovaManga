@@ -23,7 +23,7 @@ export const commentService = {
       return res.data
     } catch (error: any) {
       if (error.response?.status === 404) {
-        return [] // Backend ném 404 nếu không có comment nào
+        return []
       }
       throw error
     }

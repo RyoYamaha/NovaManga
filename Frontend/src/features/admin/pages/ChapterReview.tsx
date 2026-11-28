@@ -76,7 +76,7 @@ export function ChapterReview() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-12">
-      {/* 1. TOP NAV & BREADCRUMB */}
+
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" asChild className="rounded-xl text-muted-foreground hover:text-white">
           <Link to={returnTo ?? `/admin/content/${data.contentId}`}>
@@ -85,7 +85,7 @@ export function ChapterReview() {
         </Button>
       </div>
 
-      {/* 2. CHAPTER HEADER CARD */}
+
       <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
@@ -154,7 +154,7 @@ export function ChapterReview() {
         </section>
       )}
 
-      {/* 3. CONTENT PREVIEW */}
+
       {textBody ? (
         <article className="max-h-[70vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#131b26] p-6 text-sm leading-8 whitespace-pre-wrap text-slate-200 shadow-sm font-sans">
           {textBody}
@@ -185,7 +185,7 @@ export function ChapterReview() {
 
       {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
 
-      {/* 4. MODERATION ACTION BAR */}
+
       {canModerate && (
         <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-white/10 bg-[#131b26] p-4 shadow-xl">
           <Button

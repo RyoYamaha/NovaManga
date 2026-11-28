@@ -49,7 +49,7 @@ export function AiSessionSidebar({
 
   return (
     <div className={`flex flex-col bg-[#1a2533] ${className}`}>
-      {/* Top Action */}
+
       <div className="p-3 border-b border-white/10 space-y-2">
         <Button
           onClick={onNewChat}
@@ -72,7 +72,7 @@ export function AiSessionSidebar({
         )}
       </div>
 
-      {/* Session List */}
+
       <div className="flex-1 overflow-y-auto p-2 space-y-1">
         <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
           Lịch sử trò chuyện ({sessions.length})

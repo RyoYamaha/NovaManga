@@ -16,13 +16,13 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  // 1. Dữ liệu trong MEMORY (tắt tab hoặc F5 sẽ tạm thời về null)
+
   accessToken: null,
   user: null,
   isAuthenticated: false,
-  // 2. KHI ĐĂNG NHẬP THÀNH CÔNG:
-  // - Lưu accessToken và user vào MEMORY
-  // - Ghi refreshToken vào LOCALSTORAGE
+
+
+
   setAuth: (accessToken: string, refreshToken: string, user: User) => {
     localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
     set({
@@ -33,7 +33,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   setUser: (user: User) => set({ user }),
 
-  // 3. KHI CẤP LẠI TOKEN MỚI (sau khi tự động refresh thành công):
+
   setAccessToken: (accessToken: string) => {
     set({
       accessToken,
@@ -41,14 +41,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     })
   },
 
-  // Cập nhật refreshToken mới vào LOCALSTORAGE khi token rotation xảy ra
+
   setRefreshToken: (refreshToken: string) => {
     localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
   },
 
-  // 4. KHI ĐĂNG XUẤT:
-  // - Xoá MEMORY
-  // - Xoá sạch refreshToken khỏi LOCALSTORAGE
+
+
+
   clearAuth: () => {
     localStorage.removeItem(REFRESH_TOKEN_KEY)
     set({
@@ -58,7 +58,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     })
   },
 
-  // 5. HÀM ĐỌC refreshToken từ LOCALSTORAGE (để file api.ts dùng)
+
   getRefreshToken: () => {
     return localStorage.getItem(REFRESH_TOKEN_KEY)
   },

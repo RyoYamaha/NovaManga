@@ -6,6 +6,7 @@ import { ContentService } from '../content/content/content.service';
 import { ChapterService } from '../content/chapter/chapter.service';
 import { PublisherService } from '../content/publisher/publisher.service';
 import { UpdateAdminUserDto } from './dto/update-admin-user.dto';
+import { ReportStatus, ReportTargetType } from '../../common/constants/report.enum';
 
 @Injectable()
 export class AdminService{
@@ -85,8 +86,8 @@ export class AdminService{
     RejectVerification(id: string){
         return this.publisherService.rejectVerification(id);
     }
-    // khóa tài khoản user lock và unlock 
-    //lock 
+
+
     async getAllUsers() {
         return this.prisma.user.findMany({
             select: {
@@ -100,6 +101,57 @@ export class AdminService{
             },
             orderBy: { createdAt: 'desc' },
         });
+    }
+
+    async getAllComments() {
+        const comments = await this.prisma.comment.findMany({
+            where: { moderationStatus: 'Published' },
+            select: {
+                id: true,
+                body: true,
+                parentCommentId: true,
+                createdAt: true,
+                user: { select: { id: true, username: true } },
+                content: { select: { id: true, title: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        const pendingReports = await this.prisma.report.findMany({
+            where: {
+                targetType: ReportTargetType.Comment,
+                status: ReportStatus.Pending,
+                targetId: { in: comments.map((comment) => comment.id) },
+            },
+            select: { targetId: true },
+        });
+        const pendingReportCounts = new Map<string, number>();
+        for (const report of pendingReports) {
+            pendingReportCounts.set(
+                report.targetId,
+                (pendingReportCounts.get(report.targetId) ?? 0) + 1,
+            );
+        }
+
+        return comments.map((comment) => ({
+            ...comment,
+            pendingReportCount: pendingReportCounts.get(comment.id) ?? 0,
+        }));
+    }
+
+    async hideComment(commentId: string) {
+        const comment = await this.prisma.comment.findUnique({
+            where: { id: commentId },
+            select: { id: true },
+        });
+        if (!comment) {
+            throw new NotFoundException('Không tìm thấy bình luận');
+        }
+
+        await this.prisma.comment.update({
+            where: { id: commentId },
+            data: { moderationStatus: 'Hidden' },
+        });
+        return { hidden: true };
     }
 
     async updateUser(userId: string, dto: UpdateAdminUserDto) {
@@ -158,11 +210,11 @@ export class AdminService{
         if (user.role === 'Admin') {
             throw new ForbiddenException('Không thể khóa tài khoản Admin tại đây');
         }
-        //thu hồi lại token đăng nhập của người dùng không cho phép đăng nhập nữa 
-        await this.prisma.$transaction([
-            this.prisma.user.update({ where: { id: userId },data: { isLocked: true },}), //đánh dấu là tài khoản đã bị khóa trong table
 
-            this.prisma.refreshToken.updateMany({ where: { userId, isRevoked: false }, data: { isRevoked: true }, }),//thu hồi lại token không cho phép người dùng sử dụng token để đăng nhập nữa 
+        await this.prisma.$transaction([
+            this.prisma.user.update({ where: { id: userId },data: { isLocked: true },}),
+
+            this.prisma.refreshToken.updateMany({ where: { userId, isRevoked: false }, data: { isRevoked: true }, }),
         ]);
 
         return {locked: true};
@@ -175,13 +227,13 @@ export class AdminService{
         await this.prisma.user.update({where: { id: userId }, data: { isLocked: false },});
         return { locked: false };
     }
-    
-    //reviewquueu tổng hợp 
+
+
     async getReviewQueue(){
         const [pendingContent, pendingPublisher] = await Promise.all([
-            //tìm content đã được approval
+
             this.prisma.content.findMany({ where: {publicationStatus: 'PendingApproval'}, include: {uploader: {select: { id: true, username: true}}},orderBy: {createdAt: 'asc'},}),
-            //tìm content đã được pending
+
             this.prisma.publisher.findMany({
                 where: {verificationStatus: 'Pending'},
                 include:{user:{select: {id: true, username: true, email: true}}},

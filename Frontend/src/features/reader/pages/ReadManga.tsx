@@ -174,11 +174,11 @@ export function ReadManga() {
 
   return (
     <div className="mx-auto grid min-h-[calc(100vh-7rem)] max-w-[1680px] grid-cols-1 items-start gap-6 px-3 py-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-5">
-      
-      {/* LEFT: READING AREA */}
+
+
       <main className="flex min-w-0 flex-col">
-        
-        {/* Header Info */}
+
+
         <div className="mb-4 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border/80 bg-card/70 p-4 sm:flex-row sm:items-center sm:p-5">
           <div className="flex items-center gap-4">
             <div className="h-20 w-16 flex-shrink-0 overflow-hidden rounded-xl border border-border bg-muted shadow-sm">

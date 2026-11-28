@@ -7,19 +7,19 @@ import { PrismaService } from '../../../prisma/prisma.service';
 
 @Injectable()
 export class ContentValidationService {
-  // Khởi tạo service với PrismaService để truy vấn dữ liệu cần kiểm tra.
+
   constructor(private readonly prisma: PrismaService) {}
 
-  // Các hàm kiểm tra và chuẩn bị dữ liệu chỉ dùng trong createContent().
-  // Kiểm tra đầu vào khi tạo Content theo loại sở hữu và quan hệ với Content gốc.
+
+
   validateCreateContentInput(
     contentData: CreateContentDto,
     ownershipTier: OwnershipTier,
     parentContentId?: string,
   ) {
-    //BƯỚC 1 KIỂM TRA CÓ PHẢI TRUYỆN FAN TRANSLATION 
-    //Bước 1.1: set up truyện cha mẹ là rỗng vì ban đầu tạo truyện thì làm gì có truyện gốc \
-    //BƯỚC 1.4 NẾU TRUYỆN TRANSLATION MÀ SET UP KHÔNG MIỄN PHÍ THÌ NÉM LỖI 
+
+
+
     if (
       ownershipTier === OwnershipTier.FanTranslation &&
       ((contentData.pricingType !== undefined &&
@@ -41,9 +41,9 @@ export class ContentValidationService {
       );
     }
 
-    //BƯỚC 2: KIỂM TRA TRUYỆN ORIGINAL 
-    //BƯỚC 2.1: NẾU TRUYỆN LÀ TRUYỆN GỐC MÀ KÈM PARENTCONTENTID
-    //BÁO LỖI 
+
+
+
     if (ownershipTier === OwnershipTier.Original && parentContentId) {
       throw new ForbiddenException('Truyện sáng tác gốc không được gắn Content gốc (parentContentId)');
     }
@@ -58,7 +58,7 @@ export class ContentValidationService {
     }
   }
 
-  // Chuẩn hóa các thiết lập giá, số chương miễn phí và quyền dịch cộng đồng khi tạo Content.
+
   prepareCreateContentSettings( contentData: CreateContentDto, ownershipTier: OwnershipTier,) {
 
     let pricingType = ContentPricingType.Free;
@@ -119,7 +119,7 @@ export class ContentValidationService {
     };
   }
 
-  // Kiểm tra tính hợp lệ của các thiết lập đã chuẩn hóa trước khi tạo Content.
+
   private validateCreateContentSettings(
     pricingType: ContentPricingType,
     priceCoins: number,
@@ -138,19 +138,19 @@ export class ContentValidationService {
     }
   }
 
-  // Kiểm tra các điều kiện cần truy vấn database trong transaction trước khi tạo Content.
+
   async validateCreateContentTransactionRules( transactionClient: Prisma.TransactionClient, uploaderId: string, ownershipTier: OwnershipTier,
     publisherId?: string, parentContentId?: string, pricingType?: ContentPricingType,
   ) {
     if (ownershipTier === OwnershipTier.FanTranslation) {
-      //Bước 1.2: nếu truyện là truyện translation mà không có truyện gốc thì ném lỗi 
+
       if (!parentContentId) {
         throw new ForbiddenException('Fan Translation phải chọn Content gốc (parentContentId)');
       }
 
-      //BƯỚC 1.3 Kiểm tra trạng thái Content gốc trong transaction trước khi tạo
-      //BƯỚC 1.3 : PARENTID CÓ TỒN TẠI THÌ TÌM XEM TRUYỆN CHA MẸ CÓ TỒN TẠI KHÔNG
-      //NẾU KHÔNG HỢP LỆ THÌ CHẢ VỀ CÁC LỖI RIÊNG 
+
+
+
       const currentParent = await transactionClient.content.findUnique({
         where: { id: parentContentId },
         select: {
@@ -168,7 +168,7 @@ export class ContentValidationService {
       }
     }
 
-    //BƯỚC 2.2: 
+
     if (ownershipTier === OwnershipTier.Licensed) {
       if (!publisherId) {
         throw new ForbiddenException('Licensed Content phải thuộc Publisher đã xác minh');
@@ -194,7 +194,7 @@ export class ContentValidationService {
     }
   }
 
-  // Kiểm tra loại giá, số coin và số chương miễn phí của Content.
+
   validateContentPricing(
     pricingType: string,
     priceCoins: number,
@@ -246,7 +246,7 @@ export class ContentValidationService {
     }
   }
 
-  // Đảm bảo người đăng đã khai báo đầy đủ thông tin nhận tiền khi tạo Content trả phí.
+
   async validateContentPayoutProfile(
     transactionClient: Prisma.TransactionClient,
     userId: string,
@@ -268,7 +268,7 @@ export class ContentValidationService {
     }
   }
 
-  // Kiểm tra quyền và các quy tắc giá, dịch cộng đồng khi cập nhật Content.
+
   async validateUpdateContent( content: {
       uploaderId: string;
       ownershipTier: string;
@@ -330,7 +330,7 @@ export class ContentValidationService {
     }
   }
 
-  // Kiểm tra và trả về lý do từ chối Content sau khi loại bỏ khoảng trắng thừa.
+
   validateRejectContentReason(rejectionReason?: string) {
     const normalizedRejectionReason = rejectionReason?.trim();
     if (!normalizedRejectionReason) {
@@ -339,7 +339,7 @@ export class ContentValidationService {
     return normalizedRejectionReason;
   }
 
-  // Đảm bảo người gửi có quyền và Content đang ở trạng thái bị từ chối trước khi gửi lại.
+
   validateResubmitContent(
     content: {
       uploaderId: string;
@@ -355,7 +355,7 @@ export class ContentValidationService {
     }
   }
 
-  // Đảm bảo trạng thái hiện tại đúng như mong đợi trước khi chuyển sang trạng thái mới.
+
   validateContentStatusTransition(
     currentPublicationStatus: string,
     expectedPublicationStatus: PublicationStatus,

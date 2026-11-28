@@ -47,17 +47,24 @@ function DepositStatus({ order }: { order: DepositOrderDisplay }) {
 
   if (order.isExpired) {
     return (
-      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
-        Mã QR đã hết thời gian hiển thị. Nếu bạn đã chuyển tiền, giao dịch vẫn
-        được đối soát khi ngân hàng gửi thông báo.
+      <div
+        role="status"
+        className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200"
+      >
+        Mã QR đã hết thời gian hiển thị. Nếu bạn đã chuyển tiền nhưng coin chưa
+        được cộng, giao dịch đang chờ Admin kiểm tra và xác nhận.
       </div>
     )
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3.5 text-xs text-cyan-300">
+    <div
+      role="status"
+      className="flex items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3.5 text-xs text-cyan-300"
+    >
       <Clock3 className="h-4 w-4 shrink-0 text-primary" />
-      Đang chờ ngân hàng xác nhận. Trạng thái được kiểm tra tự động mỗi 5 giây.
+      Đơn đang chờ xử lý. Sau khi chuyển khoản, nếu coin chưa được cộng tự động,
+      giao dịch sẽ chờ Admin xác nhận. Trạng thái được kiểm tra tự động mỗi 5 giây.
     </div>
   )
 }

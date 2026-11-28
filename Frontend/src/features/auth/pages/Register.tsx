@@ -15,8 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RegistrationTermsDialog } from '@/features/auth/components/RegistrationTermsDialog'
 import { User, Feather, Building2, Loader2, FileText, ImagePlus, X } from 'lucide-react'
 
-// Kiểm tra dữ liệu ở Frontend trước khi gửi request: thông tin chung,
-// mật khẩu nhập lại và các trường bắt buộc riêng của Publisher.
+
+
 const schema = z
   .object({
     username: z.string().trim().min(3, 'Tối thiểu 3 ký tự').max(30, 'Tối đa 30 ký tự'),
@@ -43,7 +43,7 @@ const schema = z
 type FormValues = z.infer<typeof schema>
 
 interface PendingRegistration {
-  // Giữ lại dữ liệu form và token trong lúc người dùng xem điều khoản.
+
   values: FormValues
   tokens: LoginResponse
 }
@@ -51,14 +51,14 @@ interface PendingRegistration {
 export function Register() {
   const navigate = useNavigate()
 
-  // Các hàm Zustand dùng để hoàn tất hoặc hủy trạng thái đăng nhập.
+
   const setAuth = useAuthStore((s) => s.setAuth)
   const setAccessToken = useAuthStore((s) => s.setAccessToken)
   const clearAuth = useAuthStore((s) => s.clearAuth)
   const user = useAuthStore((s) => s.user)
 
-  // State cục bộ điều khiển lỗi, file Publisher, trạng thái gửi form
-  // và việc có hiển thị hộp thoại điều khoản hay không.
+
+
   const [serverError, setServerError] = useState<string | null>(null)
   const [verificationFile, setVerificationFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
@@ -66,29 +66,29 @@ export function Register() {
   const [isRegistering, setIsRegistering] = useState(false)
   const verificationInputRef = useRef<HTMLInputElement>(null)
 
-  // React Hook Form giữ giá trị các ô nhập; Zod kiểm tra trước khi submit.
+
   const {
     register,
     handleSubmit,
     setValue,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ 
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { role: 'Reader' }
   })
 
-  // Theo dõi role trong form để hiện thêm các trường Publisher khi cần.
+
   const roleWatch = useWatch({ control, name: 'role' })
 
-  // Nếu đã có user trong store thì không cần đăng ký lần nữa.
+
   if (user) return <Navigate to="/" replace />
 
-  // Chạy sau khi form hợp lệ và người dùng bấm nút "Tạo tài khoản".
+
   const registerAccount = async (values: FormValues) => {
     setServerError(null)
 
-    // Publisher bắt buộc có giấy tờ; nếu thiếu thì dừng, chưa gọi Backend.
+
     if (values.role === 'Publisher' && !verificationFile) {
       setFileError('Vui lòng chụp ảnh hoặc chọn giấy tờ xác minh của tổ chức.')
       return
@@ -98,8 +98,8 @@ export function Register() {
     try {
       let response;
 
-      // Reader/Author gửi JSON thông tin tài khoản; Publisher gửi thêm file
-      // xác minh qua API multipart/form-data.
+
+
       if (values.role === 'Publisher') {
         response = await authService.registerPublisherExternal({
           username: values.username,
@@ -116,11 +116,11 @@ export function Register() {
         });
       }
 
-      // API đã tạo tài khoản và trả tokens; giữ chúng để dùng sau khi
-      // người dùng xác nhận điều khoản trong hộp thoại.
+
+
       setTermsRegistration({ values, tokens: response.data })
     } catch (err) {
-      // Chuyển mã lỗi HTTP thành thông báo phù hợp trên form.
+
       const status = isAxiosError(err) ? err.response?.status : undefined
       setServerError(
         status === 409
@@ -136,19 +136,19 @@ export function Register() {
     }
   }
 
-  // Được gọi khi người dùng bấm "Đồng ý" trong hộp thoại điều khoản.
+
   const acceptTerms = async () => {
     if (!termsRegistration) return
     const { values, tokens } = termsRegistration
     setTermsRegistration(null)
 
-    // Access token chứa các thông tin cơ bản để nhận diện tài khoản vừa tạo.
+
     const payload = decodeJwtPayload(tokens.accessToken)
 
     let profile: UserProfile | undefined
     if (values.role === 'Reader') {
-      // Reader tải profile đầy đủ từ Backend; đặt access token trước để
-      // Axios gắn token vào request GET /auth/me.
+
+
       setAccessToken(tokens.accessToken)
       try {
         profile = (await authService.me()).data
@@ -159,9 +159,9 @@ export function Register() {
       }
     }
 
-    // Đưa token và thông tin user vào Zustand, rồi lưu refresh token.
-    // Author/Publisher không gọi /auth/me ở bước đăng ký này nên dùng
-    // thông tin cơ bản lấy từ payload của access token.
+
+
+
     setAuth(tokens.accessToken, tokens.refreshToken, {
       ...profile,
       id: payload.sub,
@@ -169,7 +169,7 @@ export function Register() {
       username: payload.username ?? values.username,
     })
 
-    // Chuyển đến trang bắt đầu phù hợp với role vừa đăng ký.
+
     navigate(
       values.role === 'Publisher'
         ? '/publisher/status'
@@ -180,7 +180,7 @@ export function Register() {
     )
   }
 
-  // Định nghĩa các trường form chung; fields.map bên dưới tạo ô nhập cho mỗi trường.
+
   const fields = [
     { name: 'username', label: 'Tên đăng nhập', type: 'text', auto: 'username', placeholder: 'VD: nguyenvan_a' },
     { name: 'email', label: 'Địa chỉ Email', type: 'email', auto: 'email', placeholder: 'VD: nguyen@example.com' },
@@ -188,11 +188,11 @@ export function Register() {
     { name: 'confirmPassword', label: 'Nhập lại mật khẩu', type: 'password', auto: 'new-password', placeholder: '••••••••' },
   ] as const
 
-  // Giao diện đăng ký: tiêu đề, role tabs, các trường chung và trường Publisher.
+
   return (
     <div className="w-full max-w-md py-4">
       <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-500">
-        {/* Tiêu đề */}
+
         <div className="mb-8 text-center space-y-2">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
             Tạo tài khoản
@@ -205,9 +205,9 @@ export function Register() {
           </p>
         </div>
 
-        {/* Card Form */}
+
         <div className="rounded-2xl border bg-card text-card-foreground shadow-sm p-6 sm:p-8">
-          {/* Chọn role; đổi tab sẽ cập nhật role trong React Hook Form. */}
+
           <Tabs
             defaultValue="Reader"
             onValueChange={(v) => {
@@ -230,19 +230,19 @@ export function Register() {
                 <span className="hidden sm:inline">NXB</span>
               </TabsTrigger>
             </TabsList>
-            
+
             <TabsContent value="Reader" className="text-center animate-in fade-in duration-300">
               <p className="text-sm text-muted-foreground mb-6">
                 Tạo tài khoản để đọc truyện, theo dõi tác giả và tương tác.
               </p>
             </TabsContent>
-            
+
             <TabsContent value="Author" className="text-center animate-in fade-in duration-300">
               <p className="text-sm text-muted-foreground mb-6">
                 Đăng ký sáng tác, quản lý truyện và kết nối với độc giả.
               </p>
             </TabsContent>
-            
+
             <TabsContent value="Publisher" className="text-center animate-in fade-in duration-300">
               <p className="text-sm text-muted-foreground mb-6">
                 Đại diện phát hành và quản lý tác phẩm bản quyền.
@@ -250,7 +250,7 @@ export function Register() {
             </TabsContent>
           </Tabs>
 
-          {/* Form chung cho cả ba role. handleSubmit kiểm tra schema rồi mới gọi registerAccount. */}
+
           <form
             onSubmit={handleSubmit((values) => {
               setServerError(null)
@@ -260,22 +260,22 @@ export function Register() {
             className="space-y-4"
             noValidate
           >
-            {/* Giữ role trong dữ liệu form dù người dùng chọn role bằng tabs. */}
+
             <input type="hidden" {...register('role')} />
-            
-            {/* Render username, email, password và nhập lại password cho mọi role. */}
+
+
             {fields.map((f) => (
               <div key={f.name} className="space-y-2">
                 <Label htmlFor={f.name} className="text-sm font-medium">
                   {f.label}
                 </Label>
-                <Input 
-                  id={f.name} 
-                  type={f.type} 
+                <Input
+                  id={f.name}
+                  type={f.type}
                   autoComplete={f.auto}
                   placeholder={f.placeholder}
                   className="h-10 rounded-lg"
-                  {...register(f.name)} 
+                  {...register(f.name)}
                 />
                 {errors[f.name] && (
                   <p className="text-xs text-destructive font-medium animate-in slide-in-from-top-1">
@@ -284,18 +284,18 @@ export function Register() {
                 )}
               </div>
             ))}
-            {/* Chỉ Publisher mới cần tên tổ chức và giấy tờ xác minh. */}
+
             {roleWatch === 'Publisher' && (
               <div className="space-y-2 mt-4 p-4 rounded-xl bg-muted/50 border animate-in slide-in-from-top-2 duration-300">
                 <Label htmlFor="organizationName" className="text-sm font-medium">
                   Tên Tổ chức / Nhà xuất bản
                 </Label>
-                <Input 
-                  id="organizationName" 
-                  type="text" 
-                  placeholder="VD: NXB Kim Đồng..." 
+                <Input
+                  id="organizationName"
+                  type="text"
+                  placeholder="VD: NXB Kim Đồng..."
                   className="h-10 rounded-lg bg-background"
-                  {...register('organizationName')} 
+                  {...register('organizationName')}
                 />
                 {errors.organizationName && (
                   <p className="text-xs text-destructive font-medium animate-in slide-in-from-top-1">
@@ -319,7 +319,7 @@ export function Register() {
                     accept="image/jpeg,image/png,image/webp,application/pdf"
                     capture="environment"
                     onChange={(event) => {
-                      // File được giữ riêng với values của React Hook Form.
+
                       const file = event.target.files?.[0] ?? null
                       setVerificationFile(file)
                       setFileError(null)
@@ -361,17 +361,17 @@ export function Register() {
               </div>
             )}
 
-            {/* Lỗi từ API hoặc lỗi file hiển thị ngay trong form. */}
+
             {serverError && (
               <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
                 <p className="text-sm text-destructive font-medium">{serverError}</p>
               </div>
             )}
 
-            {/* Khóa nút và hiện spinner trong khi form/API đang xử lý. */}
-            <Button 
-              type="submit" 
-              className="w-full h-11 text-base font-semibold mt-6 rounded-xl" 
+
+            <Button
+              type="submit"
+              className="w-full h-11 text-base font-semibold mt-6 rounded-xl"
               disabled={isSubmitting || isRegistering}
             >
               {isSubmitting || isRegistering ? (
@@ -385,8 +385,7 @@ export function Register() {
           </form>
         </div>
       </div>
-      {/* State termsRegistration khác null sẽ mở hộp thoại điều khoản.
-          Đồng ý tiếp tục hoàn tất đăng nhập; đóng hộp thoại chỉ đóng UI. */}
+
       {termsRegistration && (
         <RegistrationTermsDialog
           role={termsRegistration.values.role}

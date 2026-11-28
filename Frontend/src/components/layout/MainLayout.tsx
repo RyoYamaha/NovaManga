@@ -10,7 +10,7 @@ export const MainLayout = () => {
   if (user?.role === 'Reader' && !user.onboardingCompletedAt) {
     return <Navigate to="/onboarding" replace />
   }
-  
+
   const USER_ITEMS: SidebarItem[] = []
 
   if (!user || user.role === 'Reader') {
@@ -25,7 +25,7 @@ export const MainLayout = () => {
     USER_ITEMS.push({ label: 'Ví coin', to: '/wallet', icon: Wallet })
   }
 
-  // Chỉ hiển thị Thư viện cho Reader
+
   if (user?.role === 'Reader') {
     USER_ITEMS.push(
       { label: 'Thư viện', to: '/library', icon: Library },
@@ -54,6 +54,8 @@ export const MainLayout = () => {
       { label: 'Dashboard', to: '/publisher/dashboard', icon: LayoutDashboard, end: true },
       { label: 'Quản lý bản dịch cộng đồng', to: '/publisher/translations', icon: Languages },
       { label: 'Tạo truyện', to: '/publisher/create', icon: BookOpen },
+      { label: 'Đăng Manga', to: '/publisher/upload/manga', icon: BookOpen },
+      { label: 'Đăng Novel', to: '/publisher/upload/novel', icon: BookOpenCheck },
       { label: 'Compliance Center', to: '/publisher/compliance', icon: ShieldCheck },
       { label: 'Doanh thu và rút coin', to: '/earnings', icon: ChartNoAxesCombined }
     )
@@ -64,6 +66,7 @@ export const MainLayout = () => {
       { label: 'Truyện chưa xuất bản', to: '/admin/content/unpublished', icon: ListChecks },
       { label: 'Chapter chờ duyệt', to: '/admin/chapters/pending', icon: BookOpenCheck },
       { label: 'Báo cáo vi phạm', to: '/admin/reports', icon: Flag },
+      { label: 'Quản lý bình luận', to: '/admin/comments', icon: MessageSquare },
       { label: 'Quản lý người dùng', to: '/admin/users', icon: Users },
       { label: 'Yêu cầu hỗ trợ', to: '/admin/tickets', icon: MessageSquare },
       { label: 'Quản lý nạp coin', to: '/admin/payments', icon: Banknote },

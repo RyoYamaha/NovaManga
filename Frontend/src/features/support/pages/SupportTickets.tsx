@@ -39,7 +39,7 @@ export function SupportTickets() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      {/* 1. HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -72,7 +72,7 @@ export function SupportTickets() {
         </Button>
       </div>
 
-      {/* 2. CREATE TICKET FORM */}
+
       {isCreating && (
         <form
           onSubmit={handleCreate}
@@ -133,7 +133,7 @@ export function SupportTickets() {
         </form>
       )}
 
-      {/* 3. TICKETS LIST */}
+
       {isLoading ? (
         <p className="py-16 text-center text-sm text-muted-foreground animate-pulse">
           Đang tải danh sách yêu cầu hỗ trợ...

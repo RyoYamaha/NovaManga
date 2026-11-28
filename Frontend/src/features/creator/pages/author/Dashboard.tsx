@@ -62,7 +62,7 @@ export function AuthorDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      {/* 1. WORKSPACE HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-black text-white sm:text-3xl">Workspace Tác Giả & Dịch Giả</h1>
@@ -92,7 +92,7 @@ export function AuthorDashboard() {
         </div>
       </div>
 
-      {/* 2. STATS CARDS */}
+
       {stats.isLoading ? (
         <div className="flex justify-center py-6 text-sm text-muted-foreground">Đang tải thống kê...</div>
       ) : cards ? (
@@ -115,7 +115,7 @@ export function AuthorDashboard() {
         </div>
       ) : null}
 
-      {/* 3. STORIES MANAGEMENT LIST */}
+
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Danh sách tác phẩm ({contents.length})</h2>
@@ -175,7 +175,7 @@ export function AuthorDashboard() {
                       </div>
                     </div>
 
-                    {/* Action buttons */}
+
                     <div className="flex flex-wrap items-center gap-2">
                       <Button asChild size="sm" variant="outline" className="rounded-xl border-white/10">
                         <Link to={`/author/content/${c.id}/edit`}>Sửa thông tin</Link>
@@ -190,7 +190,7 @@ export function AuthorDashboard() {
                     </div>
                   </div>
 
-                  {/* Rejection feedback */}
+
                   {c.publicationStatus === 'Rejected' && c.reviewFeedback && (
                     <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-300 flex items-start gap-2">
                       <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />

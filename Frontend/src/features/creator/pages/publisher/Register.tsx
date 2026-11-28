@@ -11,11 +11,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-// ==========================================
-// 1. ĐỊNH NGHĨA KHUÔN KIỂM TRA DỮ LIỆU (VALIDATION)
-// ==========================================
-// Sử dụng Zod để bắt buộc user phải nhập đúng định dạng dữ liệu.
-// Yêu cầu tên tổ chức phải có độ dài từ 2 đến 100 ký tự (sau khi đã cắt bỏ khoảng trắng thừa).
+
+
+
+
+
 const schema = z.object({
   organizationName: z.string().trim().min(2, 'Tối thiểu 2 ký tự').max(100, 'Tối đa 100 ký tự'),
 })
@@ -29,18 +29,18 @@ export function PublisherRegister() {
   const [fileError, setFileError] = useState<string | null>(null)
   const verificationInputRef = useRef<HTMLInputElement>(null)
 
-  // ==========================================
-  // 2. KIỂM TRA TRẠNG THÁI HIỆN TẠI (ĐÃ ĐĂNG KÝ CHƯA?)
-  // ==========================================
-  // Lấy hồ sơ đăng ký Publisher hiện tại của tài khoản đang đăng nhập
-  // retry: false để tránh gọi lại nhiều lần nếu gặp lỗi (ví dụ 404)
+
+
+
+
+
   const me = useQuery({
     queryKey: ['publisher-me'],
     retry: false,
     queryFn: async () => (await publisherService.getMe()).data,
   })
 
-  // Khởi tạo thư viện quản lý form (react-hook-form) tích hợp chung với Zod
+
   const {
     register,
     handleSubmit,
@@ -56,25 +56,25 @@ export function PublisherRegister() {
     }
   }, [isResubmission, me.data, setValue])
 
-  // 2.1. Đang trong quá trình kiểm tra hồ sơ từ máy chủ
+
   if (me.isLoading) return <p className="text-sm text-muted-foreground">Đang kiểm tra hồ sơ...</p>
-  
-  // 2.2. Chỉ chuyển sang /publisher/status khi hồ sơ KHÔNG phải Rejected
+
+
   if (me.data && me.data.verificationStatus !== 'Rejected') {
     return <Navigate to="/publisher/status" state={{ publisher: me.data }} replace />
   }
 
-  // 2.3. Xử lý trường hợp lỗi khi kiểm tra hồ sơ
-  // Nếu mã lỗi là 404 (Not Found): Nghĩa là user chưa từng đăng ký Publisher -> Cho phép ở lại trang này để điền form
-  // Nếu là các lỗi khác (500, mất mạng...): Thông báo lỗi hệ thống
+
+
+
   const notRegistered = isAxiosError(me.error) && me.error.response?.status === 404
   if (me.isError && !notRegistered) {
     return <p className="text-sm">Không kiểm tra được hồ sơ Publisher. Thử lại sau.</p>
   }
 
-  // ==========================================
-  // 3. XỬ LÝ KHI USER BẤM "GỬI HỒ SƠ"
-  // ==========================================
+
+
+
   const onSubmit = async (values: FormValues) => {
     setServerError(null)
     if (!verificationFile) {
@@ -84,14 +84,14 @@ export function PublisherRegister() {
 
     try {
       await publisherService.register(values, verificationFile)
-      
-      // 3.2. Bắt React Query làm mới (tải lại) dữ liệu query key ['publisher-me']
+
+
       await qc.invalidateQueries({ queryKey: ['publisher-me'] })
-      
-      // 3.3. Đăng ký thành công! Đưa user sang trang theo dõi trạng thái xét duyệt
+
+
       navigate('/publisher/status', { replace: true })
     } catch (err) {
-      // Bắt lỗi từ Backend (409: đã đăng ký trước đó, 400: sai định dạng...)
+
       const status = isAxiosError(err) ? err.response?.status : undefined
       setServerError(
         status === 409
@@ -105,12 +105,12 @@ export function PublisherRegister() {
     }
   }
 
-  // ==========================================
-  // 4. HIỂN THỊ GIAO DIỆN (UI)
-  // ==========================================
+
+
+
   return (
     <div className="mx-auto w-full max-w-lg space-y-6 py-10">
-      {/* Tiêu đề và mô tả hướng dẫn */}
+
       <div className="space-y-1.5">
         <h1 className="text-2xl font-black tracking-tight text-foreground">
           {isResubmission ? 'Gửi lại giấy tờ xác minh' : 'Đăng ký Nhà xuất bản (Publisher)'}
@@ -121,8 +121,8 @@ export function PublisherRegister() {
             : 'Nhập tên tổ chức và đính kèm giấy tờ chứng minh pháp nhân/giấy phép. Hồ sơ sẽ được ban quản trị xét duyệt trước khi kích hoạt tài khoản Publisher.'}
         </p>
       </div>
-      
-      {/* Form đăng ký thông tin */}
+
+
       <form onSubmit={handleSubmit(onSubmit)} className="rounded-2xl border border-white/10 bg-[#131b26] p-6 shadow-sm space-y-5" noValidate>
         {isResubmission && me.data?.verificationDocumentUrl && (
           <div className="rounded-xl border border-white/10 bg-[#0b0f17] p-4 text-xs">
@@ -141,7 +141,7 @@ export function PublisherRegister() {
           </div>
         )}
 
-        {/* Trường nhập Tên tổ chức */}
+
         <div className="space-y-1.5">
           <Label htmlFor="organizationName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tên tổ chức / Nhà xuất bản</Label>
           <Input id="organizationName" placeholder="Ví dụ: NXB Trẻ, Kim Đồng..." {...register('organizationName')} className="bg-[#0b0f17] border-white/10 rounded-xl text-xs h-10" />
@@ -202,11 +202,11 @@ export function PublisherRegister() {
           )}
           {fileError && <p className="text-xs text-rose-400">{fileError}</p>}
         </div>
-        
-        {/* Hiển thị lỗi từ Backend */}
+
+
         {serverError && <p className="text-xs font-semibold text-rose-400 bg-rose-500/10 p-3 rounded-xl border border-rose-500/20">{serverError}</p>}
-        
-        {/* Nút Submit */}
+
+
         <Button type="submit" className="w-full rounded-xl font-bold py-2.5 mt-2" disabled={isSubmitting}>
           {isSubmitting
             ? 'Đang gửi...'

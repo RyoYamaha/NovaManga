@@ -7,19 +7,19 @@ datasource db {
   provider = "postgresql"
 }
 
-// Keep domain values as String and validate them in DTOs (class-validator).
-// ContentType: "Manga" | "Novel"
-// OwnershipTier: "Licensed" | "FanTranslation"
-// PublicationStatus: "Draft" | "PendingApproval" | "Published" | "Rejected" | "Hidden"
-// StoryStatus: "Ongoing" | "Completed" | "Hiatus"
-// ChapterModerationStatus: "Published" | "PendingReview" | "Hidden"
-// UserRole: "Reader" | "Author" | "Publisher" | "Admin"
-// PublisherVerificationStatus: "Pending" | "Approved" | "Rejected" | "Suspended"
-// ReportTargetType: "Content" | "Chapter" | "Comment" | "User"
-// ReportStatus: "Pending" | "Dismissed" | "Resolved"
+
+
+
+
+
+
+
+
+
+
 
 model Content {
-  id                        String    @id @default(uuid()) //id của chính content
+  id                        String    @id @default(uuid())
   title                     String
   synopsis                  String?   @db.Text
   type                      String
@@ -41,10 +41,10 @@ model Content {
   allowCommunityTranslation Boolean   @default(false)
   pricingChangedAt          DateTime?
 
-  uploaderId String //ID của user upload content
+  uploaderId String
   uploader   User   @relation("ContentUploader", fields: [uploaderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  //id của content là khóa chính của content, có khóa ngoại là uploaderid trỏ đến id của user, nhận id của user là khóa ngoại
-  // suy ra ở đây id của user là khóa ngoại của content
+
+
 
   publisherId String?
   publisher   Publisher? @relation(fields: [publisherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -83,8 +83,8 @@ model Content {
 }
 
 model MangaDetail {
-  id        String  @id @default(uuid()) //id được prisma tự gen ra 
-  contentId String  @unique // giá trị cột đó không được trùng nhau 
+  id        String  @id @default(uuid())
+  contentId String  @unique
   content   Content @relation(fields: [contentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
@@ -98,7 +98,7 @@ model Chapter {
   id               String    @id @default(uuid())
   contentId        String
   content          Content   @relation(fields: [contentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  //content là cách Prisma đi từ mã truyện đó đến đến đầy đủ thông tin Content, nó là field quan hệ của prisma  , và mình truy cập khi cần 
+
   number           Int
   title            String?
   moderationStatus String    @default("Published")
@@ -607,7 +607,7 @@ model SupportTicket {
   userId    String
   user      User     @relation("UserTickets", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   subject   String
-  status    String   @default("Open") // "Open", "Closed"
+  status    String   @default("Open")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

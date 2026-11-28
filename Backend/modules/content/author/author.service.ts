@@ -16,10 +16,10 @@ export class AuthorService {
     private readonly cloudinary: CloudinaryService,
   ) {}
 
-  /**
-   * Danh sách Content Licensed để Author browse/search và chọn ra bản gốc muốn dịch.
-   * Chỉ show Content đã Published (không cho dịch Content còn Draft/PendingApproval).
-   */
+
+
+
+
   async browseLicensedContents(search?: string) {
     return this.prisma.content.findMany({where: { ownershipTier: OwnershipTier.Licensed, publicationStatus: PublicationStatus.Published,
         pricingType: 'free',
@@ -41,10 +41,10 @@ export class AuthorService {
     });
   }
 
-  //bản dịch do fan tự tạo 
+
   async createFanTranslation(userId: string, dto: CreateFanTranslationDto) {
-    // Không cho tự dịch bản dịch của người khác — chỉ được dịch từ Content Licensed gốc
-    // ContentService kiểm tra Content gốc trong transaction trước khi tạo để tránh kiểm tra lặp.
+
+
     return this.contentService.createContent(
       dto,
       userId,
@@ -54,7 +54,7 @@ export class AuthorService {
     );
   }
 
-  //tìm bản translation theo đúng userid 
+
   async getMyTranslations(userId: string) {
     return this.prisma.content.findMany({
       where: { uploaderId: userId, ownershipTier: OwnershipTier.FanTranslation },
@@ -63,7 +63,7 @@ export class AuthorService {
     });
   }
 
-  // Lấy tất cả truyện của chính Author (cả sáng tác gốc Original lẫn bản dịch FanTranslation)
+
   async getMyContents(userId: string) {
     return this.prisma.content.findMany({
       where: { uploaderId: userId },
@@ -77,7 +77,7 @@ export class AuthorService {
     });
   }
 
-  // Xem chi tiết truyện của chính tác giả (kèm tất cả các chương kể cả PendingReview)
+
   async getAuthorContentDetail(userId: string, contentId: string) {
     const content = await this.prisma.content.findUnique({
       where: { id: contentId },
@@ -100,7 +100,7 @@ export class AuthorService {
     return content;
   }
 
-  // Chỉnh sửa truyện của Author
+
   async updateContent(userId: string, contentId: string, dto: UpdateContentDto) {
     return this.contentService.updateContent(contentId, userId, dto);
   }
@@ -109,7 +109,7 @@ export class AuthorService {
     return this.contentService.deleteOwnedContent(contentId, userId);
   }
 
-  //gửi lại bản translation cho admin 
+
   async resubmitTranslation(userId: string, contentId: string) {
     return this.contentService.resubmit(contentId, userId);
   }
@@ -160,4 +160,4 @@ export class AuthorService {
     const result = await this.cloudinary.uploadImage(file.buffer, 'covers');
     return { url: result };
   }
-}
+}

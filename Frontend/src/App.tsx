@@ -12,6 +12,7 @@ export default function App() {
   const hasStartedRestore = useRef(false)
   const setAuth = useAuthStore((state) => state.setAuth)
   const clearAuth = useAuthStore((state) => state.clearAuth)
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
 
   const restoreSession = useCallback(async () => {
     setRestoreError(false)
@@ -43,6 +44,25 @@ export default function App() {
     hasStartedRestore.current = true
     void restoreSession()
   }, [restoreSession])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+
+    const checkAccountStatus = async () => {
+      try {
+        const { data: user } = await authService.me()
+        useAuthStore.getState().setUser(user)
+      } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 401) {
+          useAuthStore.getState().clearAuth()
+        }
+      }
+    }
+
+    const intervalId = window.setInterval(checkAccountStatus, 30_000)
+    void checkAccountStatus()
+    return () => window.clearInterval(intervalId)
+  }, [isAuthenticated])
 
   if (isRestoringSession) {
     return <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">Đang khôi phục phiên đăng nhập...</div>

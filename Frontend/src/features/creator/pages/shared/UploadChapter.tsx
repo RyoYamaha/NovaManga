@@ -25,10 +25,10 @@ interface Props {
   role?: 'author' | 'publisher'
 }
 
-/**
- * Unified Chapter Upload Component for Authors and Publishers.
- * Handles drag-and-drop page ordering, manga image uploads, novel text editing & PDF uploads.
- */
+
+
+
+
 export function SharedUploadChapter({ role }: Props) {
   const { alert, confirm } = useAppDialog()
   const { id } = useParams<{ id: string }>()
@@ -190,8 +190,8 @@ export function SharedUploadChapter({ role }: Props) {
 
       <div className="bg-card rounded-xl border border-border shadow-sm p-8">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-10" noValidate>
-          
-          {/* CHAPTER INFORMATION */}
+
+
           <div className="space-y-4">
             <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Chapter Information</h2>
             <div className="flex gap-6">
@@ -210,26 +210,26 @@ export function SharedUploadChapter({ role }: Props) {
 
               <div className="space-y-2 flex-1">
                 <Label htmlFor="title" className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Chapter Title</Label>
-                <Input 
-                  id="title" 
-                  disabled={!!chapterId} 
-                  placeholder="Enter chapter name (e.g. Awakening)" 
+                <Input
+                  id="title"
+                  disabled={!!chapterId}
+                  placeholder="Enter chapter name (e.g. Awakening)"
                   className="bg-transparent border-border"
-                  {...register('title')} 
+                  {...register('title')}
                 />
               </div>
             </div>
           </div>
 
-          {/* PAGES MANAGEMENT */}
+
           {type === 'Manga' ? (
             <div className="space-y-4">
               <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Pages Management (Drag to Reorder)</h2>
-              
+
               <div className="flex flex-wrap gap-4">
                 {files.map((file, i) => (
-                  <div 
-                    key={`${file.name}-${file.lastModified}-${i}`} 
+                  <div
+                    key={`${file.name}-${file.lastModified}-${i}`}
                     draggable
                     onDragStart={(e) => handleDragStart(e, i)}
                     onDragOver={(e) => handleDragOver(e, i)}
@@ -244,9 +244,9 @@ export function SharedUploadChapter({ role }: Props) {
                     <span className="text-xs font-bold text-muted-foreground">{i + 1}</span>
                     <div className="relative w-48 h-72 bg-muted/40 rounded-lg border border-border flex items-center justify-center overflow-hidden group">
                       <img src={URL.createObjectURL(file)} alt={`Page ${i+1}`} className="w-full h-full object-cover pointer-events-none" />
-                      <button 
-                        type="button" 
-                        onClick={() => removeFile(i)} 
+                      <button
+                        type="button"
+                        onClick={() => removeFile(i)}
                         className="absolute top-1 right-1 bg-background/80 hover:bg-destructive hover:text-white p-1 rounded transition-colors"
                       >
                         <X className="w-3 h-3" />
@@ -254,7 +254,7 @@ export function SharedUploadChapter({ role }: Props) {
                     </div>
                   </div>
                 ))}
-                
+
                 <div className="flex flex-col items-center gap-2 justify-end">
                   <label htmlFor="pages" className="w-48 h-72 border-2 border-dashed border-primary/50 text-primary hover:bg-primary/5 rounded-lg flex flex-col items-center justify-center cursor-pointer transition-colors group">
                     <ImagePlus className="w-6 h-6 mb-2 text-primary/70 group-hover:text-primary transition-colors" />
@@ -305,10 +305,10 @@ export function SharedUploadChapter({ role }: Props) {
             </div>
           )}
 
-          {/* CREATOR / PUBLISHER COMMENT */}
+
           <div className="space-y-4 pt-4 border-t border-border/50">
             <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Creator / Publisher Comment</h2>
-            <textarea 
+            <textarea
               rows={4}
               placeholder="Write a note to your readers regarding this chapter release..."
               className="w-full bg-background border border-border/50 rounded-lg p-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-shadow placeholder:text-muted-foreground/50"

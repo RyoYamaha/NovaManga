@@ -6,24 +6,24 @@ import { ratingService } from '@/services/rating.service'
 import { useAuthStore } from '@/stores/auth-store'
 import type { MyRating } from '@/features/library/types/library'
 
-// ==========================================
-// COMPONENT CHẤM ĐIỂM BẰNG NGÔI SAO
-// ==========================================
+
+
+
 export function RatingStars({ contentId }: { contentId: string }) {
   const isAuth = useAuthStore((s) => !!s.user)
   const qc = useQueryClient()
 
-  // State nội bộ lưu tạm số sao khi người dùng rê chuột (hover)
+
   const [hover, setHover] = useState(0)
 
-  // 1.1 Lấy tổng quan (Điểm trung bình và Tổng lượt đánh giá)
+
   const summary = useQuery({
     queryKey: ['rating-summary', contentId],
     enabled: isAuth,
     queryFn: async () => (await ratingService.getSummary(contentId)).data,
   })
 
-  // 1.2 Lấy điểm đánh giá của chính người dùng hiện tại
+
   const mine = useQuery({
     queryKey: ['rating-mine', contentId],
     enabled: isAuth,
@@ -43,13 +43,13 @@ export function RatingStars({ contentId }: { contentId: string }) {
     qc.invalidateQueries({ queryKey: ['rating-mine', contentId] })
   }
 
-  // Gửi điểm mới lên Backend
+
   const rate = useMutation({
     mutationFn: (score: number) => ratingService.rate(contentId, score),
     onSuccess: refresh,
   })
 
-  // Rút lại (Xóa) điểm đánh giá cũ
+
   const clear = useMutation({
     mutationFn: () => ratingService.clear(contentId),
     onSuccess: refresh,
@@ -62,7 +62,7 @@ export function RatingStars({ contentId }: { contentId: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2 backdrop-blur-md">
-      {/* Điểm số trung bình nổi bật */}
+
       <div className="flex items-center gap-1.5 border-r border-white/10 pr-3">
         <div className="flex h-7 items-center gap-1 rounded-lg bg-amber-500/15 px-2 font-bold text-amber-400">
           <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
@@ -77,7 +77,7 @@ export function RatingStars({ contentId }: { contentId: string }) {
         </div>
       </div>
 
-      {/* Vùng chấm sao tương tác */}
+
       {isAuth ? (
         <div className="flex items-center gap-1.5">
           <div className="flex items-center gap-0.5" onMouseLeave={() => setHover(0)}>

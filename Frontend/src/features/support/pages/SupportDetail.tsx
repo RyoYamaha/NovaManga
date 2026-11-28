@@ -60,7 +60,7 @@ export function SupportDetail() {
 
   return (
     <div className="mx-auto max-w-4xl flex h-[calc(100vh-8.5rem)] flex-col rounded-2xl border border-white/10 bg-[#131b26] shadow-xl overflow-hidden">
-      {/* Header */}
+
       <div className="flex items-center justify-between border-b border-white/10 bg-[#0b0f17]/40 px-6 py-4">
         <div className="flex items-center gap-3 min-w-0">
           <Button
@@ -102,7 +102,7 @@ export function SupportDetail() {
         </span>
       </div>
 
-      {/* Messages List */}
+
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
         {ticket.messages?.map((msg) => {
           const isMe = msg.senderId === user?.id
@@ -149,7 +149,7 @@ export function SupportDetail() {
         })}
       </div>
 
-      {/* Reply Input */}
+
       {ticket.status !== 'Closed' && (
         <form onSubmit={handleReply} className="border-t border-white/10 bg-[#0b0f17]/40 p-4">
           <div className="flex items-end gap-2.5">

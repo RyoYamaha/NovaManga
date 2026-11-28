@@ -85,12 +85,12 @@ export function ReviewQueue() {
     })
   }
 
-  // Lọc các truyện chưa xuất bản
+
   const unPublishedContents = useMemo(() => {
     return allContents.filter((item: ContentListItem) => item.publicationStatus !== 'Published')
   }, [allContents])
 
-  // Lọc theo search, status, type
+
   const filteredContents = useMemo(() => {
     return unPublishedContents.filter((c) => {
       const q = searchQuery.toLowerCase().trim()
@@ -114,7 +114,7 @@ export function ReviewQueue() {
   const isLoading = isQueueLoading || isContentsLoading
   const isError = isQueueError || isContentsError
 
-  // Đếm nhanh
+
   const pendingApprovalCount = unPublishedContents.filter(
     (c) => c.publicationStatus === 'PendingApproval',
   ).length
@@ -123,7 +123,7 @@ export function ReviewQueue() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* 1. HEADER SECTION */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
@@ -138,7 +138,7 @@ export function ReviewQueue() {
           </p>
         </div>
 
-        {/* Nút làm mới */}
+
         <Button
           variant="outline"
           size="sm"
@@ -152,7 +152,7 @@ export function ReviewQueue() {
         </Button>
       </div>
 
-      {/* 2. STATS CARDS */}
+
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-[#161e29] to-transparent p-4.5 backdrop-blur-xl shadow-lg">
           <div className="flex items-center justify-between">
@@ -188,7 +188,7 @@ export function ReviewQueue() {
         </div>
       </div>
 
-      {/* 3. TABS SELECTOR */}
+
       <div className="flex items-center gap-2 border-b border-white/10 pb-3">
         <button
           type="button"
@@ -231,7 +231,7 @@ export function ReviewQueue() {
         </button>
       </div>
 
-      {/* ERROR NOTICE */}
+
       {error && (
         <div className="flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-xs sm:text-sm text-destructive">
           <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -239,10 +239,10 @@ export function ReviewQueue() {
         </div>
       )}
 
-      {/* TAB 1: DANH SÁCH TRUYỆN CHƯA XUẤT BẢN */}
+
       {tab === 'content' && (
         <div className="space-y-4">
-          {/* Toolbar Tìm kiếm & Bộ lọc */}
+
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -259,7 +259,7 @@ export function ReviewQueue() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* Lọc Trạng thái */}
+
               <select
                 value={statusFilter}
                 onChange={(e) => {
@@ -276,7 +276,7 @@ export function ReviewQueue() {
                 <option value="Draft">Bản nháp</option>
               </select>
 
-              {/* Lọc Loại truyện */}
+
               <select
                 value={typeFilter}
                 onChange={(e) => {
@@ -293,7 +293,7 @@ export function ReviewQueue() {
             </div>
           </div>
 
-          {/* Table Container */}
+
           {isLoading ? (
             <div className="rounded-2xl border border-white/10 bg-[#161e29]/60 p-12 text-center text-sm text-slate-400 backdrop-blur-xl">
               <Clock className="mx-auto h-8 w-8 animate-spin text-primary mb-2" />
@@ -326,7 +326,7 @@ export function ReviewQueue() {
         </div>
       )}
 
-      {/* TAB 2: PUBLISHER CHỜ XÁC MINH */}
+
       {tab === 'publisher' && (
         <div className="space-y-4">
           <PendingPublisherReviewList

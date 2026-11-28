@@ -18,14 +18,14 @@ export interface ReaderSettings {
 export interface ThemeConfig {
   id: ReaderTheme
   name: string
-  bgStage: string       // Stage / container background
-  paper: string         // Book page paper background
-  ink: string           // Main text color
-  muted: string         // Header/footer/page number color
-  border: string        // Book outline border
-  spineShadow: string   // Book spine fold gradient
-  sheetBorder: string   // Flipped sheet edge border
-  cardBg: string        // Popover/toolbar background
+  bgStage: string
+  paper: string
+  ink: string
+  muted: string
+  border: string
+  spineShadow: string
+  sheetBorder: string
+  cardBg: string
 }
 
 export const THEME_CONFIGS: Record<ReaderTheme, ThemeConfig> = {

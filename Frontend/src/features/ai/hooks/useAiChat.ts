@@ -33,28 +33,28 @@ export function useAiChat(options: UseAiChatOptions = {}) {
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  // 1. Trạng thái AI toàn cục của user
+
   const statusQuery = useQuery({
     queryKey: ['ai', 'status', user?.id],
     queryFn: async () => (await aiService.getStatus()).data,
     enabled: !!user,
   })
 
-  // 2. Danh sách các phiên trò chuyện
+
   const sessionsQuery = useQuery({
     queryKey: ['ai', 'sessions'],
     queryFn: async () => (await aiService.listSessions()).data,
     enabled: statusQuery.data?.available === true,
   })
 
-  // 3. Lịch sử của phiên hiện tại
+
   const historyQuery = useQuery({
     queryKey: ['ai', 'session', activeSessionId],
     queryFn: async () => (await aiService.getSession(activeSessionId!)).data,
     enabled: !!activeSessionId,
   })
 
-  // 4. Thông tin Novel ngữ cảnh (nếu có)
+
   const currentNovelId = activeNovelId || historyQuery.data?.novelId || undefined
   const novelQuery = useQuery({
     queryKey: ['content', currentNovelId],
@@ -62,24 +62,24 @@ export function useAiChat(options: UseAiChatOptions = {}) {
     enabled: !!currentNovelId,
   })
 
-  // Đồng bộ tin nhắn khi đổi phiên
+
   useEffect(() => {
     if (historyQuery.data) {
-      // oxlint-disable-next-line react/set-state-in-effect -- The query result is the source of truth when switching chat sessions.
+
       setMessages(historyQuery.data.messages)
       if (historyQuery.data.novelId) {
-        // oxlint-disable-next-line react/set-state-in-effect -- Keep the active novel context aligned with the loaded session.
+
         setActiveNovelId(historyQuery.data.novelId)
       }
     }
   }, [historyQuery.data])
 
-  // Tự động cuộn xuống cuối khi có tin nhắn mới
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, historyQuery.isFetching])
 
-  // Mutation gửi câu hỏi
+
   const sendMutation = useMutation({
     mutationFn: (messageText: string) =>
       aiService.sendMessage({
@@ -102,7 +102,7 @@ export function useAiChat(options: UseAiChatOptions = {}) {
     },
   })
 
-  // Mutation xóa phiên
+
   const deleteMutation = useMutation({
     mutationFn: aiService.deleteSession,
     onSuccess: async (_result, deletedSessionId) => {

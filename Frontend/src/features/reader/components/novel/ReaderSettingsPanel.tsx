@@ -14,11 +14,11 @@ interface ReaderSettingsPanelProps {
   onReset: () => void
 }
 
-/* ── Tham khảo BooksJS (books/lib/booksjs.css):
- *    - Desktop: khung 840 × 594, mỗi trang chiếm 50% khung.
- *    - Mobile: khung 420px, trang chiếm toàn chiều rộng và xếp dọc.
- *    Reader hiện chọn spread theo chiều rộng thực của khung; chế độ cuộn là lựa chọn riêng.
- * ── */
+
+
+
+
+
 
 const THEME_LIST: { id: ReaderTheme; previewBg: string; previewFg: string }[] = [
   { id: 'paper',    previewBg: '#f9f6f0', previewFg: '#23201d' },
@@ -62,9 +62,9 @@ export function ReaderSettingsPanel({
         color: activeTheme.ink,
       }}
     >
-      {/* ─── Row 1: Theme ─── */}
+
       <div className="flex flex-wrap items-start gap-6">
-        {/* Theme Picker */}
+
         {showTextSettings && (
           <fieldset className="space-y-1.5">
             <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
@@ -99,10 +99,10 @@ export function ReaderSettingsPanel({
         )}
       </div>
 
-      {/* ─── Row 2: Font, Size, Spacing ─── */}
+
       {showTextSettings && (
         <div className="flex flex-wrap items-start gap-6">
-        {/* Font Family */}
+
         <fieldset className="space-y-1.5">
           <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
             Phông chữ
@@ -129,7 +129,7 @@ export function ReaderSettingsPanel({
           </div>
         </fieldset>
 
-        {/* Font Size */}
+
         <fieldset className="space-y-1.5">
           <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
             Cỡ chữ
@@ -159,7 +159,7 @@ export function ReaderSettingsPanel({
           </div>
         </fieldset>
 
-        {/* Line Spacing */}
+
         <fieldset className="space-y-1.5">
           <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
             Dãn dòng
@@ -185,7 +185,7 @@ export function ReaderSettingsPanel({
           </div>
         </fieldset>
 
-        {/* Content Width (only relevant for scroll mode) */}
+
         {settings.readingMode === 'scroll' && (
           <fieldset className="space-y-1.5">
             <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
@@ -215,7 +215,7 @@ export function ReaderSettingsPanel({
         </div>
       )}
 
-      {/* ─── Row 3: Quick actions ─── */}
+
       <div className="flex items-center justify-between pt-1 border-t" style={{ borderColor: activeTheme.border }}>
         <span className="opacity-50 text-[10px]">Cài đặt được lưu tự động</span>
         <Button

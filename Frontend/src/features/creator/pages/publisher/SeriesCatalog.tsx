@@ -78,7 +78,7 @@ export function SeriesCatalog() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* 1. HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
@@ -114,7 +114,7 @@ export function SeriesCatalog() {
         </div>
       </div>
 
-      {/* 2. DASHBOARD STATS */}
+
       {dashboardQuery.isError && (
         <p className="text-sm text-destructive" role="alert">Không thể tải thống kê Dashboard.</p>
       )}
@@ -154,7 +154,7 @@ export function SeriesCatalog() {
         })}
       </div>
 
-      {/* 3. CONTENT LIST */}
+
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold text-white">Danh mục tác phẩm ({list.length})</h2>
         <Button asChild variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-white">
@@ -215,7 +215,7 @@ export function SeriesCatalog() {
 
                   return (
                     <tr key={item.id} className="group transition-colors hover:bg-white/[0.03]">
-                      {/* Cover & Title */}
+
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           <div className="relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0b0f17] shadow-sm">
@@ -243,7 +243,7 @@ export function SeriesCatalog() {
                         </div>
                       </td>
 
-                      {/* Type Badge */}
+
                       <td className="p-4">
                         <span
                           className={`rounded-md px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
@@ -256,7 +256,7 @@ export function SeriesCatalog() {
                         </span>
                       </td>
 
-                      {/* Status */}
+
                       <td className="p-4">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${badge.bg} ${badge.text} ${badge.border}`}
@@ -266,7 +266,7 @@ export function SeriesCatalog() {
                         </span>
                       </td>
 
-                      {/* Actions */}
+
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {item.publicationStatus === 'Rejected' ? (

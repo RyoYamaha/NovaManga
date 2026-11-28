@@ -38,7 +38,7 @@ export class AuthController {
   }
 
   @Post('login')
-  @HttpCode(HttpStatus.OK) // mặc định POST trả 201, đổi lại thành 200 cho đúng ngữ nghĩa login
+  @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }

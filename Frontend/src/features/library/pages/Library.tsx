@@ -99,7 +99,7 @@ function LibraryContent() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      {/* 1. HEADER */}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -115,7 +115,7 @@ function LibraryContent() {
 
       </div>
 
-      {/* 2. TABS & SEARCH TOOLBAR */}
+
       <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#131b26] p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#0b0f17] p-1 border border-white/5">
           {TABS.map((t) => {
@@ -187,7 +187,7 @@ function LibraryContent() {
         ))}
       </div>
 
-      {/* 3. CONTENT LIST */}
+
       {isLoading && (
         <div className="py-16 text-center text-sm text-muted-foreground animate-pulse">
           Đang tải danh sách tác phẩm...

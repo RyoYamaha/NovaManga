@@ -33,7 +33,7 @@ export function Sidebar({ items, title }: SidebarProps) {
             end={end}
             className={({ isActive }) =>
               cn(
-                'flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-[13px] font-medium transition-colors md:w-full',
+                'flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-[13px] font-medium transition-colors md:w-full md:whitespace-normal md:leading-tight',
                 isActive
                   ? 'bg-[#344357] text-white'
                   : 'text-slate-300 hover:bg-white/5 hover:text-white',
