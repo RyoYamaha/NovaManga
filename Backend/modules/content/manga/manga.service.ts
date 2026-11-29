@@ -67,8 +67,14 @@ export class MangaService {
 
 
 
-    const pages = await this.prisma.$transaction( uploadedUrls.map((imageUrl, index) => this.prisma.chapterPage.create({
-          data: { chapterId, pageNumber: firstPageNumber + index, imageUrl }})));
+    const pages = await this.prisma.$transaction(
+      uploadedUrls.map((imageUrl, index) =>
+        this.prisma.chapterPage.create({
+          data: { chapterId, pageNumber: firstPageNumber + index, imageUrl },
+        }),
+      ),
+      { timeout: 15000 },
+    );
 
 
 
