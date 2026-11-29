@@ -231,7 +231,7 @@ export class MangaService {
           data: { pageNumber: index + 1 },
         });
       }
-    });
+    }, { timeout: 15000 });
 
 
     await this.prisma.chapter.update({ where: { id: chapterId },data: { moderationStatus: 'PendingReview', publishedAt: null },});
