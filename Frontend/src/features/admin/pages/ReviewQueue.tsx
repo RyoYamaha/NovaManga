@@ -25,6 +25,7 @@ export function ReviewQueue() {
   const qc = useQueryClient()
   const { confirm } = useAppDialog()
   const [searchParams, setSearchParams] = useSearchParams()
+  // XÁC ĐỊNH TAB ĐANG HIỂN THỊ TỪ URL
   const tab: Tab = searchParams.get('tab') === 'publisher' ? 'publisher' : 'content'
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -33,6 +34,7 @@ export function ReviewQueue() {
   const [page, setPage] = useState(1)
   const PAGE_SIZE = 20
 
+  // LẤY HÀNG ĐỢI KIỂM DUYỆT VÀ DANH SÁCH TÁC PHẨM
   const {
     data,
     isLoading: isQueueLoading,
@@ -53,6 +55,7 @@ export function ReviewQueue() {
     queryFn: adminService.getAllContents,
   })
 
+  // THỰC HIỆN THAO TÁC QUẢN TRỊ VÀ LÀM MỚI DỮ LIỆU LIÊN QUAN
   const act = useMutation({
     mutationFn: (fn: () => Promise<unknown>) => fn(),
     onSuccess: () => {
@@ -66,6 +69,7 @@ export function ReviewQueue() {
     onError: () => setError('Thao tác thất bại. Mục này có thể đã được xử lý, hãy tải lại.'),
   })
 
+  // XÁC NHẬN TRƯỚC KHI THỰC HIỆN THAO TÁC
   const confirmAction = async (
     title: string,
     description: string,
@@ -76,6 +80,7 @@ export function ReviewQueue() {
     if (await confirm({ title, description, confirmLabel, tone })) act.mutate(fn)
   }
 
+  // CẬP NHẬT TAB ĐANG CHỌN TRÊN URL
   const selectTab = (nextTab: Tab) => {
     setSearchParams((current) => {
       const next = new URLSearchParams(current)
@@ -85,12 +90,13 @@ export function ReviewQueue() {
     })
   }
 
-
+  // LỌC CÁC TÁC PHẨM CHƯA XUẤT BẢN
   const unPublishedContents = useMemo(() => {
     return allContents.filter((item: ContentListItem) => item.publicationStatus !== 'Published')
   }, [allContents])
 
 
+  // ÁP DỤNG TỪ KHÓA, TRẠNG THÁI VÀ ĐỊNH DẠNG CHO DANH SÁCH
   const filteredContents = useMemo(() => {
     return unPublishedContents.filter((c) => {
       const q = searchQuery.toLowerCase().trim()
@@ -106,6 +112,7 @@ export function ReviewQueue() {
     })
   }, [unPublishedContents, searchQuery, statusFilter, typeFilter])
 
+  // TÍNH TOÁN DỮ LIỆU PHÂN TRANG VÀ TRẠNG THÁI TẢI
   const totalPages = Math.max(1, Math.ceil(filteredContents.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const pagedContents = filteredContents.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
@@ -115,6 +122,7 @@ export function ReviewQueue() {
   const isError = isQueueError || isContentsError
 
 
+  // TỔNG HỢP SỐ LƯỢNG THEO TRẠNG THÁI KIỂM DUYỆT
   const pendingApprovalCount = unPublishedContents.filter(
     (c) => c.publicationStatus === 'PendingApproval',
   ).length
@@ -124,6 +132,7 @@ export function ReviewQueue() {
   return (
     <div className="space-y-6 pb-12">
 
+      {/* TIÊU ĐỀ KHU VỰC KIỂM DUYỆT VÀ NÚT LÀM MỚI */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
@@ -153,6 +162,7 @@ export function ReviewQueue() {
       </div>
 
 
+      {/* THỐNG KÊ TÁC PHẨM VÀ PUBLISHER CẦN XỬ LÝ */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-[#161e29] to-transparent p-4.5 backdrop-blur-xl shadow-lg">
           <div className="flex items-center justify-between">
@@ -189,6 +199,7 @@ export function ReviewQueue() {
       </div>
 
 
+      {/* CHUYỂN ĐỔI GIỮA TAB TÁC PHẨM VÀ PUBLISHER */}
       <div className="flex items-center gap-2 border-b border-white/10 pb-3">
         <button
           type="button"
@@ -232,6 +243,7 @@ export function ReviewQueue() {
       </div>
 
 
+      {/* HIỂN THỊ LỖI KHI THAO TÁC THẤT BẠI */}
       {error && (
         <div className="flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-xs sm:text-sm text-destructive">
           <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -240,6 +252,7 @@ export function ReviewQueue() {
       )}
 
 
+      {/* DANH SÁCH TÁC PHẨM: TÌM KIẾM, LỌC VÀ PHÂN TRANG */}
       {tab === 'content' && (
         <div className="space-y-4">
 
@@ -294,6 +307,7 @@ export function ReviewQueue() {
           </div>
 
 
+          {/* TRẠNG THÁI TẢI, LỖI, DANH SÁCH TRỐNG HOẶC KẾT QUẢ */}
           {isLoading ? (
             <div className="rounded-2xl border border-white/10 bg-[#161e29]/60 p-12 text-center text-sm text-slate-400 backdrop-blur-xl">
               <Clock className="mx-auto h-8 w-8 animate-spin text-primary mb-2" />
@@ -321,12 +335,22 @@ export function ReviewQueue() {
               totalCount={filteredContents.length}
               pageSize={PAGE_SIZE}
               onPageChange={setPage}
+              isActionPending={act.isPending}
+              onRestore={(content) =>
+                void confirmAction(
+                  'Xác nhận khôi phục truyện',
+                  `Khôi phục "${content.title}" và đưa tác phẩm trở lại danh mục công khai?`,
+                  'Khôi phục truyện',
+                  () => adminService.restoreContent(content.id),
+                )
+              }
             />
           )}
         </div>
       )}
 
 
+      {/* DANH SÁCH PUBLISHER ĐANG CHỜ DUYỆT */}
       {tab === 'publisher' && (
         <div className="space-y-4">
           <PendingPublisherReviewList

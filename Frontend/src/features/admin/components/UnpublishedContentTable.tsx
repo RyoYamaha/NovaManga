@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Eye, ImageOff, User } from 'lucide-react'
+import { Eye, ImageOff, RotateCcw, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PageJumpInput } from '@/components/common/PageJumpInput'
 import type { ContentListItem, PublicationStatus } from '@/types/content'
@@ -52,6 +52,8 @@ interface UnpublishedContentTableProps {
   totalCount: number
   pageSize: number
   onPageChange: (page: number) => void
+  isActionPending: boolean
+  onRestore: (content: ContentListItem) => void
 }
 
 export function UnpublishedContentTable({
@@ -61,6 +63,8 @@ export function UnpublishedContentTable({
   totalCount,
   pageSize,
   onPageChange,
+  isActionPending,
+  onRestore,
 }: UnpublishedContentTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#161e29]/90 shadow-xl backdrop-blur-xl">
@@ -181,19 +185,33 @@ export function UnpublishedContentTable({
                   </td>
 
                   <td className="p-4 text-right">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      asChild
-                      className="rounded-xl border-primary/30 bg-primary/5 font-bold text-primary shadow-sm transition-all hover:bg-primary hover:text-slate-950"
-                    >
-                      <Link
-                        to={`/admin/content/${content.id}`}
-                        state={{ returnTo: '/admin/content/unpublished' }}
+                    <div className="flex items-center justify-end gap-2">
+                      {content.publicationStatus === 'Hidden' && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={isActionPending}
+                          onClick={() => onRestore(content)}
+                          className="rounded-xl border-emerald-500/30 bg-emerald-500/5 font-bold text-emerald-400 shadow-sm transition-all hover:bg-emerald-500 hover:text-slate-950"
+                        >
+                          <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Khôi phục
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        asChild
+                        className="rounded-xl border-primary/30 bg-primary/5 font-bold text-primary shadow-sm transition-all hover:bg-primary hover:text-slate-950"
                       >
-                        <Eye className="mr-1.5 h-3.5 w-3.5" /> Chi tiết
-                      </Link>
-                    </Button>
+                        <Link
+                          to={`/admin/content/${content.id}`}
+                          state={{ returnTo: '/admin/content/unpublished' }}
+                        >
+                          <Eye className="mr-1.5 h-3.5 w-3.5" /> Chi tiết
+                        </Link>
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               )
