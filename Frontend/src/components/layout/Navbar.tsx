@@ -58,7 +58,7 @@ export function Navbar() {
 
 
   const walletQuery = useQuery({
-    queryKey: ['my-wallet'],
+    queryKey: ['wallet', 'balance'],
     enabled: !!user && user.role === 'Reader',
     queryFn: async () => (await financeService.getWalletBalance()).data,
   })
