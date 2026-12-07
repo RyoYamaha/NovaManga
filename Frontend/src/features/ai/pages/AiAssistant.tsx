@@ -2,7 +2,7 @@ import { type FormEvent } from 'react'
 import { useParams, Link } from 'react-router'
 
 
-import { ArrowLeft, Bot, Compass, MessageSquare, Send, Sparkles, Layers,BookOpen, AlertCircle, HelpCircle} from 'lucide-react'
+import { ArrowLeft, Bot, Compass, MessageSquare, Send, Sparkles, BookOpen, AlertCircle, HelpCircle} from 'lucide-react'
 
 
 
@@ -235,33 +235,17 @@ export function AiAssistant() {
                   title="Tìm kiếm & Khám phá"
                   description="Tìm tiểu thuyết theo thể loại, tag, tình trạng hoàn thành hoặc tác giả."
                   onClick={() =>
-                    sendMessage('Gợi ý cho mình 5 bộ tiểu thuyết huyền huyễn hoặc phiêu lưu hay nhất.')
+                    sendMessage('Gợi ý cho mình 5 bộ tiểu thuyết thể loại Fantasy hoặc Isekai hay nhất.')
                   }
                 />
-                <StarterCard
-                  icon={<BookOpen className="h-5 w-5 text-amber-400" />}
-                  title={currentNovel ? 'Tóm tắt chapter' : 'Thông tin tác phẩm'}
-                  description={
-                    currentNovel
-                      ? 'Nhập số chapter muốn tóm tắt, ví dụ “Tóm tắt chapter 1”.'
-                      : 'Tra cứu số chương miễn phí, giá coin và đánh giá của Novel.'
-                  }
-                  onClick={() =>
-                    sendMessage(
-                      currentNovel
-                        ? 'Tóm tắt chapter'
-                        : 'Truyện nào trên hệ thống hiện có nhiều chương đọc thử miễn phí nhất?',
-                    )
-                  }
-                />
-                <StarterCard
-                  icon={<Layers className="h-5 w-5 text-emerald-400" />}
-                  title="Gợi ý tương tự"
-                  description="Tìm các bộ tiểu thuyết có nội dung, bối cảnh tương đồng với bộ bạn thích."
-                  onClick={() =>
-                    sendMessage('Tìm những bộ tiểu thuyết tương tự phong cách trọng sinh / tu tiên.')
-                  }
-                />
+                {currentNovel && (
+                  <StarterCard
+                    icon={<BookOpen className="h-5 w-5 text-amber-400" />}
+                    title="Tóm tắt chapter"
+                    description="Nhập số chapter muốn tóm tắt, ví dụ “Tóm tắt chapter 1”."
+                    onClick={() => sendMessage('Tóm tắt chapter')}
+                  />
+                )}
                 <StarterCard
                   icon={<HelpCircle className="h-5 w-5 text-purple-400" />}
                   title="Quy định nền tảng"

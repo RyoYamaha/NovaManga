@@ -20,7 +20,7 @@ const GENERAL_PROMPTS = [
   'Tìm tiểu thuyết đã hoàn thành có đánh giá cao',
   'Truyện nào đọc thử được nhiều chương nhất?',
   'Quy tắc đọc và mở khóa chương trên NovaManga thế nào?',
-  'Tìm tiểu thuyết thể loại Phiêu lưu / Isekai',
+  'Tìm tiểu thuyết thể loại Fantasy / Isekai',
 ]
 
 export function AiQuickPrompts({
