@@ -1,6 +1,6 @@
 import { api } from '@/lib/api'
 import type { AdminChapterDetail, AdminPendingChapter, ReviewQueue } from '@/features/admin/types/admin'
-import type { ContentListItem } from '@/types/content'
+import type { ContentDetailData, ContentListItem } from '@/types/content'
 
 export interface AdminUser {
   id: string
@@ -32,6 +32,8 @@ export interface AdminComment {
 export const adminService = {
   getReviewQueue: async () => (await api.get<ReviewQueue>('/admin/review-queue')).data,
   getAllContents: async () => (await api.get<ContentListItem[]>('/admin/content')).data,
+  getContentDetail: async (id: string) =>
+    (await api.get<ContentDetailData>(`/admin/content/${id}`)).data,
   getComments: async () => (await api.get<AdminComment[]>('/admin/comments')).data,
   hideComment: (id: string) => api.delete(`/admin/comments/${id}`),
   getPendingChapters: async () =>

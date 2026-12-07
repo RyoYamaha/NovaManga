@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
+import { EyeOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAppDialog } from '@/components/common/app-dialog-context'
 import { authorService } from '@/features/creator/api/author.service'
@@ -18,7 +18,7 @@ function getErrorMessage(error: unknown) {
     if (Array.isArray(message)) return message.join(', ')
     if (typeof message === 'string') return message
   }
-  return 'Không thể xóa truyện. Vui lòng thử lại sau.'
+  return 'Không thể ẩn truyện. Vui lòng thử lại sau.'
 }
 
 export function DeleteStoryButton({ contentId, title, role }: DeleteStoryButtonProps) {
@@ -38,12 +38,11 @@ export function DeleteStoryButton({ contentId, title, role }: DeleteStoryButtonP
     },
   })
 
-  const handleDelete = async () => {
+  const handleHide = async () => {
     const confirmed = await confirm({
-      title: 'Xóa truyện?',
-      description: `Bạn có chắc muốn xóa vĩnh viễn "${title}" cùng các chapter và dữ liệu liên quan? Không thể hoàn tác. Truyện có giao dịch mua hoặc bản dịch cộng đồng liên kết sẽ không thể xóa.`,
-      confirmLabel: 'Xóa truyện',
-      tone: 'destructive',
+      title: 'Ẩn truyện khỏi danh mục?',
+      description: `Truyện "${title}" sẽ không còn hiển thị công khai; độc giả, kể cả người đã mua, tạm thời không thể đọc. Truyện, chapter và lịch sử giao dịch vẫn được giữ. Admin có thể phê duyệt lại để hiển thị.`,
+      confirmLabel: 'Ẩn truyện',
     })
     if (!confirmed) return
 
@@ -51,7 +50,7 @@ export function DeleteStoryButton({ contentId, title, role }: DeleteStoryButtonP
       await mutation.mutateAsync()
     } catch (error) {
       await alert({
-        title: 'Không thể xóa truyện',
+        title: 'Không thể ẩn truyện',
         description: getErrorMessage(error),
       })
     }
@@ -61,14 +60,14 @@ export function DeleteStoryButton({ contentId, title, role }: DeleteStoryButtonP
     <Button
       type="button"
       size="sm"
-      variant="destructive"
+      variant="outline"
       className="rounded-xl"
       disabled={mutation.isPending}
-      onClick={() => void handleDelete()}
-      aria-label={`Xóa truyện ${title}`}
+      onClick={() => void handleHide()}
+      aria-label={`Ẩn truyện ${title}`}
     >
-      <Trash2 className="h-3.5 w-3.5" />
-      {mutation.isPending ? 'Đang xóa...' : 'Xóa'}
+      <EyeOff className="mr-1.5 h-3.5 w-3.5" />
+      {mutation.isPending ? 'Đang ẩn...' : 'Ẩn truyện'}
     </Button>
   )
 }

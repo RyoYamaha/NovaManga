@@ -56,6 +56,13 @@ const STATUS_BADGES: Record<
     border: 'border-slate-500/20',
     dot: 'bg-slate-400',
   },
+  CreatorHidden: {
+    label: 'Đã ẩn, chờ Admin duyệt lại',
+    bg: 'bg-slate-500/10',
+    text: 'text-slate-300',
+    border: 'border-slate-500/20',
+    dot: 'bg-slate-400',
+  },
 }
 
 export function SeriesCatalog() {
@@ -233,7 +240,11 @@ export function SeriesCatalog() {
                           </div>
                           <div className="min-w-0">
                             <Link
-                              to={`/content/${item.id}`}
+                              to={
+                                item.publicationStatus === 'Published'
+                                  ? `/content/${item.id}`
+                                  : `/publisher/content/${item.id}/edit`
+                              }
                               className="font-bold text-white hover:text-primary transition-colors line-clamp-1 block"
                             >
                               {item.title}
@@ -282,16 +293,18 @@ export function SeriesCatalog() {
                             </Button>
                           ) : (
                             <>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                asChild
-                                className="rounded-xl text-slate-300 hover:text-white"
-                              >
-                                <Link to={`/content/${item.id}`}>
-                                  <Eye className="mr-1.5 h-3.5 w-3.5" /> Xem
-                                </Link>
-                              </Button>
+                              {item.publicationStatus === 'Published' && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  asChild
+                                  className="rounded-xl text-slate-300 hover:text-white"
+                                >
+                                  <Link to={`/content/${item.id}`}>
+                                    <Eye className="mr-1.5 h-3.5 w-3.5" /> Xem
+                                  </Link>
+                                </Button>
+                              )}
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -307,13 +320,20 @@ export function SeriesCatalog() {
                                 asChild
                                 className="rounded-xl font-semibold"
                               >
+                                 {/*NÚT ĐĂNG CHAPTER CỦA PUBLISHER */}
                                 <Link to={`/publisher/content/${item.id}/chapters/new`}>
                                   <FilePlus className="mr-1.5 h-3.5 w-3.5" /> Đăng chapter
                                 </Link>
                               </Button>
                             </>
                           )}
-                          <DeleteStoryButton contentId={item.id} title={item.title} role="publisher" />
+                          {item.publicationStatus === 'Published' && (
+                            <DeleteStoryButton
+                              contentId={item.id}
+                              title={item.title}
+                              role="publisher"
+                            />
+                          )}
                         </div>
                       </td>
                     </tr>

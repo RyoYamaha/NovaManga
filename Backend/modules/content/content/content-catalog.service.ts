@@ -22,40 +22,36 @@ export class ContentCatalogService {
 
   async findAll(contentQuery: QueryContentDto) {
 
+    // LẤY SỐ TRANG VÀ SỐ CONTENT MỖI TRANG TỪ QUERY
     const pageNumber = contentQuery.page;
     const pageSize = contentQuery.limit;
 
-
+    // TẠO ĐIỀU KIỆN LỌC CONTENT THEO CÁC THAM SỐ NGƯỜI DÙNG GỬI LÊN
     const contentFilter: Prisma.ContentWhereInput = {};
 
+    // Chỉ hiển thị truyện đang phát hành trong catalog công khai.
+    contentFilter.publicationStatus = PublicationStatus.Published
 
-    contentFilter.publicationStatus = contentQuery.publicationStatus || PublicationStatus.Published
+    // ÁP DỤNG QUY TẮC HIỂN THỊ ĐỐI VỚI BẢN DỊCH CỘNG ĐỒNG
     contentFilter.AND = [communityTranslationVisibilityWhere()];
 
-
-
-
-
+    // BỔ SUNG CÁC ĐIỀU KIỆN LỌC NẾU QUERY CÓ TRUYỀN
     if (contentQuery.type) { contentFilter.type = contentQuery.type;}
-
     if (contentQuery.ownershipTier) { contentFilter.ownershipTier = contentQuery.ownershipTier; }
-
+    // TÌM TỪ KHÓA TRONG TIÊU ĐỀ CONTENT
     if (contentQuery.search) { contentFilter.title = { contains: contentQuery.search };}
+    // CHỈ LẤY CONTENT CÓ GẮN THỂ LOẠI HOẶC TAG ĐƯỢC CHỌN
     if (contentQuery.genreId) { contentFilter.genres = { some: { genreId: contentQuery.genreId } };}
     if (contentQuery.tagId) { contentFilter.tags = { some: { tagId: contentQuery.tagId } };}
 
-
-
+    // LẤY DANH SÁCH CONTENT CỦA TRANG HIỆN TẠI VÀ ĐẾM TỔNG KẾT QUẢ CÙNG LÚC
     const [contentItems, totalContentCount] = await Promise.all([
-
-
+      // LẤY CONTENT THEO ĐIỀU KIỆN LỌC, SẮP XẾP MỚI NHẤT TRƯỚC VÀ PHÂN TRANG
       this.prisma.content.findMany({ where: contentFilter,
         skip: (pageNumber - 1) * pageSize,
-
-
-
         take: pageSize, //quy định số bản ghi tối đa muốn lấy từ database
         orderBy: { createdAt: 'desc' },
+        // LẤY KÈM THỂ LOẠI, TAG VÀ THÔNG TIN CƠ BẢN CỦA NGƯỜI ĐĂNG
         include: {
           genres: { include: { genre: true } },
           tags: { include: { tag: true } },
@@ -63,11 +59,11 @@ export class ContentCatalogService {
         },
       }),
 
+      // ĐẾM TỔNG SỐ CONTENT KHỚP ĐIỀU KIỆN ĐỂ TÍNH THÔNG TIN PHÂN TRANG
       this.prisma.content.count({ where: contentFilter }),
     ]);
 
-
-
+    // TRẢ DANH SÁCH CONTENT VÀ THÔNG TIN PHÂN TRANG VỀ CHO API
     return {
       items: contentItems,
       meta: {
@@ -94,6 +90,7 @@ export class ContentCatalogService {
           select: {
             id: true,
             title: true,
+            publicationStatus: true,
             pricingType: true,
             pricingChangedAt: true,
           },
@@ -101,7 +98,9 @@ export class ContentCatalogService {
       },
     });
 
-    if (!content) throw new NotFoundException('Không tìm thấy Content');
+    if (!content || content.publicationStatus !== PublicationStatus.Published) {
+      throw new NotFoundException('Content không tồn tại hoặc không được hiển thị');
+    }
     if (!isCommunityTranslationVisible(content)) {
       throw new NotFoundException('Content không tồn tại hoặc không được hiển thị');
     }

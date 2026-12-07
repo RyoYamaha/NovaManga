@@ -106,7 +106,7 @@ export class AuthorService {
   }
 
   async deleteContent(userId: string, contentId: string) {
-    return this.contentService.deleteOwnedContent(contentId, userId);
+    return this.contentService.softDeleteOwnedContent(contentId, userId);
   }
 
 

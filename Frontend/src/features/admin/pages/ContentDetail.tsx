@@ -1,6 +1,5 @@
 import { useLocation, useNavigate, useParams, Link } from 'react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { contentService } from '@/services/content.service'
 import { adminService } from '@/features/admin/api/admin.service'
 import { ArrowLeft, CheckCircle2, Clock, ImageOff, ShieldCheck, ShieldAlert, FileText, ChevronRight, XCircle, AlertCircle, Layers } from 'lucide-react'
 import { useState } from 'react'
@@ -11,17 +10,20 @@ export function ContentDetail() {
   const { id } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
+  // XÁC ĐỊNH TRANG QUAY LẠI SAU KHI XỬ LÝ DUYỆT
   const returnTo = (location.state as { returnTo?: string } | null)?.returnTo ?? '/admin/content/unpublished'
   const queryClient = useQueryClient()
   const { confirm } = useAppDialog()
   const [rejectReason, setRejectReason] = useState('')
 
+  // LẤY THÔNG TIN CHI TIẾT TÁC PHẨM CẦN KIỂM DUYỆT
   const { data: content, isLoading } = useQuery({
     queryKey: ['admin-content-detail', id],
-    queryFn: () => contentService.getDetail(id!).then(res => res.data),
+    queryFn: () => adminService.getContentDetail(id!),
     enabled: !!id,
   })
 
+  // DUYỆT TÁC PHẨM VÀ LÀM MỚI CÁC DANH SÁCH QUẢN TRỊ
   const approveMutation = useMutation({
     mutationFn: () => adminService.approveContent(id!),
     onSuccess: () => {
@@ -31,6 +33,7 @@ export function ContentDetail() {
     }
   })
 
+  // TỪ CHỐI TÁC PHẨM VỚI LÝ DO VÀ QUAY VỀ DANH SÁCH
   const rejectMutation = useMutation({
     mutationFn: () => adminService.rejectContent(id!, rejectReason),
     onSuccess: () => {
@@ -41,6 +44,7 @@ export function ContentDetail() {
     }
   })
 
+  // HIỂN THỊ TRẠNG THÁI ĐANG TẢI HOẶC KHÔNG TÌM THẤY TÁC PHẨM
   if (isLoading) return (
     <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center min-h-[50vh] gap-3">
       <Clock className="w-8 h-8 animate-spin text-primary" />
@@ -57,14 +61,25 @@ export function ContentDetail() {
     </div>
   )
 
+  // XÁC NHẬN HÀNH ĐỘNG DUYỆT HOẶC TỪ CHỐI
   const confirmContentAction = async (action: 'approve' | 'reject') => {
     const approved = action === 'approve'
     const confirmed = await confirm({
-      title: approved ? 'Xác nhận duyệt và xuất bản truyện' : 'Xác nhận từ chối truyện',
+      title: approved
+        ? content.publicationStatus === 'CreatorHidden'
+          ? 'Xác nhận phê duyệt lại và bỏ ẩn truyện'
+          : 'Xác nhận duyệt và xuất bản truyện'
+        : 'Xác nhận từ chối truyện',
       description: approved
-        ? `Bạn có chắc chắn muốn duyệt và công khai phát hành tác phẩm "${content.title}" lên hệ thống không?`
+        ? content.publicationStatus === 'CreatorHidden'
+          ? `Phê duyệt lại "${content.title}" và đưa tác phẩm trở lại danh mục công khai?`
+          : `Bạn có chắc chắn muốn duyệt và công khai phát hành tác phẩm "${content.title}" lên hệ thống không?`
         : `Từ chối duyệt "${content.title}" và gửi kèm lý do cho tác giả/nhà xuất bản?`,
-      confirmLabel: approved ? 'Duyệt xuất bản' : 'Từ chối duyệt',
+      confirmLabel: approved
+        ? content.publicationStatus === 'CreatorHidden'
+          ? 'Phê duyệt lại'
+          : 'Duyệt xuất bản'
+        : 'Từ chối duyệt',
       tone: approved ? 'default' : 'destructive',
     })
     if (!confirmed) return
@@ -72,11 +87,15 @@ export function ContentDetail() {
     else rejectMutation.mutate()
   }
 
-  const isPending = content.publicationStatus === 'PendingApproval'
+  // KIỂM TRA TÁC PHẨM CÒN ĐANG CHỜ KIỂM DUYỆT KHÔNG
+  const isPendingApproval = content.publicationStatus === 'PendingApproval'
+  const isCreatorHidden = content.publicationStatus === 'CreatorHidden'
+  const isPending = isPendingApproval || isCreatorHidden
 
   return (
     <div className="space-y-6 max-w-[1200px] mx-auto pb-16">
 
+      {/* NÚT QUAY LẠI DANH SÁCH */}
       <div>
         <Link to={returnTo}>
           <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
@@ -86,6 +105,7 @@ export function ContentDetail() {
       </div>
 
 
+      {/* TỔNG QUAN TÁC PHẨM VÀ TRẠNG THÁI KIỂM DUYỆT */}
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#131b26] p-6 shadow-sm md:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center">
           <div className="relative h-48 w-36 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0b0f17] shadow-md">
@@ -110,7 +130,13 @@ export function ContentDetail() {
               }`}>
                 {isPending && <Clock className="h-3.5 w-3.5 animate-pulse" />}
                 {content.publicationStatus === 'Published' && <CheckCircle2 className="h-3.5 w-3.5" />}
-                {isPending ? 'Chờ kiểm duyệt' : content.publicationStatus === 'Published' ? 'Đã xuất bản' : content.publicationStatus}
+                {isCreatorHidden
+                  ? 'Publisher/Author đã ẩn'
+                  : isPendingApproval
+                    ? 'Chờ kiểm duyệt'
+                    : content.publicationStatus === 'Published'
+                      ? 'Đã xuất bản'
+                      : content.publicationStatus}
               </span>
 
               <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
@@ -139,6 +165,7 @@ export function ContentDetail() {
 
         <div className="space-y-6 lg:col-span-2">
 
+          {/* KHU VỰC DUYỆT, TỪ CHỐI VÀ THAM KHẢO KẾT QUẢ AI */}
           {isPending && (
             <div className="overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-b from-[#182332] to-[#131b26] p-6 shadow-md md:p-7">
               <div className="flex items-center gap-2.5 text-amber-400 mb-3">
@@ -172,40 +199,46 @@ export function ContentDetail() {
                 Kết quả AI chỉ mang tính tham khảo. Vui lòng kiểm tra nội dung, tính hợp lệ bản quyền và chất lượng các chương trước khi quyết định xuất bản.
               </p>
 
-              <div className="space-y-2 mb-6">
-                <label className="text-xs font-bold text-foreground uppercase tracking-wider block">
-                  Lý do từ chối (bắt buộc nếu từ chối duyệt)
-                </label>
-                <textarea
-                  className="w-full min-h-[100px] rounded-xl border border-white/10 bg-[#0b0f17] p-4 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-colors"
-                  placeholder="Nhập cụ thể nguyên nhân từ chối để người đăng nắm rõ và tiến hành chỉnh sửa lại..."
-                  value={rejectReason}
-                  onChange={e => setRejectReason(e.target.value)}
-                />
-              </div>
+              {isPendingApproval && (
+                <div className="space-y-2 mb-6">
+                  <label className="text-xs font-bold text-foreground uppercase tracking-wider block">
+                    Lý do từ chối (bắt buộc nếu từ chối duyệt)
+                  </label>
+                  <textarea
+                    className="w-full min-h-[100px] rounded-xl border border-white/10 bg-[#0b0f17] p-4 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-colors"
+                    placeholder="Nhập cụ thể nguyên nhân từ chối để người đăng nắm rõ và tiến hành chỉnh sửa lại..."
+                    value={rejectReason}
+                    onChange={e => setRejectReason(e.target.value)}
+                  />
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
-                <Button
-                  variant="destructive"
-                  onClick={() => void confirmContentAction('reject')}
-                  disabled={rejectMutation.isPending || !rejectReason.trim()}
-                  className="gap-2 px-6"
-                >
-                  <XCircle className="w-4 h-4" /> Từ chối và gửi phản hồi
-                </Button>
+                {isPendingApproval && (
+                  <Button
+                    variant="destructive"
+                    onClick={() => void confirmContentAction('reject')}
+                    disabled={rejectMutation.isPending || !rejectReason.trim()}
+                    className="gap-2 px-6"
+                  >
+                    <XCircle className="w-4 h-4" /> Từ chối và gửi phản hồi
+                  </Button>
+                )}
 
                 <Button
                   onClick={() => void confirmContentAction('approve')}
                   disabled={approveMutation.isPending}
                   className="gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8 shadow-md shadow-emerald-900/30"
                 >
-                  <CheckCircle2 className="w-4 h-4" /> Phê duyệt & Xuất bản ngay
+                  <CheckCircle2 className="w-4 h-4" />
+                  {isCreatorHidden ? 'Phê duyệt lại và bỏ ẩn' : 'Phê duyệt & Xuất bản ngay'}
                 </Button>
               </div>
             </div>
           )}
 
 
+          {/* THÔNG TIN CƠ BẢN, THỂ LOẠI VÀ THẺ NHÃN */}
           <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 md:p-7 space-y-6">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
               <FileText className="w-4 h-4 text-primary" /> Thông tin cơ bản
@@ -263,6 +296,7 @@ export function ContentDetail() {
           </div>
 
 
+          {/* THÔNG TIN BẢN QUYỀN VÀ QUYỀN PHÁT HÀNH */}
           <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 md:p-7 space-y-6">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-primary" /> Bản quyền & Quyền phát hành
@@ -302,6 +336,7 @@ export function ContentDetail() {
 
 
         <div className="space-y-6">
+          {/* DANH SÁCH CHƯƠNG VÀ TRẠNG THÁI KIỂM DUYỆT */}
           <div className="rounded-2xl border border-white/10 bg-[#131b26] p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">

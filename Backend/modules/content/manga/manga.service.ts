@@ -23,50 +23,23 @@ export class MangaService {
 
   async uploadChapterPages(chapterId: string, uploaderId: string, files: UploadedImageFile[]) {
 
-
-
-
-
     if (!files?.length) {
       throw new BadRequestException('Phải tải lên ít nhất một ảnh cho Chapter');
     }
-
     const chapter = await this.prisma.chapter.findUnique({where: { id: chapterId }});
-
     if (!chapter) {
       throw new NotFoundException('Không tìm thấy Chapter');
     }
-
     await this.chapterService.verifyOwnership(chapter.contentId, uploaderId);
-
-
+    
     const uploadedUrls = await Promise.all(files.map((file) => this.cloudinary.uploadImage(file.buffer, `novamanga/chapters/${chapterId}`)),);
-
-
-
-
-
-
-
-
-
+    
     const lastPage = await this.prisma.chapterPage.findFirst({ where: { chapterId }, orderBy: { pageNumber: 'desc' },
     select: { pageNumber: true }});
-
-
-
-
     let firstPageNumber = 1;
-
-
-
-
     if (lastPage !== null) {
       firstPageNumber = lastPage.pageNumber + 1;
     }
-
-
-
     const pages = await this.prisma.$transaction(
       uploadedUrls.map((imageUrl, index) =>
         this.prisma.chapterPage.create({
@@ -75,12 +48,6 @@ export class MangaService {
       ),
       { timeout: 15000 },
     );
-
-
-
-
-
-
     await this.prisma.chapter.update({ where: { id: chapterId }, data: { moderationStatus: 'PendingReview', publishedAt: null },});
 
     return pages;
@@ -98,13 +65,18 @@ export class MangaService {
           select: {
             id: true,
             ownershipTier: true,
+            publicationStatus: true,
             publisherHidden: true,
             pricingType: true,
             purchaseMode: true,
             priceCoins: true,
             freeChapters: true,
             parentContent: {
-              select: { pricingType: true, pricingChangedAt: true },
+              select: {
+                publicationStatus: true,
+                pricingType: true,
+                pricingChangedAt: true,
+              },
             },
           },
         },
@@ -174,32 +146,16 @@ export class MangaService {
     if (!Array.isArray(pageIds) || pageIds.length !== existingPages.length) {
       throw new BadRequestException('Danh sách ID trang không hợp lệ hoặc không đầy đủ');
     }
-
-
-
-
-
-
     const existingPageIds = new Set<string>();
 
-
-
     let highestPageNumber = 0;
-
-
     for (const page of existingPages) {
       existingPageIds.add(page.id);
-
-
-
       if (page.pageNumber > highestPageNumber) {
         highestPageNumber = page.pageNumber;
       }
 
     }
-
-
-
     const requestedPageIds = new Set<string>();
 
     for (const pageId of pageIds) {

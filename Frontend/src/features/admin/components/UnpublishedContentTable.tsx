@@ -16,7 +16,14 @@ const statusBadges: Record<
     dot: 'bg-amber-400 animate-pulse',
   },
   Hidden: {
-    label: 'Đang tạm ẩn',
+    label: 'Admin đã ẩn',
+    bg: 'bg-slate-500/10',
+    text: 'text-slate-300',
+    border: 'border-slate-500/30',
+    dot: 'bg-slate-400',
+  },
+  CreatorHidden: {
+    label: 'Publisher/Author đã ẩn',
     bg: 'bg-slate-500/10',
     text: 'text-slate-300',
     border: 'border-slate-500/30',
@@ -54,6 +61,7 @@ interface UnpublishedContentTableProps {
   onPageChange: (page: number) => void
   isActionPending: boolean
   onRestore: (content: ContentListItem) => void
+  onApprove: (content: ContentListItem) => void
 }
 
 export function UnpublishedContentTable({
@@ -65,6 +73,7 @@ export function UnpublishedContentTable({
   onPageChange,
   isActionPending,
   onRestore,
+  onApprove,
 }: UnpublishedContentTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#161e29]/90 shadow-xl backdrop-blur-xl">
@@ -196,6 +205,18 @@ export function UnpublishedContentTable({
                           className="rounded-xl border-emerald-500/30 bg-emerald-500/5 font-bold text-emerald-400 shadow-sm transition-all hover:bg-emerald-500 hover:text-slate-950"
                         >
                           <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Khôi phục
+                        </Button>
+                      )}
+                      {content.publicationStatus === 'CreatorHidden' && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={isActionPending}
+                          onClick={() => onApprove(content)}
+                          className="rounded-xl border-emerald-500/30 bg-emerald-500/5 font-bold text-emerald-400 shadow-sm transition-all hover:bg-emerald-500 hover:text-slate-950"
+                        >
+                          <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Phê duyệt lại
                         </Button>
                       )}
                       <Button

@@ -251,4 +251,20 @@ export class AdminService{
             orderBy: { createdAt: 'desc' }
         });
     }
+
+    async getContentDetail(contentId: string) {
+        const content = await this.prisma.content.findUnique({
+            where: { id: contentId },
+            include: {
+                genres: { include: { genre: true } },
+                tags: { include: { tag: true } },
+                chapters: { orderBy: { number: 'asc' } },
+                uploader: { select: { id: true, username: true } },
+                publisher: true,
+                parentContent: { select: { id: true, title: true } },
+            },
+        });
+        if (!content) throw new NotFoundException('Không tìm thấy Content');
+        return content;
+    }
 }

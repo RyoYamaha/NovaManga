@@ -23,25 +23,8 @@ export class ContentWorkflowService {
 
   async createContent( contentData: CreateContentDto, uploaderId: string, ownershipTier: OwnershipTier, publisherId?: string, parentContentId?: string) {
 
-
-
-
-
-
-
-
-
-
     this.contentValidationService.validateCreateContentInput( contentData, ownershipTier, parentContentId);
-
-
-
-
     const contentSettings = this.contentValidationService.prepareCreateContentSettings( contentData, ownershipTier );
-
-
-
-
 
     const genresData = this.buildCreateContentGenreRelations(contentData.genreIds);
     const tagsData = this.buildCreateContentTagRelations(contentData.tagIds);
@@ -51,19 +34,10 @@ export class ContentWorkflowService {
       contentData.synopsis,
     );
 
-
-
     const createdContent = await this.prisma.$transaction( async (transactionClient) => {
-
-
-
-
-
 
         await this.contentValidationService.validateCreateContentTransactionRules( transactionClient, uploaderId, ownershipTier,
           publisherId,parentContentId, contentSettings.pricingType,);
-
-
         return transactionClient.content.create({
           data: {
             title: contentData.title,
@@ -106,15 +80,9 @@ export class ContentWorkflowService {
 
   private buildCreateContentGenreRelations(genreIds?: string[]) {
 
-
-
     if (!genreIds) {
       return undefined;
     }
-
-
-
-
     return { create: genreIds.map((genreName) => ({ genre: { connect: { name: genreName } },})),
     } satisfies Prisma.ContentCreateInput['genres'];
     //create: tạo bản ghi quan hệ Content Genre
@@ -122,35 +90,19 @@ export class ContentWorkflowService {
 
     //tóm lại : hãy duyệt từng genrename trong genreid, kết nối nó với genrename thật có sẵn trong database
   }
-
-
   private buildCreateContentTagRelations(tagIds?: string[]) {
     if (!tagIds) {
       return undefined;
     }
-
     return {
       create: tagIds.map((tagName) => ({
         tag: { connect: { name: tagName } },
       })),
     } satisfies Prisma.ContentCreateInput['tags'];
   }
-
-
-
   async updateContent(contentId: string, uploaderId: string, updateData: UpdateContentDto) {
-
-
-
-
-
     const content = await this.prisma.content.findUnique({ where: { id: contentId } });
     if (!content) { throw new NotFoundException('Không tìm thấy Content');}
-
-
-
-
-
     let nextPricingType = content.pricingType;
     if (content.ownershipTier === OwnershipTier.FanTranslation) {
       nextPricingType = ContentPricingType.Free;
@@ -158,8 +110,6 @@ export class ContentWorkflowService {
     } else if (updateData.pricingType !== undefined) {
       nextPricingType = updateData.pricingType;
     }
-
-
     let nextPriceCoins = content.priceCoins;
     if (content.ownershipTier === OwnershipTier.FanTranslation) {
       nextPriceCoins = 0;
@@ -168,15 +118,12 @@ export class ContentWorkflowService {
     } else if (updateData.priceCoins !== undefined) {
       nextPriceCoins = updateData.priceCoins;
     }
-
-
     let nextFreeChapters = content.freeChapters;
     if (content.ownershipTier === OwnershipTier.FanTranslation) {
       nextFreeChapters = 0;
     } else if (updateData.freeChapters !== undefined) {
       nextFreeChapters = updateData.freeChapters;
     }
-
     let nextPurchaseMode = content.purchaseMode;
     if (
       content.ownershipTier === OwnershipTier.FanTranslation ||
@@ -309,75 +256,67 @@ export class ContentWorkflowService {
     });
   }
 
-  async deleteOwnedContent(contentId: string, uploaderId: string) {
-    return this.prisma.$transaction(async (transactionClient) => {
-      const content = await transactionClient.content.findUnique({ where: { id: contentId } });
-      if (!content) throw new NotFoundException('Không tìm thấy truyện');
-      if (content.uploaderId !== uploaderId) {
-        throw new ForbiddenException('Bạn không có quyền xóa truyện này');
-      }
-
-      const fanTranslationCount = await transactionClient.content.count({
-        where: { parentContentId: contentId },
-      });
-      const purchaseCount = await transactionClient.contentPurchase.count({
-        where: { contentId },
-      });
-      const chapterPackPurchaseCount =
-        await transactionClient.chapterPackPurchase.count({
-          where: { contentId },
-        });
-      const revenueCount = await transactionClient.creatorRevenue.count({
-        where: { contentId },
-      });
-      if (fanTranslationCount > 0) {
-        throw new ConflictException('Không thể xóa truyện đang có bản dịch cộng đồng liên kết');
-      }
-      if (purchaseCount > 0 || chapterPackPurchaseCount > 0 || revenueCount > 0) {
-        throw new ConflictException('Không thể xóa truyện đã có giao dịch mua để bảo toàn lịch sử thanh toán');
-      }
-
-      const chapters = await transactionClient.chapter.findMany({
-        where: { contentId },
-        select: { id: true },
-      });
-      const chapterIds = chapters.map((chapter) => chapter.id);
-
-      await transactionClient.readingProgress.deleteMany({ where: { contentId } });
-      if (chapterIds.length > 0) {
-        await transactionClient.chapterRead.deleteMany({ where: { chapterId: { in: chapterIds } } });
-      }
-      await transactionClient.chapterPage.deleteMany({ where: { chapter: { contentId } } });
-      await transactionClient.chapterContent.deleteMany({ where: { chapter: { contentId } } });
-      await transactionClient.chapter.deleteMany({ where: { contentId } });
-
-      await transactionClient.bookmark.deleteMany({ where: { contentId } });
-      await transactionClient.favorite.deleteMany({ where: { contentId } });
-      await transactionClient.rating.deleteMany({ where: { contentId } });
-      await transactionClient.comment.deleteMany({ where: { contentId } });
-      await transactionClient.contentGenre.deleteMany({ where: { contentId } });
-      await transactionClient.contentTag.deleteMany({ where: { contentId } });
-      await transactionClient.mangaDetail.deleteMany({ where: { contentId } });
-      await transactionClient.novelDetail.deleteMany({ where: { contentId } });
-      await transactionClient.contentKnowledgeBase.deleteMany({ where: { contentId } });
-      await transactionClient.aIConversation.deleteMany({ where: { contentId } });
-      await transactionClient.aiChatSession.updateMany({
-        where: { novelId: contentId },
-        data: { novelId: null },
-      });
-      await transactionClient.recommendationCache.deleteMany({ where: { contentId } });
-
-      return transactionClient.content.delete({ where: { id: contentId } });
+  async softDeleteOwnedContent(contentId: string, uploaderId: string) {
+    const content = await this.prisma.content.findUnique({
+      where: { id: contentId },
+      select: { id: true, uploaderId: true, publicationStatus: true },
     });
+    if (!content) throw new NotFoundException('Không tìm thấy truyện');
+    if (content.uploaderId !== uploaderId) {
+      throw new ForbiddenException('Bạn không có quyền ẩn truyện này');
+    }
+    if (content.publicationStatus !== PublicationStatus.Published) {
+      throw new ConflictException('Chỉ có thể ẩn truyện đang phát hành');
+    }
+
+    const result = await this.prisma.content.updateMany({
+      where: {
+        id: contentId,
+        uploaderId,
+        publicationStatus: PublicationStatus.Published,
+      },
+      data: { publicationStatus: PublicationStatus.CreatorHidden },
+    });
+    if (result.count !== 1) {
+      throw new ConflictException('Trạng thái truyện đã thay đổi. Vui lòng tải lại trang.');
+    }
+
+    return this.prisma.content.findUniqueOrThrow({ where: { id: contentId } });
   }
 
-
-
   async approve(contentId: string) {
-    const content = await this.updateStatusGuarded( contentId, PublicationStatus.PendingApproval,PublicationStatus.Published,);
-    await this.createNotificationSafely( content.uploaderId, NotificationType.ContentApproved,
-    `Truyện "${content.title}" đã được duyệt và xuất bản.`,);
-    return content;
+    const content = await this.prisma.content.findUnique({ where: { id: contentId } });
+    if (!content) throw new NotFoundException('Không tìm thấy Content');
+    if (
+      content.publicationStatus !== PublicationStatus.PendingApproval &&
+      content.publicationStatus !== PublicationStatus.CreatorHidden
+    ) {
+      throw new ConflictException('Chỉ có thể duyệt truyện đang chờ duyệt hoặc đã bị người đăng ẩn');
+    }
+
+    const expectedStatus =
+      content.publicationStatus === PublicationStatus.CreatorHidden
+        ? PublicationStatus.CreatorHidden
+        : PublicationStatus.PendingApproval;
+    this.contentValidationService.validateContentStatusTransition(
+      content.publicationStatus,
+      expectedStatus,
+      PublicationStatus.Published,
+    );
+    const result = await this.prisma.content.updateMany({
+      where: { id: contentId, publicationStatus: content.publicationStatus },
+      data: { publicationStatus: PublicationStatus.Published, reviewFeedback: null },
+    });
+    if (result.count !== 1) {
+      throw new ConflictException('Trạng thái truyện đã thay đổi. Vui lòng tải lại trang.');
+    }
+
+    const approvedContent = await this.prisma.content.findUniqueOrThrow({ where: { id: contentId } });
+    const message = content.publicationStatus === PublicationStatus.CreatorHidden
+      ? `Truyện "${content.title}" đã được duyệt lại và hiển thị công khai.`
+      : `Truyện "${content.title}" đã được duyệt và xuất bản.`;
+    await this.createNotificationSafely(content.uploaderId, NotificationType.ContentApproved, message);
+    return approvedContent;
   }
 
 

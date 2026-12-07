@@ -13,7 +13,7 @@ export type ContentPricingType = "free" | "paid";
 export type ContentPurchaseMode = "whole" | "chapter_pack";
 
 export type PublicationStatus =
-  "Draft" | "PendingApproval" | "Published" | "Rejected" | "Hidden";
+  "Draft" | "PendingApproval" | "Published" | "Rejected" | "Hidden" | "CreatorHidden";
 
 export type StoryStatus = "Ongoing" | "Completed" | "Hiatus";
 

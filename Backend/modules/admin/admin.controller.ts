@@ -43,6 +43,11 @@ export class AdminController {
         return this.service.getAllContents();
     }
 
+    @Get('content/:id')
+    getContentDetail(@Param('id') id: string) {
+        return this.service.getContentDetail(id);
+    }
+
 
     @Patch(['content/:id/approve', 'content/:id/approval'])
     approveContent(@Param('id') id: string) {

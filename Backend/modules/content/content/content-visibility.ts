@@ -1,6 +1,7 @@
 import {
   ContentPricingType,
   OwnershipTier,
+  PublicationStatus,
 } from '../../../common/constants/content.enum';
 import { Prisma } from '../../../generated/prisma/client';
 
@@ -33,6 +34,12 @@ export function communityTranslationVisibilityWhere(
           { publisherHidden: false },
         ],
       },
+      {
+        OR: [
+          { ownershipTier: { not: OwnershipTier.FanTranslation } },
+          { parentContent: { is: { publicationStatus: PublicationStatus.Published } } },
+        ],
+      },
     ],
   };
 }
@@ -42,6 +49,7 @@ export function isCommunityTranslationVisible(
     ownershipTier: string;
     publisherHidden?: boolean;
     parentContent?: {
+      publicationStatus?: string;
       pricingType: string;
       pricingChangedAt: Date | null;
     } | null;
@@ -52,7 +60,12 @@ export function isCommunityTranslationVisible(
     return true;
   }
 
-  if (content.publisherHidden || !content.parentContent) {
+  if (
+    content.publisherHidden ||
+    !content.parentContent ||
+    (content.parentContent.publicationStatus !== undefined &&
+      content.parentContent.publicationStatus !== PublicationStatus.Published)
+  ) {
     return false;
   }
 

@@ -193,7 +193,7 @@ export class PublisherService {
     });
   }
 
-
+//lấy chi tiết truyện của publisher 
   async getPublisherContentDetail(userId: string, contentId: string) {
     const publisher = await this.getVerifiedPublisher(userId);
     const content = await this.prisma.content.findUnique({
@@ -356,9 +356,9 @@ export class PublisherService {
     const content = await this.prisma.content.findUnique({ where: { id: contentId } });
     if (!content) throw new NotFoundException('Không tìm thấy Content');
     if (content.publisherId !== publisher.id) {
-      throw new ForbiddenException('Không có quyền xóa truyện này');
+      throw new ForbiddenException('Không có quyền ẩn truyện này');
     }
-    return this.contentService.deleteOwnedContent(contentId, userId);
+    return this.contentService.softDeleteOwnedContent(contentId, userId);
   }
 
 

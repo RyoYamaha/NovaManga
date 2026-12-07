@@ -1,30 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client';
 import { ContentPricingType, ContentPurchaseMode, OwnershipTier, PublicationStatus } from '../../../common/constants/content.enum';
@@ -37,6 +10,7 @@ type ReadableChapter = {
   content: {
     id: string;
     ownershipTier: string;
+    publicationStatus: string;
     pricingType: string;
     purchaseMode: string;
     priceCoins: number;
@@ -64,13 +38,16 @@ export class UnlockService {
     tx: Prisma.TransactionClient,
     content: { ownershipTier: string; uploaderId: string; publisherId: string | null },
   ) {
+    // Xác định tài khoản nhận doanh thu và tỷ lệ chia dựa trên quyền sở hữu nội dung.
     if (content.ownershipTier === OwnershipTier.Licensed) {
+      // Nội dung Licensed phải được liên kết với một Publisher.
       if (!content.publisherId) {
         throw new BadRequestException(
           'Licensed Content chưa được liên kết với Publisher',
         );
       }
 
+      // Chỉ Publisher đã được Admin xác minh mới được nhận doanh thu từ nội dung Licensed.
       const publisher = await tx.publisher.findUnique({
         where: { id: content.publisherId },
         select: { userId: true, verificationStatus: true },
@@ -82,26 +59,24 @@ export class UnlockService {
         );
       }
 
+      // Doanh thu của nội dung Licensed được ghi cho tài khoản Publisher với tỷ lệ 80%.
       return { creatorId: publisher.userId, sharePercent: 80 };
     }
 
+    // Doanh thu nội dung Original được ghi cho người dùng đã đăng truyện với tỷ lệ 60%.
     if (content.ownershipTier === OwnershipTier.Original) {
       return { creatorId: content.uploaderId, sharePercent: 60 };
     }
 
+    // Các loại sở hữu khác không hỗ trợ bán bằng coin.
     throw new BadRequestException('Loại Content này không được bán bằng coin');
   }
-
-
-
-
-
 
 
   async purchaseContent(userId: string, contentId: string) {
     try {
       return await this.prisma.$transaction(async (tx) => {
-
+        //KIỂM TRA TRUYỆN TỒN TẠI HAY CHƯA 
         const content = await tx.content.findUnique({ where: { id: contentId },
           select: {
             id: true,
@@ -114,7 +89,7 @@ export class UnlockService {
             priceCoins: true,
           },
         });
-
+        //KIỂM TRA TRUYỆN ĐÃ ĐƯỢC XUẤT BẢN 
         if (!content) {
           throw new NotFoundException('Không tìm thấy truyện đang được phát hành');
         }
@@ -123,7 +98,7 @@ export class UnlockService {
           throw new NotFoundException('Không tìm thấy truyện đang được phát hành');
         }
 
-
+        //KIỂM TRA TRUYỆN ĐÃ MUA HAY CHƯA 
         const existingPurchase = await tx.contentPurchase.findUnique({
           where: { userId_contentId: { userId, contentId }, },
         });
@@ -134,12 +109,10 @@ export class UnlockService {
           if (wallet) {
             balance = wallet.balance;
           }
-
-
           return { purchase: existingPurchase, alreadyOwned: true, balance };
         }
 
-
+        //KIỂM TRA XEM TRUYỆN CÓ PHẢI TRẢ PHÍ HAY KHÔNG
         if (content.ownershipTier === OwnershipTier.FanTranslation) {
           throw new BadRequestException('Fan Translation được đọc miễn phí, không cần mua');
         }
@@ -154,6 +127,7 @@ export class UnlockService {
           );
         }
 
+        //KIỂM TRA GIÁ TRUYỆN CÓ HỢP LỆ HAY KHÔNG
         if (
           !Number.isSafeInteger(content.priceCoins) ||
           content.priceCoins <= 0
@@ -166,9 +140,7 @@ export class UnlockService {
           content,
         );
 
-
-
-
+        //KHI NGƯỜI DÙNG MUA TRUYỆN , BẮT ĐẦU TRỪ COIN
         const debit = await tx.wallet.updateMany({ where: {
             userId,
             balance: { gte: content.priceCoins },
@@ -178,7 +150,7 @@ export class UnlockService {
           },
         });
 
-
+        //XỬ LÝ NẾU KHÔNG TRỪ TIỀN THÀNH CÔNG 
         if (debit.count !== 1) {
 
           const concurrentPurchase = await tx.contentPurchase.findUnique({
@@ -201,18 +173,15 @@ export class UnlockService {
               balance,
             };
           }
-
-
           throw new BadRequestException('Số dư coin không đủ để mua truyện');
         }
 
 
+        //TẠO QUYỀN MUA 
         const wallet = await tx.wallet.findUniqueOrThrow({
           where: { userId },
           select: { id: true, balance: true },
         });
-
-
         const purchase = await tx.contentPurchase.create({
           data: {
             userId,
@@ -222,11 +191,9 @@ export class UnlockService {
         });
 
 
-
+        //GHI LẠI DOANH THU 
         const creatorCoins = Math.floor( (content.priceCoins * sharePercent) / 100,);
-
         const platformCoins = content.priceCoins - creatorCoins;
-
         await tx.creatorRevenue.create({
           data: {
             creatorId,
@@ -240,7 +207,7 @@ export class UnlockService {
         });
 
 
-
+        //GHI VÀO SỔ VÍ 
         await tx.walletLedger.create({
           data: {
             walletId: wallet.id,
@@ -291,10 +258,11 @@ export class UnlockService {
     contentId: string,
     chapterNumber: number,
   ) {
+    //
     if (!Number.isSafeInteger(chapterNumber) || chapterNumber < 1) {
       throw new BadRequestException('Số chương không hợp lệ');
     }
-
+    //TÍNH GÓI CHƯƠNG
     const packNumber = Math.floor((chapterNumber - 1) / CHAPTERS_PER_PACK) + 1;
     const firstChapterNumber = (packNumber - 1) * CHAPTERS_PER_PACK + 1;
     const lastChapterNumber = packNumber * CHAPTERS_PER_PACK;
@@ -302,6 +270,7 @@ export class UnlockService {
       userId_contentId_packNumber: { userId, contentId, packNumber },
     };
 
+      //TÌM XEM TRUYỆN CÓ TỒN TẠI HAY KHÔNG
     try {
       return await this.prisma.$transaction(async (tx) => {
         const content = await tx.content.findUnique({
@@ -318,13 +287,15 @@ export class UnlockService {
             freeChapters: true,
           },
         });
+        //KIỂM TRA TRUYỆN ĐÃ XUẤT BẢN HAY CHƯA 
         if (
           !content ||
           content.publicationStatus !== PublicationStatus.Published
         ) {
           throw new NotFoundException('Không tìm thấy truyện đang được phát hành');
         }
-
+        
+        //KIỂM TRA XEM TRUYỆN CÓ CHAPTER KHÔNG
         const chapter = await tx.chapter.findUnique({
           where: { contentId_number: { contentId, number: chapterNumber } },
           select: { moderationStatus: true },
@@ -335,13 +306,15 @@ export class UnlockService {
         if (chapterNumber <= content.freeChapters) {
           throw new BadRequestException('Chương này được đọc miễn phí');
         }
-
+        //KIỂM TRA XEM TRUYỆN ĐÃ MUA HAY CHƯA 
         const wholePurchase = await tx.contentPurchase.findUnique({
           where: { userId_contentId: { userId, contentId } },
         });
+        //KIỂM TRA XEM TRUYỆN ĐÃ MUA CÓ PHẢI MUA THEO GÓI HAY KHÔNG
         const existingPurchase = await tx.chapterPackPurchase.findUnique({
           where: purchaseWhere,
         });
+        //XỬ LÝ SỞ HỮU 
         if (wholePurchase || existingPurchase) {
           const wallet = await tx.wallet.findUnique({
             where: { userId },
@@ -357,6 +330,7 @@ export class UnlockService {
           };
         }
 
+        //KIỂM TRA XEM TRUYỆN CHẢ PHÍ HAY KHÔNG 
         if (content.ownershipTier === OwnershipTier.FanTranslation) {
           throw new BadRequestException('Fan Translation được đọc miễn phí');
         }
@@ -373,10 +347,13 @@ export class UnlockService {
           throw new BadRequestException('Giá gói chương không hợp lệ');
         }
 
+        
         const { creatorId, sharePercent } = await this.resolveRevenueShare(
           tx,
           content,
         );
+        
+        //BẮT ĐẦU TRỪ COIN 
         const debit = await tx.wallet.updateMany({
           where: { userId, balance: { gte: content.priceCoins } },
           data: { balance: { decrement: content.priceCoins } },
@@ -401,11 +378,12 @@ export class UnlockService {
           }
           throw new BadRequestException('Số dư coin không đủ để mua gói chương');
         }
-
+        
         const wallet = await tx.wallet.findUniqueOrThrow({
           where: { userId },
           select: { id: true, balance: true },
         });
+        //GHI NHẬN GÓI ĐÃ MUA 
         const purchase = await tx.chapterPackPurchase.create({
           data: {
             userId,
@@ -417,7 +395,7 @@ export class UnlockService {
         const creatorCoins = Math.floor(
           (content.priceCoins * sharePercent) / 100,
         );
-
+        //GHI NHẬN DOANH THU
         await tx.creatorRevenue.create({
           data: {
             creatorId,
@@ -429,6 +407,7 @@ export class UnlockService {
             platformCoins: content.priceCoins - creatorCoins,
           },
         });
+        //GHI VÀO SỔ Í 
         await tx.walletLedger.create({
           data: {
             walletId: wallet.id,
@@ -546,30 +525,23 @@ export class UnlockService {
 
 
 
-
+ // TẠO QUYỀN CHO NGƯỜI ĐỌC 
   async assertChapterAccess(userId: string | undefined, chapter: ReadableChapter) {
-
-
-
-
+    if (chapter.content.publicationStatus !== PublicationStatus.Published) {
+      throw new NotFoundException('Không tìm thấy truyện đang được phát hành');
+    }
     if (chapter.content.ownershipTier === OwnershipTier.FanTranslation) {
       return;
     }
-
     if (chapter.content.pricingType !== ContentPricingType.Paid) {
       return;
     }
-
     if (chapter.number <= chapter.content.freeChapters) {
       return;
     }
-
-
     if (!userId) {
       throw new UnauthorizedException('Đăng nhập và mua truyện để đọc chapter này');
     }
-
-
     const purchase = await this.prisma.contentPurchase.findUnique({
       where: { userId_contentId: { userId, contentId: chapter.content.id } },
       select: { id: true },
@@ -577,7 +549,6 @@ export class UnlockService {
     if (purchase) {
       return;
     }
-
     const packNumber =
       Math.floor((chapter.number - 1) / CHAPTERS_PER_PACK) + 1;
     const packPurchase = await this.prisma.chapterPackPurchase.findUnique({

@@ -25,6 +25,7 @@ export enum PublicationStatus {
   Published = 'Published',
   Rejected = 'Rejected',
   Hidden = 'Hidden',
+  CreatorHidden = 'CreatorHidden',
 }
 
 export enum StoryStatus {

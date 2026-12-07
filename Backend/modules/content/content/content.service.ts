@@ -59,8 +59,8 @@ export class ContentService {
     return this.contentWorkflowService.updateContent(contentId, uploaderId, updateData);
   }
 
-  deleteOwnedContent(contentId: string, uploaderId: string) {
-    return this.contentWorkflowService.deleteOwnedContent(contentId, uploaderId);
+  softDeleteOwnedContent(contentId: string, uploaderId: string) {
+    return this.contentWorkflowService.softDeleteOwnedContent(contentId, uploaderId);
   }
 
   approve(contentId: string) {

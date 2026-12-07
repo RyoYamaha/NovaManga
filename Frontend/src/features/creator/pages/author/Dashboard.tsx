@@ -16,6 +16,7 @@ import { DeleteStoryButton } from '@/features/creator/components/DeleteStoryButt
 import { Button } from '@/components/ui/button'
 import { PageJumpInput } from '@/components/common/PageJumpInput'
 
+// BẢNG ÁNH XẠ TRẠNG THÁI XUẤT BẢN
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   Published: {
     label: 'Đã xuất bản',
@@ -33,14 +34,20 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
     label: 'Bị từ chối',
     className: 'text-rose-400 bg-rose-500/10 border-rose-500/30',
   },
+  CreatorHidden: {
+    label: 'Đã ẩn, chờ Admin duyệt lại',
+    className: 'text-slate-300 bg-slate-500/10 border-slate-500/30',
+  },
 }
 
 export function AuthorDashboard() {
+  // LẤY THỐNG KÊ VÀ DANH SÁCH TÁC PHẨM CỦA TÁC GIẢ
   const stats = useQuery({ queryKey: ['author-dashboard'], queryFn: authorService.getDashboard })
   const myContents = useQuery({ queryKey: ['author-contents'], queryFn: authorService.getMyContents })
   const [page, setPage] = useState(1)
   const PAGE_SIZE = 20
 
+  // TẠO DỮ LIỆU CHO CÁC THẺ THỐNG KÊ
   const cards = stats.data && [
     { label: 'Tác phẩm / Bản dịch', value: stats.data.totalTranslations, icon: BookOpen, color: 'text-sky-400' },
     { label: 'Lượt Bookmark', value: stats.data.bookmarkCount, icon: Bookmark, color: 'text-amber-400' },
@@ -54,6 +61,7 @@ export function AuthorDashboard() {
     { label: 'Bình luận thảo luận', value: stats.data.commentCount, icon: MessageSquare, color: 'text-purple-400' },
   ]
 
+  // TÍNH TOÁN DANH SÁCH TÁC PHẨM THEO TRANG
   const contents = myContents.data ?? []
 
   const totalPages = Math.max(1, Math.ceil(contents.length / PAGE_SIZE))
@@ -63,6 +71,7 @@ export function AuthorDashboard() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
 
+      {/* TIÊU ĐỀ VÀ CÁC LỐI TẮT QUẢN LÝ */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-black text-white sm:text-3xl">Workspace Tác Giả & Dịch Giả</h1>
@@ -93,6 +102,7 @@ export function AuthorDashboard() {
       </div>
 
 
+      {/* TRẠNG THÁI TẢI VÀ CÁC THẺ THỐNG KÊ */}
       {stats.isLoading ? (
         <div className="flex justify-center py-6 text-sm text-muted-foreground">Đang tải thống kê...</div>
       ) : cards ? (
@@ -116,6 +126,7 @@ export function AuthorDashboard() {
       ) : null}
 
 
+      {/* DANH SÁCH TÁC PHẨM */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Danh sách tác phẩm ({contents.length})</h2>
@@ -123,7 +134,7 @@ export function AuthorDashboard() {
             <Link to="/author/create">Thêm tác phẩm</Link>
           </Button>
         </div>
-
+        {/* TRẠNG THÁI TẢI, DANH SÁCH TRỐNG HOẶC CÁC TÁC PHẨM */}
         {myContents.isLoading ? (
           <p className="py-8 text-center text-sm text-muted-foreground">Đang tải danh sách tác phẩm...</p>
         ) : contents.length === 0 ? (
@@ -177,20 +188,26 @@ export function AuthorDashboard() {
 
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {/* CÁC NÚT THAO TÁC TRÊN TÁC PHẨM */}
                       <Button asChild size="sm" variant="outline" className="rounded-xl border-white/10">
                         <Link to={`/author/content/${c.id}/edit`}>Sửa thông tin</Link>
                       </Button>
                       <Button asChild size="sm" className="rounded-xl font-semibold shadow-sm">
                         <Link to={`/author/content/${c.id}/chapters/new`}>+ Đăng chapter</Link>
                       </Button>
-                      <Button asChild size="sm" variant="ghost" className="rounded-xl text-xs hover:bg-white/5">
-                        <Link to={`/content/${c.id}`}>Xem trang đọc</Link>
-                      </Button>
-                      <DeleteStoryButton contentId={c.id} title={c.title} role="author" />
+                      {c.publicationStatus === 'Published' && (
+                        <Button asChild size="sm" variant="ghost" className="rounded-xl text-xs hover:bg-white/5">
+                          <Link to={`/content/${c.id}`}>Xem trang đọc</Link>
+                        </Button>
+                      )}
+                      {c.publicationStatus === 'Published' && (
+                        <DeleteStoryButton contentId={c.id} title={c.title} role="author" />
+                      )}
                     </div>
                   </div>
 
 
+                  {/* LÝ DO TÁC PHẨM BỊ TỪ CHỐI */}
                   {c.publicationStatus === 'Rejected' && c.reviewFeedback && (
                     <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-300 flex items-start gap-2">
                       <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
@@ -205,6 +222,7 @@ export function AuthorDashboard() {
           </div>
         )}
 
+        {/* ĐIỀU HƯỚNG PHÂN TRANG */}
         {contents.length > 0 && (
           <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs text-muted-foreground">
             <span>

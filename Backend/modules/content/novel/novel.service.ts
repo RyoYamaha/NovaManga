@@ -2,24 +2,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { ChapterService } from '../chapter/chapter.service';
@@ -52,9 +34,9 @@ export class NovelService {
 
 
 
+  // Lưu nội dung chữ của một chapter Novel, gửi văn bản cho AI kiểm duyệt sơ bộ,
+  // rồi đưa chapter về trạng thái chờ Admin duyệt.
   async setChapterText(chapterId: string, uploaderId: string, textBody: string) {
-
-
     const chapter = await this.prisma.chapter.findUnique({
       where: { id: chapterId },
       include: {
@@ -74,26 +56,25 @@ export class NovelService {
 
 
 
+    // Tạo nội dung chapter nếu chưa có, hoặc cập nhật văn bản đã lưu.
     const result = await this.prisma.chapterContent.upsert({
       where: { chapterId },
       update: { textBody },
       create: { chapterId, textBody },
     });
 
-
-
-
-
-
+    // Xóa các trang ảnh cũ vì chapter này đang được lưu bằng nội dung chữ.
     await this.prisma.chapterPage.deleteMany({ where: { chapterId } });
 
 
 
+    // Gửi số chapter, tiêu đề và văn bản chapter cho dịch vụ AI kiểm duyệt.
     const aiModeration = await this.aiContentModerationService.reviewNovelChapter(
       chapter.number,
       chapter.title,
       textBody,
     );
+    // Lưu kết quả AI và yêu cầu Admin kiểm tra lại trước khi xuất bản.
     await this.prisma.chapter.update({
       where: { id: chapterId },
       data: {
@@ -112,28 +93,9 @@ export class NovelService {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   async setChapterFromPdf(chapterId: string, uploaderId: string, pdfBuffer: Buffer) {
 
+    // KIỂM TRA CHAPTER, QUYỀN SỞ HỮU VÀ LOẠI NỘI DUNG
     const chapter = await this.prisma.chapter.findUnique({
       where: { id: chapterId },
       include: {
@@ -151,33 +113,15 @@ export class NovelService {
       throw new BadRequestException('Chỉ có thể lưu PDF cho Novel');
     }
 
-
-
+    // XÁC NHẬN DỮ LIỆU TẢI LÊN LÀ FILE PDF
     if (!Buffer.isBuffer(pdfBuffer) || pdfBuffer.toString('ascii', 0, 5) !== '%PDF-') {
-
-
-
-
       throw new BadRequestException('Tệp tải lên không phải là PDF hợp lệ');
     }
 
-
-
-
-
+    // KHỞI TẠO PDF.JS VÀ CANVAS ĐỂ ĐỌC VÀ RENDER TỪNG TRANG
     const pdfjs = await loadPdfJs();
-
-
     const { createCanvas } = require('@napi-rs/canvas');
-
-
-
-
-
     let pdf: Awaited<ReturnType<typeof pdfjs.getDocument>['promise']>;
-
-
-
     try {
       pdf = await pdfjs.getDocument({ data: new Uint8Array(pdfBuffer) }).promise;
       //Chuyển dữ liệu pdf sang dạng byte để pdfjs có thể nhận
@@ -186,26 +130,22 @@ export class NovelService {
       throw new BadRequestException('Tệp PDF bị hỏng hoặc không thể đọc');
     }
 
-
+    // TỪ CHỐI PDF VƯỢT QUÁ GIỚI HẠN SỐ TRANG
     if (pdf.numPages > MAX_PDF_PAGES) {
       await pdf.destroy();
 
       throw new BadRequestException(`PDF không được vượt quá ${MAX_PDF_PAGES} trang`);
     }
-
-
-
+    // LƯU TẠM URL ẢNH TỪNG TRANG VÀ NỘI DUNG TEXT TRÍCH XUẤT
     const uploadedUrls: string[] = [];
     const extractedText: string[] = [];
 
-
     try {
+      // DUYỆT TỪNG TRANG ĐỂ TRÍCH XUẤT TEXT VÀ TẠO ẢNH
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) { //duyệt hết trang pdf người dùng gửi lên
 
         const page = await pdf.getPage(pageNumber);
-
-
-
+        // LẤY VĂN BẢN TRÊN TRANG VÀ GHÉP THÀNH MỘT CHUỖI
         const textContent = await page.getTextContent();
 
 
@@ -224,42 +164,18 @@ export class NovelService {
 
         );
 
-
-
-
-
-
-
-
-
+        // RENDER TRANG PDF THÀNH ẢNH VÀ TẢI LÊN CLOUDINARY
         const initialViewport = page.getViewport({ scale: 1 });
         const scale = Math.min(2000 / initialViewport.width, 2000 / initialViewport.height);
-
-
-
-
-
-
-
-
 
         const viewport = page.getViewport({ scale });
 
         const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
 
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-
-
-
-
         const pageImage = canvas.toBuffer('image/png');
-
-
         canvas.width = 0;
         canvas.height = 0;
-
-
-
         uploadedUrls.push( await this.cloudinary.uploadImage(pageImage, `novamanga/novel-chapters/${chapterId}`));
       }
     } finally {
@@ -267,22 +183,17 @@ export class NovelService {
     }
 
 
-
+    // GHÉP TEXT CỦA TẤT CẢ CÁC TRANG THÀNH NỘI DUNG CHAPTER
     const textBody = extractedText.join('\n').trim();
 
 
+    // THAY THẾ ẢNH TRANG CŨ, LƯU ẢNH MỚI VÀ LƯU TEXT TRONG CÙNG TRANSACTION
     await this.prisma.$transaction([
 
       this.prisma.chapterPage.deleteMany({ where: { chapterId } }),
 
-
-
-
       this.prisma.chapterPage.createMany({
-
-
         data: uploadedUrls.map((imageUrl, index) => ({
-
           chapterId,
           pageNumber: index + 1,
           imageUrl,
@@ -298,11 +209,14 @@ export class NovelService {
     ]);
 
 
+    // GỬI TEXT ĐÃ TRÍCH XUẤT CHO AI KIỂM DUYỆT NỘI DUNG CHAPTER
     const aiModeration = await this.aiContentModerationService.reviewNovelChapter(
       chapter.number,
       chapter.title,
       textBody,
     );
+
+    // ĐẶT CHAPTER VÀO HÀNG CHỜ DUYỆT VÀ LƯU KẾT QUẢ AI
     await this.prisma.chapter.update({
       where: { id: chapterId },
       data: {
@@ -314,6 +228,7 @@ export class NovelService {
       },
     });
 
+    // TRẢ SỐ TRANG ĐÃ ĐƯỢC TẠO
     return { pagesCreated: uploadedUrls.length };
   }
 
@@ -328,13 +243,18 @@ export class NovelService {
           select: {
             id: true,
             ownershipTier: true,
+            publicationStatus: true,
             publisherHidden: true,
             pricingType: true,
             purchaseMode: true,
             priceCoins: true,
             freeChapters: true,
             parentContent: {
-              select: { pricingType: true, pricingChangedAt: true },
+              select: {
+                publicationStatus: true,
+                pricingType: true,
+                pricingChangedAt: true,
+              },
             },
           },
         },
@@ -363,13 +283,18 @@ export class NovelService {
           select: {
             id: true,
             ownershipTier: true,
+            publicationStatus: true,
             publisherHidden: true,
             pricingType: true,
             purchaseMode: true,
             priceCoins: true,
             freeChapters: true,
             parentContent: {
-              select: { pricingType: true, pricingChangedAt: true },
+              select: {
+                publicationStatus: true,
+                pricingType: true,
+                pricingChangedAt: true,
+              },
             },
           },
         },

@@ -127,6 +127,9 @@ export function ReviewQueue() {
     (c) => c.publicationStatus === 'PendingApproval',
   ).length
   const hiddenCount = unPublishedContents.filter((c) => c.publicationStatus === 'Hidden').length
+  const creatorHiddenCount = unPublishedContents.filter(
+    (c) => c.publicationStatus === 'CreatorHidden',
+  ).length
   const rejectedCount = unPublishedContents.filter((c) => c.publicationStatus === 'Rejected').length
 
   return (
@@ -182,8 +185,12 @@ export function ReviewQueue() {
               <Layers className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl font-black text-white">{hiddenCount + rejectedCount}</p>
-          <p className="mt-0.5 text-[11px] text-slate-400">{hiddenCount} tạm ẩn · {rejectedCount} từ chối</p>
+          <p className="mt-2 text-2xl font-black text-white">
+            {hiddenCount + creatorHiddenCount + rejectedCount}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            {hiddenCount} Admin ẩn · {creatorHiddenCount} người đăng ẩn · {rejectedCount} từ chối
+          </p>
         </div>
 
         <div className="rounded-2xl border border-sky-500/20 bg-gradient-to-br from-sky-500/10 via-[#161e29] to-transparent p-4.5 backdrop-blur-xl shadow-lg">
@@ -284,7 +291,8 @@ export function ReviewQueue() {
               >
                 <option value="ALL">Tất cả trạng thái</option>
                 <option value="PendingApproval">Chờ phê duyệt</option>
-                <option value="Hidden">Đang tạm ẩn</option>
+                <option value="Hidden">Admin đã ẩn</option>
+                <option value="CreatorHidden">Publisher/Author đã ẩn</option>
                 <option value="Rejected">Bị từ chối</option>
                 <option value="Draft">Bản nháp</option>
               </select>
@@ -342,6 +350,14 @@ export function ReviewQueue() {
                   `Khôi phục "${content.title}" và đưa tác phẩm trở lại danh mục công khai?`,
                   'Khôi phục truyện',
                   () => adminService.restoreContent(content.id),
+                )
+              }
+              onApprove={(content) =>
+                void confirmAction(
+                  'Phê duyệt lại truyện đã ẩn',
+                  `Phê duyệt lại "${content.title}" và đưa truyện trở lại danh mục công khai?`,
+                  'Phê duyệt lại',
+                  () => adminService.approveContent(content.id),
                 )
               }
             />
