@@ -5,7 +5,7 @@ import { getRoleHomePath } from '@/lib/role-home'
 export function ReaderHomeRoute() {
   const user = useAuthStore((state) => state.user)
 
-  if (user && user.role !== 'Reader') {
+  if (user && user.role !== 'Reader' && user.role !== 'Publisher') {
     return <Navigate to={getRoleHomePath(user)} replace />
   }
 
