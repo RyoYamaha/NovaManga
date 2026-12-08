@@ -1,8 +1,7 @@
 export type ReaderTheme = 'paper' | 'sepia' | 'dark' | 'midnight'
 export type ReaderFont = 'serif' | 'sans' | 'mono'
-export type ReaderMode = 'flip' | 'page' | 'scroll'
+export type ReaderMode = 'flip' | 'page'
 export type LineSpacing = 'tight' | 'normal' | 'relaxed'
-export type ContentWidth = 'narrow' | 'normal' | 'wide'
 
 export interface ReaderSettings {
   theme: ReaderTheme
@@ -10,7 +9,6 @@ export interface ReaderSettings {
   fontSize: number
   lineSpacing: LineSpacing
   readingMode: ReaderMode
-  contentWidth: ContentWidth
   showComments: boolean
   zenMode: boolean
 }
@@ -98,10 +96,4 @@ export const LINE_SPACING_VALUES: Record<LineSpacing, number> = {
   tight: 1.6,
   normal: 1.85,
   relaxed: 2.15,
-}
-
-export const CONTENT_WIDTH_CLASSES: Record<ContentWidth, string> = {
-  narrow: 'max-w-3xl',
-  normal: 'max-w-4xl',
-  wide: 'max-w-5xl',
 }

@@ -4,7 +4,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { ReaderSettings, ReaderTheme, ReaderFont, LineSpacing, ContentWidth } from '../../types/reader.types'
+import type { ReaderSettings, ReaderTheme, ReaderFont, LineSpacing } from '../../types/reader.types'
 import { THEME_CONFIGS, FONT_STACKS } from '../../types/reader.types'
 
 interface ReaderSettingsPanelProps {
@@ -37,12 +37,6 @@ const SPACING_LIST: { id: LineSpacing; label: string }[] = [
   { id: 'tight',   label: 'Hẹp' },
   { id: 'normal',  label: 'Vừa' },
   { id: 'relaxed', label: 'Rộng' },
-]
-
-const WIDTH_LIST: { id: ContentWidth; label: string }[] = [
-  { id: 'narrow', label: 'Hẹp' },
-  { id: 'normal', label: 'Vừa' },
-  { id: 'wide',   label: 'Rộng' },
 ]
 
 export function ReaderSettingsPanel({
@@ -184,34 +178,6 @@ export function ReaderSettingsPanel({
             })}
           </div>
         </fieldset>
-
-
-        {settings.readingMode === 'scroll' && (
-          <fieldset className="space-y-1.5">
-            <legend className="font-semibold opacity-60 text-[11px] uppercase tracking-wider">
-              Độ rộng
-            </legend>
-            <div className="flex items-center gap-1 rounded-xl border p-1" style={{ borderColor: activeTheme.border }}>
-              {WIDTH_LIST.map((w) => {
-                const active = settings.contentWidth === w.id
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    onClick={() => onUpdate('contentWidth', w.id)}
-                    className={`rounded-lg px-2.5 py-1 font-medium transition-all ${
-                      active
-                        ? 'bg-primary text-primary-foreground'
-                        : 'hover:bg-white/10 opacity-70'
-                    }`}
-                  >
-                    {w.label}
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
-        )}
         </div>
       )}
 

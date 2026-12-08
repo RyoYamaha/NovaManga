@@ -10,7 +10,6 @@ const DEFAULT_SETTINGS: ReaderSettings = {
   fontSize: 18,
   lineSpacing: 'normal',
   readingMode: 'flip',
-  contentWidth: 'normal',
   showComments: false,
   zenMode: false,
 }
@@ -22,14 +21,15 @@ export function useReaderSettings() {
         localStorage.getItem(SETTINGS_STORAGE_KEY) ??
         localStorage.getItem(LEGACY_SETTINGS_STORAGE_KEY)
       if (stored) {
-        const parsed = JSON.parse(stored) as Partial<ReaderSettings>
+        const parsed = JSON.parse(stored) as Partial<ReaderSettings> & {
+          contentWidth?: unknown
+        }
+        const savedSettings = { ...parsed }
+        delete savedSettings.contentWidth
         return {
           ...DEFAULT_SETTINGS,
-          ...parsed,
-          readingMode:
-            parsed.readingMode === 'page' || parsed.readingMode === 'scroll'
-              ? parsed.readingMode
-              : 'flip',
+          ...savedSettings,
+          readingMode: parsed.readingMode === 'page' ? 'page' : 'flip',
         }
       }
     } catch {

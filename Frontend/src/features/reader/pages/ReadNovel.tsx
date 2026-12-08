@@ -13,7 +13,6 @@ import { ArrowLeft, ArrowRight, ImageOff, AlertTriangle, Settings2, Sparkles } f
 import { ReportModal } from '@/components/shared/ReportModal'
 import { ReaderModeSelector } from '../components/ReaderModeSelector'
 import { NovelBookSpread } from '../components/novel/NovelBookSpread'
-import { NovelScrollView } from '../components/novel/NovelScrollView'
 import { ReaderSettingsPanel } from '../components/novel/ReaderSettingsPanel'
 import { useReaderSettings } from '../hooks/useReaderSettings'
 import { aiService } from '@/features/ai/api/ai.service'
@@ -46,9 +45,6 @@ export function ReadNovel() {
     pageIndex: -1,
     pageCount: 0,
   })
-  const isPagedReadingMode =
-    settings.readingMode === 'flip' || settings.readingMode === 'page'
-
   const hasReportedReaderPage =
     readerPosition.chapterId === chapterId && readerPosition.pageIndex >= 0
   const progressQueryKey = ['reading-progress', user?.id, id]
@@ -157,12 +153,6 @@ export function ReadNovel() {
     },
   })
   const completeChapter = markChapterRead.mutate
-  const markCurrentChapterRead = useCallback(() => {
-    const currentChapterId = nav.chapter?.id
-    if (!user || !id || !currentChapterId || markedChapters.current.has(currentChapterId)) return
-    markedChapters.current.add(currentChapterId)
-    completeChapter({ contentId: id, chapterId: currentChapterId })
-  }, [completeChapter, id, nav.chapter?.id, user])
 
   const refreshLockedChapter = async () => {
     await queryClient.invalidateQueries({ queryKey: ['novel-content', chapterId] })
@@ -171,7 +161,6 @@ export function ReadNovel() {
   useEffect(() => {
     const currentChapterId = nav.chapter?.id
     if (
-      !isPagedReadingMode ||
       !user ||
       !id ||
       !currentChapterId ||
@@ -197,12 +186,10 @@ export function ReadNovel() {
     readerPosition,
     hasReportedReaderPage,
     user,
-    isPagedReadingMode,
   ])
 
   useEffect(() => {
     if (
-      !isPagedReadingMode ||
       !user ||
       !id ||
       !chapterId ||
@@ -218,7 +205,6 @@ export function ReadNovel() {
     progress.isSuccess,
     readerPosition,
     schedulePositionSave,
-    isPagedReadingMode,
     user,
   ])
 
@@ -411,44 +397,24 @@ export function ReadNovel() {
         )}
 
         <section className="min-w-0 overflow-hidden rounded-2xl">
-          {settings.readingMode === 'scroll' ? (
-            <NovelScrollView
-              key={chapterId}
-              bookTitle={nav.content?.title}
-              chapterTitle={nav.chapter.title ?? undefined}
-              chapterNumber={nav.chapter.number}
-              text={body.data?.textBody ?? ''}
-              fontSize={settings.fontSize}
-              fontFamily={settings.fontFamily}
-              theme={settings.theme}
-              lineSpacing={settings.lineSpacing}
-              contentWidth={settings.contentWidth}
-              canPreviousChapter={!!nav.prev}
-              canNextChapter={!!nav.next}
-              onPreviousChapter={() => nav.prev && navigate(`/content/${id}/read-novel/${nav.prev.id}`)}
-              onNextChapter={() => nav.next && navigate(`/content/${id}/read-novel/${nav.next.id}`)}
-              onReachEnd={markCurrentChapterRead}
-            />
-          ) : (
-            <NovelBookSpread
-              key={chapterId}
-              bookTitle={nav.content?.title}
-              chapterTitle={nav.chapter.title ?? undefined}
-              chapterNumber={nav.chapter.number}
-              text={body.data?.textBody ?? ''}
-              fontSize={settings.fontSize}
-              fontFamily={settings.fontFamily}
-              theme={settings.theme}
-              lineSpacing={settings.lineSpacing}
-              enableFlipAnimation={settings.readingMode === 'flip'}
-              canPreviousChapter={!!nav.prev}
-              canNextChapter={!!nav.next}
-              onPageChange={handleReaderPageChange}
-              initialPage={savedPositionForChapter ? savedPage : 1}
-              onPreviousChapter={() => nav.prev && navigate(`/content/${id}/read-novel/${nav.prev.id}`)}
-              onNextChapter={() => nav.next && navigate(`/content/${id}/read-novel/${nav.next.id}`)}
-            />
-          )}
+          <NovelBookSpread
+            key={chapterId}
+            bookTitle={nav.content?.title}
+            chapterTitle={nav.chapter.title ?? undefined}
+            chapterNumber={nav.chapter.number}
+            text={body.data?.textBody ?? ''}
+            fontSize={settings.fontSize}
+            fontFamily={settings.fontFamily}
+            theme={settings.theme}
+            lineSpacing={settings.lineSpacing}
+            enableFlipAnimation={settings.readingMode === 'flip'}
+            canPreviousChapter={!!nav.prev}
+            canNextChapter={!!nav.next}
+            onPageChange={handleReaderPageChange}
+            initialPage={savedPositionForChapter ? savedPage : 1}
+            onPreviousChapter={() => nav.prev && navigate(`/content/${id}/read-novel/${nav.prev.id}`)}
+            onNextChapter={() => nav.next && navigate(`/content/${id}/read-novel/${nav.next.id}`)}
+          />
         </section>
       </main>
 

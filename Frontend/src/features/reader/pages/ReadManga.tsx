@@ -10,7 +10,6 @@ import { readingProgressService } from '@/services/reading-progress.service'
 import { useAuthStore } from '@/stores/auth-store'
 import { ImageOff, AlertTriangle } from 'lucide-react'
 import { ReportModal } from '@/components/shared/ReportModal'
-import { MangaScrollView } from '../components/MangaScrollView'
 import { MangaPageFlip } from '../components/MangaPageFlip'
 import { ReaderModeSelector } from '../components/ReaderModeSelector'
 import { useReaderSettings } from '../hooks/useReaderSettings'
@@ -250,38 +249,21 @@ export function ReadManga() {
           </div>
         )}
         {totalPages > 0 && (!user || progress.isSuccess) && (
-          settings.readingMode === 'scroll' ? (
-            <MangaScrollView
-              key={chapterId}
-              pages={sorted}
-              initialPage={savedPage}
-              canPreviousChapter={!!nav.prev}
-              canNextChapter={!!nav.next}
-              onPageChange={handleReaderPageChange}
-              onPreviousChapter={() =>
-                nav.prev && navigate(`/content/${id}/read-manga/${nav.prev.id}`)
-              }
-              onNextChapter={() =>
-                nav.next && navigate(`/content/${id}/read-manga/${nav.next.id}`)
-              }
-            />
-          ) : (
-            <MangaPageFlip
-              key={chapterId}
-              pages={sorted}
-              initialPage={savedPage}
-              enableFlipAnimation={settings.readingMode === 'flip'}
-              canPreviousChapter={!!nav.prev}
-              canNextChapter={!!nav.next}
-              onPageChange={handleReaderPageChange}
-              onPreviousChapter={() =>
-                nav.prev && navigate(`/content/${id}/read-manga/${nav.prev.id}`)
-              }
-              onNextChapter={() =>
-                nav.next && navigate(`/content/${id}/read-manga/${nav.next.id}`)
-              }
-            />
-          )
+          <MangaPageFlip
+            key={chapterId}
+            pages={sorted}
+            initialPage={savedPage}
+            enableFlipAnimation={settings.readingMode === 'flip'}
+            canPreviousChapter={!!nav.prev}
+            canNextChapter={!!nav.next}
+            onPageChange={handleReaderPageChange}
+            onPreviousChapter={() =>
+              nav.prev && navigate(`/content/${id}/read-manga/${nav.prev.id}`)
+            }
+            onNextChapter={() =>
+              nav.next && navigate(`/content/${id}/read-manga/${nav.next.id}`)
+            }
+          />
         )}
         {savePosition.isError && (
           <p role="alert" className="mt-2 text-sm text-destructive">

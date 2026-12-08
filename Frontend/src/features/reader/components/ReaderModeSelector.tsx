@@ -1,4 +1,4 @@
-import { BookOpen, MousePointerClick, ScrollText } from 'lucide-react'
+import { BookOpen, MousePointerClick } from 'lucide-react'
 import type { ReaderMode } from '../types/reader.types'
 
 interface ReaderModeSelectorProps {
@@ -9,7 +9,6 @@ interface ReaderModeSelectorProps {
 const MODES: { id: ReaderMode; icon: typeof BookOpen; label: string; shortLabel: string }[] = [
   { id: 'flip', icon: BookOpen, label: 'Sách lật', shortLabel: 'Lật' },
   { id: 'page', icon: MousePointerClick, label: 'Bấm chuyển trang', shortLabel: 'Bấm' },
-  { id: 'scroll', icon: ScrollText, label: 'Cuộn dọc', shortLabel: 'Cuộn' },
 ]
 
 export function ReaderModeSelector({ mode, onChange }: ReaderModeSelectorProps) {
