@@ -306,15 +306,6 @@ export function SharedUploadChapter({ role }: Props) {
           )}
 
 
-          <div className="space-y-4 pt-4 border-t border-border/50">
-            <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Creator / Publisher Comment</h2>
-            <textarea
-              rows={4}
-              placeholder="Write a note to your readers regarding this chapter release..."
-              className="w-full bg-background border border-border/50 rounded-lg p-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-shadow placeholder:text-muted-foreground/50"
-            />
-          </div>
-
           {error && <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg font-medium border border-destructive/20">{error}</div>}
 
           <div className="flex justify-end gap-3 pt-6 border-t border-border/50">
