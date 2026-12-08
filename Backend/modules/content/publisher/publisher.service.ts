@@ -367,13 +367,6 @@ export class PublisherService {
     return { url: result };
   }
 
-
-
-  async resubmitContent(userId: string, contentId: string) {
-    return this.contentService.resubmit(contentId, userId);
-  }
-
-
   private async getVerifiedPublisher(userId: string) {
     const publisher = await this.prisma.publisher.findUnique({ where: { userId } });
 

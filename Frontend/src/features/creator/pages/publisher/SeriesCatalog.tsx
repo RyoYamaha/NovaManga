@@ -19,7 +19,6 @@ import {
   MessageSquare,
   Plus,
   RefreshCw,
-  RotateCcw,
   Star,
   XCircle,
 } from 'lucide-react'
@@ -43,7 +42,7 @@ const STATUS_BADGES: Record<
     dot: 'bg-amber-400',
   },
   Rejected: {
-    label: 'Cần sửa đổi',
+    label: 'Bị từ chối',
     bg: 'bg-rose-500/10',
     text: 'text-rose-400',
     border: 'border-rose-500/20',
@@ -280,18 +279,7 @@ export function SeriesCatalog() {
 
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {item.publicationStatus === 'Rejected' ? (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              asChild
-                              className="rounded-xl border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500 hover:text-white font-semibold"
-                            >
-                              <Link to={`/publisher/catalog/${item.id}/resubmit`}>
-                                <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Nộp lại
-                              </Link>
-                            </Button>
-                          ) : (
+                          {item.publicationStatus !== 'Rejected' && (
                             <>
                               {item.publicationStatus === 'Published' && (
                                 <Button

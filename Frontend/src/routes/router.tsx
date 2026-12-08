@@ -160,7 +160,6 @@ export const router = createBrowserRouter([
                   { path: 'create', ...lazyPage(() => import('@/features/creator/pages/shared/CreateStory'), 'CreateStory') },
                   { path: 'catalog', ...lazyPage(() => import('@/features/creator/pages/publisher/SeriesCatalog'), 'SeriesCatalog') },
                   { path: 'translations', ...lazyPage(() => import('@/features/creator/pages/publisher/PublisherTranslations'), 'PublisherTranslations') },
-                  { path: 'catalog/:id/resubmit', ...lazyPage(() => import('@/features/creator/pages/publisher/ResubmitSeries'), 'ResubmitSeries') },
                   { path: 'compliance', ...lazyPage(() => import('@/features/creator/pages/publisher/Compliance'), 'Compliance') },
                   { path: 'upload/manga', ...lazyPage(() => import('@/features/creator/pages/publisher/UploadManga'), 'PublisherUploadManga') },
                   { path: 'upload/novel', ...lazyPage(() => import('@/features/creator/pages/publisher/UploadNovel'), 'PublisherUploadNovel') },

@@ -17,7 +17,6 @@ export const publisherService = {
   getDashboardStats: async () => (await api.get<PublisherDashboardStats>('/publisher/dashboard')).data,
   getMyTranslations: async () => (await api.get<PublisherTranslation[]>('/publisher/translations')).data,
   getContentDetail: (id: string) => api.get<ContentDetailData>(`/publisher/content/${id}`),
-  resubmitContent: (id: string) => api.post(`/publisher/content/${id}/resubmit`),
 
   createOriginal: async (dto: CreateContentDto) =>
     (await api.post<ContentListItem>('/publisher/content', dto)).data,

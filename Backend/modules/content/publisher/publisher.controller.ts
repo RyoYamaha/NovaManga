@@ -48,12 +48,6 @@ export class PublisherController {
     return this.publisherService.getMyTranslations(userId);
   }
 
-  @Post('content/:id/resubmit')
-  resubmit(@CurrentUser('id') userId: string, @Param('id') contentId: string) {
-    return this.publisherService.resubmitContent(userId, contentId);
-  }
-
-
   @Get('content/:id')
   getContentDetail(@CurrentUser('id') userId: string, @Param('id') contentId: string) {
     return this.publisherService.getPublisherContentDetail(userId, contentId);
