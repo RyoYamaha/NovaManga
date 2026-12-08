@@ -18,7 +18,6 @@ const NOVEL_PROMPTS = [
 const GENERAL_PROMPTS = [
   'Hướng dẫn cách sử dụng tính năng tóm tắt chapter',
   'Tìm tiểu thuyết đã hoàn thành có đánh giá cao',
-  'Truyện nào đọc thử được nhiều chương nhất?',
   'Quy tắc đọc và mở khóa chương trên NovaManga thế nào?',
   'Tìm tiểu thuyết thể loại Fantasy / Isekai',
 ]
