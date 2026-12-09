@@ -124,24 +124,6 @@ export function PublisherRegister() {
 
 
       <form onSubmit={handleSubmit(onSubmit)} className="rounded-2xl border border-white/10 bg-[#131b26] p-6 shadow-sm space-y-5" noValidate>
-        {isResubmission && me.data?.verificationDocumentUrl && (
-          <div className="rounded-xl border border-white/10 bg-[#0b0f17] p-4 text-xs">
-            <p className="font-bold text-foreground">Giấy tờ đã gửi trước đó</p>
-            <a
-              href={me.data.verificationDocumentUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1.5 inline-flex font-semibold text-primary underline"
-            >
-              Xem giấy tờ hiện tại
-            </a>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Chọn một tệp mới bên dưới để thay thế giấy tờ cũ.
-            </p>
-          </div>
-        )}
-
-
         <div className="space-y-1.5">
           <Label htmlFor="organizationName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tên tổ chức / Nhà xuất bản</Label>
           <Input id="organizationName" placeholder="Ví dụ: NXB Trẻ, Kim Đồng..." {...register('organizationName')} className="bg-[#0b0f17] border-white/10 rounded-xl text-xs h-10" />
